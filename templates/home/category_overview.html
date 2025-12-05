@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Categories Overview - JPapp | Explore All Study Topics{% endblock %}
+
+{% block description %}Browse all available study categories on JPapp. From BCS preparation to general knowledge, find the perfect topics for your learning journey.{% endblock %}
+
+{% block keywords %}study categories, MCQ topics, BCS subjects, general knowledge, academic subjects, learning topics{% endblock %}
+
+{% block content %}
+    <!-- Breadcrumb Navigation -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-2 text-sm">
+            <li><a href="{% url 'home' %}" class="text-primary-400 hover:text-primary-300 transition-colors">Home</a></li>
+            <li class="text-gray-400">/</li>
+            <li class="text-white font-medium">Categories</li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <section class="py-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold text-gradient mb-6 animate-fade-in">
+                Explore Study Categories
+            </h1>
+            <p class="text-xl text-gray-300 animate-slide-up">
+                Discover comprehensive study materials across diverse subjects and topics tailored for your success.
+            </p>
+        </div>
+    </section>
+
+    <!-- Search & Filter -->
+    <section class="pb-8">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-effect rounded-xl p-6 border border-primary-500/20">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1 relative">
+                        <input type="text" id="category-search" placeholder="Search categories..."
+                               class="w-full px-6 py-3 bg-dark-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all duration-300 pl-12">
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" aria-hidden="true"></i>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="sortCategories('name')" class="px-4 py-3 bg-dark-700 text-gray-300 rounded-lg hover:bg-primary-500 hover:text-white transition-all duration-300">
+                            <i class="fas fa-sort-alpha-down mr-2" aria-hidden="true"></i>Name
+                        </button>
+                        <button onclick="sortCategories('questions')" class="px-4 py-3 bg-dark-700 text-gray-300 rounded-lg hover:bg-primary-500 hover:text-white transition-all duration-300">
+                            <i class="fas fa-sort-numeric-down mr-2" aria-hidden="true"></i>Questions
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Grid -->
+    <section class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="categories-grid">
+                {% for category in root_categories %}
+                    <div class="category-card glass-effect rounded-xl p-6 border border-primary-500/20 hover:border-primary-400/40 transition-all duration-300 group cursor-pointer"
+                         data-name="{{ category.name|lower }}"
+                         data-questions="{{ category.question_count }}"
+                         onclick="window.location.href='{% url 'category_detail' category.slug %}'">
+
+                        <!-- Category Header -->
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex items-center">
+                                {% if category.image %}
+                                    <img src="{{ category.image.url }}" alt="{{ category.name }}"
+                                         class="w-12 h-12 rounded-lg object-cover mr-4 group-hover:scale-110 transition-transform duration-300">
+                                {% else %}
+                                    <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="fas fa-book text-white text-xl" aria-hidden="true"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h3 class="text-xl font-bold text-white group-hover:text-primary-300 transition-colors">
+                                        {{ category.name }}
+                                    </h3>
+                                    {% if category.subcategory_count %}
+                                        <p class="text-sm text-gray-400">{{ category.subcategory_count }} subcategories</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if category.requires_subscription %}
+                                <div class="bg-accent-500 text-dark-900 px-2 py-1 rounded text-xs font-semibold">
+                                    <i class="fas fa-crown mr-1" aria-hidden="true"></i>PRO
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Category Description -->
+                        {% if category.description %}
+                            <p class="text-gray-300 mb-4 line-clamp-2">{{ category.description }}</p>
+                        {% endif %}
+
+                        <!-- Category Stats -->
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-4 text-sm">
+                                <div class="flex items-center">
+                                    <i class="fas fa-question-circle text-primary-400 mr-2" aria-hidden="true"></i>
+                                    <span class="text-gray-300">{{ category.question_count }} questions</span>
+                                </div>
+                            </div>
+                            <div class="text-primary-400 group-hover:translate-x-2 transition-transform duration-300">
+                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar (if user is logged in) -->
+                        {% if user.is_authenticated %}
+                            <div class="w-full bg-dark-700 rounded-full h-2 mb-2">
+                                <div class="bg-gradient-to-r from-primary-500 to-accent-400 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-gray-400">0% completed</p>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="col-span-full text-center py-12">
+                        <i class="fas fa-folder-open text-gray-500 text-4xl mb-4" aria-hidden="true"></i>
+                        <h3 class="text-xl font-semibold text-white mb-2">No Categories Available</h3>
+                        <p class="text-gray-400">Categories will be available soon. Please check back later.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- No Results Message -->
+            <div id="no-results" class="hidden text-center py-12">
+                <i class="fas fa-search text-gray-500 text-4xl mb-4" aria-hidden="true"></i>
+                <h3 class="text-xl font-semibold text-white mb-2">No Categories Found</h3>
+                <p class="text-gray-400">Try adjusting your search terms or browse all categories.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Study Tips Section -->
+    <section class="py-16 bg-gradient-to-r from-primary-900/30 to-accent-900/30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center text-white mb-12">Study Tips by Category</h2>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-blue-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-brain text-white text-2xl" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">General Knowledge</h3>
+                    <p class="text-gray-300">Stay updated with current affairs and practice daily to improve retention.</p>
+                </div>
+
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-green-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-calculator text-white text-2xl" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">Mathematics</h3>
+                    <p class="text-gray-300">Practice regularly and focus on understanding concepts rather than memorization.</p>
+                </div>
+
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-purple-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-language text-white text-2xl" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">English</h3>
+                    <p class="text-gray-300">Read extensively and practice grammar rules with real-world examples.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16">
+        <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-white mb-6">Ready to Start Learning?</h2>
+            <p class="text-xl text-gray-300 mb-8">Choose a category and begin your journey towards success today.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'account_signup' %}" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-user-plus mr-2" aria-hidden="true"></i>Sign Up Free
+                    </a>
+                    <a href="{% url 'demo_test' %}" class="glass-light border border-primary-500/30 text-white px-8 py-3 rounded-lg font-semibold hover:border-primary-400/50 transition-all duration-300">
+                        <i class="fas fa-play mr-2" aria-hidden="true"></i>Try Demo
+                    </a>
+                {% else %}
+                    <a href="{% url 'dashboard' %}" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-tachometer-alt mr-2" aria-hidden="true"></i>Go to Dashboard
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('category-search');
+            const categoriesGrid = document.getElementById('categories-grid');
+            const noResults = document.getElementById('no-results');
+            const categoryCards = document.querySelectorAll('.category-card');
+
+            // Search functionality
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                filterCategories(searchTerm);
+            });
+
+            function filterCategories(searchTerm) {
+                let visibleCount = 0;
+
+                categoryCards.forEach(card => {
+                    const categoryName = card.dataset.name;
+                    const categoryText = card.textContent.toLowerCase();
+
+                    if (searchTerm === '' || categoryName.includes(searchTerm) || categoryText.includes(searchTerm)) {
+                        card.style.display = 'block';
+                        card.classList.add('animate-fade-in');
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // Show/hide no results message
+                if (visibleCount === 0) {
+                    noResults.classList.remove('hidden');
+                    categoriesGrid.classList.add('hidden');
+                } else {
+                    noResults.classList.add('hidden');
+                    categoriesGrid.classList.remove('hidden');
+                }
+            }
+
+            // Sort functionality
+            window.sortCategories = function(sortBy) {
+                const cardsArray = Array.from(categoryCards);
+
+                cardsArray.sort((a, b) => {
+                    if (sortBy === 'name') {
+                        return a.dataset.name.localeCompare(b.dataset.name);
+                    } else if (sortBy === 'questions') {
+                        return parseInt(b.dataset.questions) - parseInt(a.dataset.questions);
+                    }
+                });
+
+                // Remove all cards and re-append in sorted order
+                cardsArray.forEach(card => {
+                    categoriesGrid.appendChild(card);
+                });
+
+                // Update button states
+                document.querySelectorAll('[onclick*="sortCategories"]').forEach(btn => {
+                    btn.classList.remove('bg-primary-500', 'text-white');
+                    btn.classList.add('bg-dark-700', 'text-gray-300');
+                });
+
+                event.target.classList.remove('bg-dark-700', 'text-gray-300');
+                event.target.classList.add('bg-primary-500', 'text-white');
+            };
+
+            // Intersection Observer for animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-slide-up');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            categoryCards.forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+{% endblock %}

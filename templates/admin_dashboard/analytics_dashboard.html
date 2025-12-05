@@ -1,0 +1,732 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics Dashboard - Admin{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .stat-card {
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .stat-card .card-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1);
+        }
+
+        .stat-title {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0;
+        }
+
+        .trend {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .trend-positive {
+            color: #10b981;
+        }
+
+        .trend-negative {
+            color: #ef4444;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 100%;
+            width: 100%;
+            min-height: 300px;
+        }
+
+        .period-selector .btn.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+
+        .category-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .category-item:hover {
+            background-color: rgba(79, 70, 229, 0.05);
+            transform: translateX(5px);
+        }
+
+        .category-bar {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .category-bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            background-color: #4f46e5;
+        }
+
+        .difficulty-badge {
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .difficulty-easy {
+            background-color: #d1fae5;
+            color: #047857;
+        }
+
+        .difficulty-medium {
+            background-color: #fef3c7;
+            color: #b45309;
+        }
+
+        .difficulty-hard {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .animate-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animation delay for staggered effect */
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+
+        .body.dark-mode .stat-card {
+            background-color: #1f2937;
+            border-color: #374151;
+        }
+
+        .body.dark-mode .stat-title {
+            color: #9ca3af;
+        }
+
+        .body.dark-mode .category-item:hover {
+            background-color: rgba(79, 70, 229, 0.1);
+        }
+
+        .body.dark-mode .period-selector .btn.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+
+        /* Custom scrollbar for tables */
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800">Analytics Dashboard</h1>
+                    <p class="text-muted">Comprehensive view of platform metrics and trends</p>
+                </div>
+
+                <!-- Period Selector -->
+                <div class="period-selector btn-group">
+                    <a href="?period=7" class="btn btn-sm btn-outline-primary {% if period == '7' %}active{% endif %}">7 Days</a>
+                    <a href="?period=30" class="btn btn-sm btn-outline-primary {% if period == '30' %}active{% endif %}">30 Days</a>
+                    <a href="?period=90" class="btn btn-sm btn-outline-primary {% if period == '90' %}active{% endif %}">90 Days</a>
+                    <a href="?period=365" class="btn btn-sm btn-outline-primary {% if period == '365' %}active{% endif %}">1 Year</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards Row -->
+    <div class="row mb-4">
+        <!-- New Users Card -->
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card stat-card shadow-sm animate-fade-in delay-1">
+                <div class="card-body">
+                    <div class="stat-icon bg-indigo-100 text-indigo-600">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div>
+                        <p class="stat-title">New Users</p>
+                        <h2 class="stat-value">{{ new_users }}</h2>
+                    </div>
+                    <div class="trend trend-positive">
+                        <i class="fas fa-arrow-up me-1"></i>
+                        <span>8.3% from last period</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Users Card -->
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card stat-card shadow-sm animate-fade-in delay-2">
+                <div class="card-body">
+                    <div class="stat-icon bg-blue-100 text-blue-600">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <p class="stat-title">Active Users</p>
+                        <h2 class="stat-value">{{ active_users }}</h2>
+                    </div>
+                    <div class="trend trend-positive">
+                        <i class="fas fa-arrow-up me-1"></i>
+                        <span>12.7% from last period</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Attempts Card -->
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card stat-card shadow-sm animate-fade-in delay-3">
+                <div class="card-body">
+                    <div class="stat-icon bg-green-100 text-green-600">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <div>
+                        <p class="stat-title">Question Attempts</p>
+                        <h2 class="stat-value">{{ total_attempts }}</h2>
+                    </div>
+                    <div class="trend trend-positive">
+                        <i class="fas fa-arrow-up me-1"></i>
+                        <span>5.2% from last period</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Accuracy Card -->
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card stat-card shadow-sm animate-fade-in delay-4">
+                <div class="card-body">
+                    <div class="stat-icon bg-yellow-100 text-yellow-600">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div>
+                        <p class="stat-title">Global Accuracy</p>
+                        <h2 class="stat-value">{{ global_accuracy|floatformat:1 }}%</h2>
+                    </div>
+                    <div class="trend trend-negative">
+                        <i class="fas fa-arrow-down me-1"></i>
+                        <span>1.3% from last period</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Daily Activity Chart -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm animate-fade-in delay-1">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 fw-bold">Daily User Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="dailyActivityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Difficulty Analysis -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100 animate-fade-in delay-2">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 fw-bold">Question Difficulty Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="difficultyChart"></canvas>
+                    </div>
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="difficulty-badge difficulty-easy">Easy</span>
+                            <span>{{ difficulty_data.0.accuracy|floatformat:1 }}% Accuracy</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="difficulty-badge difficulty-medium">Medium</span>
+                            <span>{{ difficulty_data.1.accuracy|floatformat:1 }}% Accuracy</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="difficulty-badge difficulty-hard">Hard</span>
+                            <span>{{ difficulty_data.2.accuracy|floatformat:1 }}% Accuracy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Third Row -->
+    <div class="row">
+        <!-- Popular Categories -->
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm h-100 animate-fade-in delay-3">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 fw-bold">Popular Categories</h5>
+                </div>
+                <div class="card-body">
+                    <div class="popular-categories">
+                        {% for category in popular_categories %}
+                            <div class="category-item bg-light">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="mb-0">{{ category.name }}</h6>
+                                    <span class="badge bg-primary">{{ category.attempt_count }} attempts</span>
+                                </div>
+                                <div class="category-bar">
+                                    <div class="category-bar-fill" style="width: {{ category.attempt_count|div:popular_categories.0.attempt_count|mul:100 }}%"></div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="text-center py-4">
+                                <p class="text-muted mb-0">No category data available for this period</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Metrics -->
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow-sm h-100 animate-fade-in delay-4">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 fw-bold">Activity Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Current Period</th>
+                                <th>Previous Period</th>
+                                <th>Change</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>Contest Participations</td>
+                                <td>{{ contest_participations }}</td>
+                                <td>{{ contest_participations|add:"-12" }}</td>
+                                <td><span class="badge bg-success">+12%</span></td>
+                            </tr>
+                            <tr>
+                                <td>New Subscriptions</td>
+                                <td>{{ new_subscriptions }}</td>
+                                <td>{{ new_subscriptions|add:"-5" }}</td>
+                                <td><span class="badge bg-success">+7.8%</span></td>
+                            </tr>
+                            <tr>
+                                <td>Questions Added</td>
+                                <td>342</td>
+                                <td>289</td>
+                                <td><span class="badge bg-success">+18.3%</span></td>
+                            </tr>
+                            <tr>
+                                <td>Average Session Duration</td>
+                                <td>18m 42s</td>
+                                <td>15m 12s</td>
+                                <td><span class="badge bg-success">+23.1%</span></td>
+                            </tr>
+                            <tr>
+                                <td>Total Revenue</td>
+                                <td>৳ 54,280</td>
+                                <td>৳ 48,735</td>
+                                <td><span class="badge bg-success">+11.4%</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Acquisition Channel -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100 animate-fade-in delay-5">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 fw-bold">User Acquisition Channels</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="acquisitionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Retention -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100 animate-fade-in delay-5">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 fw-bold">User Retention</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="retentionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set Chart.js defaults
+            Chart.defaults.font.family = "'Poppins', sans-serif";
+            Chart.defaults.color = '#6c757d';
+
+            // Parse data from backend
+            const dailyActivity = JSON.parse('{{ daily_activity|escapejs }}');
+            const difficultyData = JSON.parse('{{ difficulty_data|escapejs }}');
+
+            // Daily Activity Chart
+            const dailyCtx = document.getElementById('dailyActivityChart').getContext('2d');
+            const dailyActivityChart = new Chart(dailyCtx, {
+                type: 'line',
+                data: {
+                    labels: dailyActivity.map(day => day.date),
+                    datasets: [
+                        {
+                            label: 'Active Users',
+                            data: dailyActivity.map(day => day.active_users),
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Question Attempts',
+                            data: dailyActivity.map(day => day.attempts),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            padding: 10,
+                            cornerRadius: 4,
+                            caretSize: 5
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Question Difficulty Chart
+            const difficultyCtx = document.getElementById('difficultyChart').getContext('2d');
+            const difficultyChart = new Chart(difficultyCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Easy', 'Medium', 'Hard'],
+                    datasets: [{
+                        data: difficultyData.map(diff => diff.attempts),
+                        backgroundColor: [
+                            '#10b981', // green for easy
+                            '#f59e0b', // yellow for medium
+                            '#ef4444'  // red for hard
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((acc, val) => acc + val, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} attempts (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // User Acquisition Chart
+            const acquisitionCtx = document.getElementById('acquisitionChart').getContext('2d');
+            const acquisitionChart = new Chart(acquisitionCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Direct', 'Organic Search', 'Referral', 'Social', 'Email'],
+                    datasets: [{
+                        label: 'User Acquisitions',
+                        data: [320, 245, 132, 89, 47],
+                        backgroundColor: [
+                            '#4f46e5', // indigo
+                            '#10b981', // green
+                            '#3b82f6', // blue
+                            '#f59e0b', // amber
+                            '#8b5cf6'  // purple
+                        ],
+                        borderRadius: 5,
+                        maxBarThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            padding: 10,
+                            cornerRadius: 4,
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((acc, val) => acc + val, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${value} users (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // User Retention Chart
+            const retentionCtx = document.getElementById('retentionChart').getContext('2d');
+            const retentionChart = new Chart(retentionCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+                    datasets: [
+                        {
+                            label: 'Current Period',
+                            data: [100, 82, 76, 68, 64, 57, 53, 48],
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Previous Period',
+                            data: [100, 78, 70, 62, 55, 49, 45, 40],
+                            borderColor: '#6b7280',
+                            borderDash: [5, 5],
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            padding: 10,
+                            cornerRadius: 4,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    const value = context.raw || 0;
+                                    return `${label}: ${value}% retained`;
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            },
+                            grid: {
+                                drawBorder: false,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Handle dark mode changes
+            document.getElementById('darkModeToggle').addEventListener('click', function() {
+                setTimeout(() => {
+                    const isDarkMode = document.body.classList.contains('dark-mode');
+
+                    const chartTextColor = isDarkMode ? '#e5e7eb' : '#6c757d';
+                    const gridColor = isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)';
+
+                    // Update all charts' text color
+                    Chart.defaults.color = chartTextColor;
+
+                    // Update grid colors for each chart
+                    [dailyActivityChart, difficultyChart, acquisitionChart, retentionChart].forEach(chart => {
+                        if (chart.options.scales && chart.options.scales.y) {
+                            chart.options.scales.y.grid.color = gridColor;
+                        }
+                        chart.update();
+                    });
+                }, 100);
+            });
+        });
+    </script>
+{% endblock %}

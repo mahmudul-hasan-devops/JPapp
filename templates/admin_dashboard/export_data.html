@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Export Data - JPapp Admin{% endblock %}
+{% block description %}Export system data for analysis and reporting{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .export-card {
+            @apply bg-dark-800 border border-gray-700 rounded-xl p-6 transition-all duration-300;
+        }
+
+        .export-card:hover {
+            @apply border-primary-500 transform -translate-y-1;
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.2);
+        }
+
+        .format-option {
+            @apply border border-gray-600 rounded-lg p-3 cursor-pointer transition-all duration-300;
+        }
+
+        .format-option:hover {
+            @apply border-primary-500 bg-primary-500 bg-opacity-10;
+        }
+
+        .format-option.selected {
+            @apply border-primary-500 bg-primary-500 bg-opacity-20;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-dark-900 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-6" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li>
+                    <a href="{% url 'admin_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home mr-2"></i>Admin Dashboard
+                    </a>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                        <span class="text-gray-300">Export Data</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gradient mb-2">Export Data</h1>
+            <p class="text-gray-400">Export system data for analysis and reporting</p>
+        </div>
+
+        <!-- Export Options -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Users Export -->
+            <div class="export-card">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-blue-500 bg-opacity-20 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-users text-blue-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-white">Users Data</h3>
+                        <p class="text-gray-400 text-sm">Export user information and statistics</p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <p class="text-gray-300 text-sm mb-2">Includes:</p>
+                    <ul class="text-gray-400 text-xs space-y-1">
+                        <li>• User profiles and contact info</li>
+                        <li>• Registration dates and status</li>
+                        <li>• Question attempts and accuracy</li>
+                        <li>• Subscription status</li>
+                    </ul>
+                </div>
+
+                <button onclick="showExportModal('users')" class="w-full btn-primary py-2 text-sm">
+                    <i class="fas fa-download mr-2"></i>Export Users
+                </button>
+            </div>
+
+            <!-- Questions Export -->
+            <div class="export-card">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-green-500 bg-opacity-20 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-question-circle text-green-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-white">Questions Data</h3>
+                        <p class="text-gray-400 text-sm">Export questions and options</p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <p class="text-gray-300 text-sm mb-2">Includes:</p>
+                    <ul class="text-gray-400 text-xs space-y-1">
+                        <li>• Question text and options</li>
+                        <li>• Categories and difficulty</li>
+                        <li>• Correct answers</li>
+                        <li>• Usage statistics</li>
+                    </ul>
+                </div>
+
+                <button onclick="showExportModal('questions')" class="w-full btn-primary py-2 text-sm">
+                    <i class="fas fa-download mr-2"></i>Export Questions
+                </button>
+            </div>
+
+            <!-- Financial Export -->
+            <div class="export-card">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-accent-500 bg-opacity-20 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-chart-line text-accent-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-white">Financial Data</h3>
+                        <p class="text-gray-400 text-sm">Export revenue and transactions</p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <p class="text-gray-300 text-sm mb-2">Includes:</p>
+                    <ul class="text-gray-400 text-xs space-y-1">
+                        <li>• Subscription purchases</li>
+                        <li>• Coin purchases</li>
+                        <li>• Withdrawal requests</li>
+                        <li>• Revenue summary</li>
+                    </ul>
+                </div>
+
+                <button onclick="showExportModal('financial')" class="w-full btn-primary py-2 text-sm">
+                    <i class="fas fa-download mr-2"></i>Export Financial
+                </button>
+            </div>
+        </div>
+
+        <!-- Recent Exports -->
+        <div class="glass-effect rounded-xl p-6">
+            <h3 class="text-xl font-semibold text-white mb-4">Recent Exports</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                    <tr class="border-b border-gray-700">
+                        <th class="text-left py-3 px-4 text-gray-400 text-sm">Type</th>
+                        <th class="text-left py-3 px-4 text-gray-400 text-sm">Format</th>
+                        <th class="text-left py-3 px-4 text-gray-400 text-sm">Date</th>
+                        <th class="text-left py-3 px-4 text-gray-400 text-sm">Status</th>
+                        <th class="text-left py-3 px-4 text-gray-400 text-sm">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr class="border-b border-gray-800">
+                        <td class="py-3 px-4 text-white">Users Data</td>
+                        <td class="py-3 px-4 text-gray-400">CSV</td>
+                        <td class="py-3 px-4 text-gray-400">Today, 2:30 PM</td>
+                        <td class="py-3 px-4">
+                                <span class="bg-green-500 bg-opacity-20 text-green-400 px-2 py-1 rounded text-xs">
+                                    Completed
+                                </span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <button class="text-primary-400 hover:text-primary-300 text-sm">
+                                <i class="fas fa-download mr-1"></i>Download
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-gray-800">
+                        <td class="py-3 px-4 text-white">Financial Data</td>
+                        <td class="py-3 px-4 text-gray-400">Excel</td>
+                        <td class="py-3 px-4 text-gray-400">Yesterday, 4:15 PM</td>
+                        <td class="py-3 px-4">
+                                <span class="bg-green-500 bg-opacity-20 text-green-400 px-2 py-1 rounded text-xs">
+                                    Completed
+                                </span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <button class="text-primary-400 hover:text-primary-300 text-sm">
+                                <i class="fas fa-download mr-1"></i>Download
+                            </button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Export Modal -->
+    <div id="exportModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-effect rounded-xl max-w-md w-full p-6">
+            <h3 id="modalTitle" class="text-xl font-bold text-white mb-4"></h3>
+
+            <form method="post" id="exportForm">
+                {% csrf_token %}
+                <input type="hidden" id="exportType" name="export_type" value="">
+
+                <!-- Format Selection -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-300 mb-3">Export Format</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="format-option" onclick="selectFormat('csv')">
+                            <div class="flex items-center">
+                                <i class="fas fa-file-csv text-green-400 mr-3"></i>
+                                <div>
+                                    <p class="text-white font-medium">CSV</p>
+                                    <p class="text-gray-400 text-xs">Comma-separated values</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="format-option" onclick="selectFormat('excel')">
+                            <div class="flex items-center">
+                                <i class="fas fa-file-excel text-green-600 mr-3"></i>
+                                <div>
+                                    <p class="text-white font-medium">Excel</p>
+                                    <p class="text-gray-400 text-xs">Microsoft Excel format</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="formatType" name="format" value="csv">
+                </div>
+
+                <!-- Date Range for Financial -->
+                <div id="dateRange" class="mb-6 hidden">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Date Range</label>
+                    <input type="date" name="start_date"
+                           class="w-full bg-dark-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-primary-500"
+                           value="{{ start_date|date:'Y-m-d' }}">
+                </div>
+
+                <div class="flex space-x-3">
+                    <button type="button" onclick="hideExportModal()"
+                            class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="flex-1 btn-primary py-2 px-4 rounded-lg">
+                        <i class="fas fa-download mr-2"></i>Export
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        function showExportModal(type) {
+            const modal = document.getElementById('exportModal');
+            const title = document.getElementById('modalTitle');
+            const exportType = document.getElementById('exportType');
+            const dateRange = document.getElementById('dateRange');
+
+            exportType.value = type;
+
+            if (type === 'users') {
+                title.textContent = 'Export Users Data';
+                dateRange.classList.add('hidden');
+            } else if (type === 'questions') {
+                title.textContent = 'Export Questions Data';
+                dateRange.classList.add('hidden');
+            } else if (type === 'financial') {
+                title.textContent = 'Export Financial Data';
+                dateRange.classList.remove('hidden');
+            }
+
+            // Reset format selection
+            selectFormat('csv');
+
+            modal.classList.remove('hidden');
+        }
+
+        function hideExportModal() {
+            document.getElementById('exportModal').classList.add('hidden');
+        }
+
+        function selectFormat(format) {
+            // Remove selected class from all options
+            document.querySelectorAll('.format-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+
+            // Add selected class to clicked option
+            event.currentTarget.classList.add('selected');
+
+            // Update hidden input
+            document.getElementById('formatType').value = format;
+        }
+
+        // Close modal on outside click
+        document.getElementById('exportModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideExportModal();
+            }
+        });
+
+        // Initialize CSV as selected
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('.format-option').classList.add('selected');
+        });
+    </script>
+{% endblock %}

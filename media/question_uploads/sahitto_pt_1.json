@@ -1,0 +1,1352 @@
+[
+  {
+    "question_text": "গঠনরীতিতে 'শ্রীকৃষ্ণকীর্তন' কাব্য মূলত-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "শ্রীকৃষ্ণকীর্তন কাব্যটি মূলত নাটগীতি আকারে রচিত। এটি বড়ু চণ্ডীদাস রচিত মধ্যযুগের একটি গুরুত্বপূর্ণ কাব্য যেখানে রাধা-কৃষ্ণের প্রেমলীলা নাটকীয় সংলাপের মাধ্যমে উপস্থাপিত হয়েছে।",
+    "tags": "বাংলা সাহিত্য,মধ্যযুগ,শ্রীকৃষ্ণকীর্তন",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "পদাবলি",
+        "is_correct": false
+      },
+      {
+        "option_text": "ধামালি",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রেমগীত",
+        "is_correct": false
+      },
+      {
+        "option_text": "নাটগীতি",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'সন্ধ্যাভাষা' কোন সাহিত্যকর্মের সঙ্গে যুক্ত?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "সন্ধ্যাভাষা বা সান্ধ্যভাষা চর্যাপদের ভাষাকে বলা হয়। এটি একটি গূঢ় ও রূপক সমৃদ্ধ ভাষা যা বৌদ্ধ সহজিয়া সাধকরা তাদের গুহ্য সাধনতত্ত্ব প্রকাশের জন্য ব্যবহার করতেন।",
+    "tags": "বাংলা সাহিত্য,প্রাচীন যুগ,চর্যাপদ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "চর্যাপদ",
+        "is_correct": true
+      },
+      {
+        "option_text": "পদাবলি",
+        "is_correct": false
+      },
+      {
+        "option_text": "মঙ্গলকাব্য",
+        "is_correct": false
+      },
+      {
+        "option_text": "রোমান্সকাব্য",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "দৌলত উজির বাহরাম খান কোন অঞ্চলের অধিবাসী ছিলেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "দৌলত উজির বাহরাম খান চট্টগ্রাম অঞ্চলের অধিবাসী ছিলেন। তিনি মধ্যযুগের একজন বিশিষ্ট কবি ছিলেন এবং 'লায়লী-মজনু' কাব্যের জন্য বিখ্যাত।",
+    "tags": "বাংলা সাহিত্য,মধ্যযুগ,কবি পরিচিতি",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ফরিদপুর",
+        "is_correct": false
+      },
+      {
+        "option_text": "সিলেট",
+        "is_correct": false
+      },
+      {
+        "option_text": "কৃষ্ণনগর",
+        "is_correct": false
+      },
+      {
+        "option_text": "চট্টগ্রাম",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'চন্দ্রাবতী' কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "চন্দ্রাবতী একটি কাব্য। এটি ষোড়শ শতাব্দীর বাংলার প্রথম মহিলা কবি চন্দ্রাবতী রচিত। তিনি দ্বিজ বংশীদাসের কন্যা ছিলেন এবং তার রচিত রামায়ণ ও বিভিন্ন পদ বাংলা সাহিত্যে গুরুত্বপূর্ণ স্থান দখল করে আছে।",
+    "tags": "বাংলা সাহিত্য,মধ্যযুগ,চন্দ্রাবতী",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "নাটক",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাব্য",
+        "is_correct": true
+      },
+      {
+        "option_text": "পদাবলী",
+        "is_correct": false
+      },
+      {
+        "option_text": "পালাগান",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'বিদ্যাপতি' কোন রাজসভার কবি ছিলেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "বিদ্যাপতি মিথিলার রাজসভার কবি ছিলেন। তিনি চতুর্দশ-পঞ্চদশ শতাব্দীর একজন বিখ্যাত কবি যিনি মৈথিলী ও সংস্কৃত ভাষায় রাধা-কৃষ্ণের প্রেমলীলা বিষয়ক অসংখ্য পদ রচনা করেছেন।",
+    "tags": "বাংলা সাহিত্য,মধ্যযুগ,বিদ্যাপতি",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "রোসাঙ্গ",
+        "is_correct": false
+      },
+      {
+        "option_text": "কৃষ্ণনগর",
+        "is_correct": false
+      },
+      {
+        "option_text": "বিক্রমপুর",
+        "is_correct": false
+      },
+      {
+        "option_text": "মিথিলা",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "কোনটি বিদ্যাসাগরের আত্মজীবনীমূলক লেখা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ঈশ্বরচন্দ্র বিদ্যাসাগরের আত্মজীবনীমূলক রচনা হল 'আত্মচরিত'। এটিতে তিনি তার জীবনের বিভিন্ন ঘটনা ও অভিজ্ঞতা বর্ণনা করেছেন।",
+    "tags": "বাংলা সাহিত্য,আধুনিক যুগ,বিদ্যাসাগর",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আত্মচরিত",
+        "is_correct": true
+      },
+      {
+        "option_text": "আত্মকথা",
+        "is_correct": false
+      },
+      {
+        "option_text": "আত্মজিজ্ঞাসা",
+        "is_correct": false
+      },
+      {
+        "option_text": "আমার কথা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "রোকেয়া সাখাওয়াত হোসেনের 'মতিচুর' কোন ধরনের রচনা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "মতিচুর রোকেয়া সাখাওয়াত হোসেনের একটি প্রবন্ধ সংকলন। এই গ্রন্থে নারী শিক্ষা, নারী অধিকার এবং সমাজ সংস্কার বিষয়ক বিভিন্ন প্রবন্ধ সংকলিত হয়েছে।",
+    "tags": "বাংলা সাহিত্য,আধুনিক যুগ,রোকেয়া",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "প্রবন্ধ",
+        "is_correct": true
+      },
+      {
+        "option_text": "উপন্যাস",
+        "is_correct": false
+      },
+      {
+        "option_text": "নাটক",
+        "is_correct": false
+      },
+      {
+        "option_text": "আত্মজীবনী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কোনটি জসীমউদ্দীনের রচনা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'ঠাকুরবাড়ির আঙিনা' জসীমউদ্দীনের একটি বিখ্যাত স্মৃতিকথামূলক গ্রন্থ। এতে তিনি রবীন্দ্রনাথ ঠাকুর ও তার পরিবার সম্পর্কে বিভিন্ন স্মৃতি বর্ণনা করেছেন।",
+    "tags": "বাংলা সাহিত্য,আধুনিক যুগ,জসীমউদ্দীন",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "গাজী মিঁয়ার বস্তানী",
+        "is_correct": false
+      },
+      {
+        "option_text": "হাঁসুলী বাঁকের উপকথা",
+        "is_correct": false
+      },
+      {
+        "option_text": "ভাওয়াল গড়ের উপাখ্যান",
+        "is_correct": false
+      },
+      {
+        "option_text": "ঠাকুরবাড়ির আঙিনা",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'আমার ঘরের চাবি পরের হাতে'- গানটির রচয়িতা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "এই বিখ্যাত বাউল গানটির রচয়িতা লালন শাহ্। এটি তার একটি জনপ্রিয় দেহতত্ত্বের গান যেখানে তিনি মানবদেহকে ঘর এবং আত্মাকে তার মালিক হিসেবে রূপক অর্থে ব্যবহার করেছেন।",
+    "tags": "বাংলা সাহিত্য,বাউল গান,লালন",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "লালন শাহ্",
+        "is_correct": true
+      },
+      {
+        "option_text": "হাসান রাজা",
+        "is_correct": false
+      },
+      {
+        "option_text": "পাগলা কানাই",
+        "is_correct": false
+      },
+      {
+        "option_text": "রাধারমণ দত্ত",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মুক্তিযুদ্ধের পটভূমিতে রচিত কাব্যগ্রন্থ কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বন্দী শিবির থেকে' শামসুর রাহমানের একটি বিখ্যাত কাব্যগ্রন্থ যা ১৯৭১ সালের মুক্তিযুদ্ধের পটভূমিতে রচিত। এই কাব্যগ্রন্থে মুক্তিযুদ্ধকালীন বাংলাদেশের চিত্র ফুটে উঠেছে।",
+    "tags": "বাংলা সাহিত্য,মুক্তিযুদ্ধ,কবিতা",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "নেকড়ে অরণ্য",
+        "is_correct": false
+      },
+      {
+        "option_text": "বন্দী শিবির থেকে",
+        "is_correct": true
+      },
+      {
+        "option_text": "নিষিদ্ধ লোবান",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রিয়যোদ্ধা প্রিয়তমা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কাজী নজরুল ইসলামের 'অগ্নি-বীণা' কাব্যের প্রথম কবিতা কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'প্রলয়োল্লাস' কাজী নজরুল ইসলামের 'অগ্নি-বীণা' কাব্যগ্রন্থের প্রথম কবিতা। এই কাব্যগ্রন্থটি ১৯২২ সালে প্রকাশিত হয় এবং এতে 'বিদ্রোহী' সহ নজরুলের বিখ্যাত কবিতাগুলো সংকলিত হয়েছে।",
+    "tags": "বাংলা সাহিত্য,নজরুল,অগ্নি-বীণা",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আগমনী",
+        "is_correct": false
+      },
+      {
+        "option_text": "কোরবানী",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রলয়োল্লাস",
+        "is_correct": true
+      },
+      {
+        "option_text": "বিদ্রোহী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কোনটি রবীন্দ্রনাথ ঠাকুরের কাব্যগ্রন্থ?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'শেষলেখা' রবীন্দ্রনাথ ঠাকুরের সর্বশেষ কাব্যগ্রন্থ। এটি ১৯৪১ সালে প্রকাশিত হয়, তার মৃত্যুর মাত্র কয়েক মাস আগে।",
+    "tags": "বাংলা সাহিত্য,রবীন্দ্রনাথ,কাব্যগ্রন্থ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "শেষলেখা",
+        "is_correct": true
+      },
+      {
+        "option_text": "শেষপ্রশ্ন",
+        "is_correct": false
+      },
+      {
+        "option_text": "শেষকথা",
+        "is_correct": false
+      },
+      {
+        "option_text": "শেষদিন",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'নদী ও নারী' উপন্যাসের রচয়িতা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'নদী ও নারী' হুমায়ুন কবিরের একটি বিখ্যাত উপন্যাস। এই উপন্যাসে গ্রামীণ জীবন ও নদীকেন্দ্রিক সমাজের চিত্র অঙ্কিত হয়েছে।",
+    "tags": "বাংলা সাহিত্য,উপন্যাস,হুমায়ুন কবির",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কাজী আবদুল ওদুদ",
+        "is_correct": false
+      },
+      {
+        "option_text": "আবুল ফজল",
+        "is_correct": false
+      },
+      {
+        "option_text": "রশীদ করিম",
+        "is_correct": false
+      },
+      {
+        "option_text": "হুমায়ুন কবির",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'বীরবল' কোন লেখকের ছদ্মনাম?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বীরবল' প্রমথ চৌধুরীর ছদ্মনাম। তিনি এই ছদ্মনামে বিভিন্ন রম্যরচনা ও প্রবন্ধ লিখেছেন। প্রমথ চৌধুরী চলিত ভাষার প্রবর্তক হিসেবেও পরিচিত।",
+    "tags": "বাংলা সাহিত্য,ছদ্মনাম,প্রমথ চৌধুরী",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আবু ইসহাক",
+        "is_correct": false
+      },
+      {
+        "option_text": "সুনীল গঙ্গোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রমথনাথ বিশী",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রমথ চৌধুরী",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "মুনীর চৌধুরীর 'মুখরা রমণী বশীকরণ' একটি-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'মুখরা রমণী বশীকরণ' মুনীর চৌধুরীর একটি অনূদিত নাটক। এটি শেক্সপিয়রের 'The Taming of the Shrew' নাটকের বাংলা অনুবাদ।",
+    "tags": "বাংলা সাহিত্য,অনুবাদ,মুনীর চৌধুরী",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "উপন্যাস",
+        "is_correct": false
+      },
+      {
+        "option_text": "ছোটগল্প",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রবন্ধ",
+        "is_correct": false
+      },
+      {
+        "option_text": "অনুবাদ",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'চন্দরা' চরিত্রের স্রষ্টা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'চন্দরা' রবীন্দ্রনাথ ঠাকুরের 'কৃষ্ণকান্তের উইল' নাটকের একটি বিখ্যাত চরিত্র। এটি রবীন্দ্রনাথের সৃষ্ট একটি স্মরণীয় নারী চরিত্র।",
+    "tags": "বাংলা সাহিত্য,চরিত্র,রবীন্দ্রনাথ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বুদ্ধদেব বসু",
+        "is_correct": false
+      },
+      {
+        "option_text": "রবীন্দ্রনাথ ঠাকুর",
+        "is_correct": true
+      },
+      {
+        "option_text": "মীর মশাররফ হোসেন",
+        "is_correct": false
+      },
+      {
+        "option_text": "সৈয়দ শামসুল হক",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'পূর্বাশা' পত্রিকার সম্পাদক কে ছিলেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'পূর্বাশা' পত্রিকার সম্পাদক ছিলেন সঞ্জয় ভট্টাচার্য। এটি একটি গুরুত্বপূর্ণ সাহিত্য পত্রিকা ছিল যা বাংলা সাহিত্যের বিকাশে গুরুত্বপূর্ণ ভূমিকা পালন করেছে।",
+    "tags": "বাংলা সাহিত্য,পত্রিকা,সঞ্জয় ভট্টাচার্য",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কাজী নজরুল ইসলাম",
+        "is_correct": false
+      },
+      {
+        "option_text": "শাহাদাৎ হোসেন",
+        "is_correct": false
+      },
+      {
+        "option_text": "সঞ্জয় ভট্টাচার্য",
+        "is_correct": true
+      },
+      {
+        "option_text": "সুধীন্দ্রনাথ দত্ত",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কে ফোর্ট উইলিয়াম কলেজের শিক্ষক ছিলেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "রামরাম বসু ফোর্ট উইলিয়াম কলেজের একজন শিক্ষক ছিলেন। তিনি বাংলা গদ্যের বিকাশে গুরুত্বপূর্ণ ভূমিকা পালন করেছেন এবং 'রাজা প্রতাপাদিত্য চরিত্র' গ্রন্থের রচয়িতা।",
+    "tags": "বাংলা সাহিত্য,ফোর্ট উইলিয়াম কলেজ,রামরাম বসু",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "হরপ্রসাদ শাস্ত্রী",
+        "is_correct": false
+      },
+      {
+        "option_text": "রামরাম বসু",
+        "is_correct": true
+      },
+      {
+        "option_text": "দেবেন্দ্রনাথ ঠাকুর",
+        "is_correct": false
+      },
+      {
+        "option_text": "অক্ষয়কুমার দত্ত",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কত সালে 'মেঘনাদবধ কাব্য' প্রকাশিত হয়?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "মাইকেল মধুসূদন দত্তের 'মেঘনাদবধ কাব্য' ১৮৬১ সালে প্রকাশিত হয়। এটি বাংলা সাহিত্যের প্রথম সার্থক মহাকাব্য হিসেবে পরিচিত।",
+    "tags": "বাংলা সাহিত্য,মেঘনাদবধ কাব্য,মাইকেল মধুসূদন",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৮৬০",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৮৬৫",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৮৫৯",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৮৬১",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা সাহিত্যের ইতিহাস বিষয়ক গ্রন্থসমূহের মধ্যে কোনটি ড. মুহাম্মদ শহীদুল্লাহর লেখা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বাংলা সাহিত্যের কথা' ড. মুহাম্মদ শহীদুল্লাহর রচিত বাংলা সাহিত্যের ইতিহাস বিষয়ক একটি গুরুত্বপূর্ণ গ্রন্থ। এতে বাংলা সাহিত্যের প্রাচীন যুগ থেকে আধুনিক যুগ পর্যন্ত বিস্তৃত আলোচনা রয়েছে।",
+    "tags": "বাংলা সাহিত্য,সাহিত্যের ইতিহাস,ড. মুহাম্মদ শহীদুল্লাহ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বঙ্গভাষা ও সাহিত্য",
+        "is_correct": false
+      },
+      {
+        "option_text": "বাঙ্গালা সাহিত্যের ইতিহাস",
+        "is_correct": false
+      },
+      {
+        "option_text": "বাংলা সাহিত্যের ইতিবৃত্ত",
+        "is_correct": false
+      },
+      {
+        "option_text": "বাংলা সাহিত্যের কথা",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "ভাষা আন্দোলনভিত্তিক প্রথম পত্রিকার সম্পাদকের নাম কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ভাষা আন্দোলনভিত্তিক প্রথম পত্রিকা 'একুশে ফেব্রুয়ারী' এর সম্পাদক ছিলেন হাসান হাফিজুর রহমান। এই পত্রিকাটি ১৯৫৩ সালে প্রকাশিত হয়।",
+    "tags": "বাংলা সাহিত্য,ভাষা আন্দোলন,পত্রিকা",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মুনীর চৌধুরী",
+        "is_correct": false
+      },
+      {
+        "option_text": "হাসান হাফিজুর রহমান",
+        "is_correct": true
+      },
+      {
+        "option_text": "শামসুর রহমান",
+        "is_correct": false
+      },
+      {
+        "option_text": "গাজীউল হক",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলাদেশে 'গ্রাম থিয়েটার'-এর প্রবর্তক কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "সেলিম আল দীন বাংলাদেশে 'গ্রাম থিয়েটার' আন্দোলনের প্রবর্তক। তিনি বাংলা নাটকে দেশীয় ঐতিহ্য ও লোকজ উপাদান সংযোজনে গুরুত্বপূর্ণ ভূমিকা পালন করেছেন।",
+    "tags": "বাংলা সাহিত্য,নাটক,সেলিম আল দীন",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মমতাজ উদদীন আহমদ",
+        "is_correct": false
+      },
+      {
+        "option_text": "আব্দুল্লাহ আল মামুন",
+        "is_correct": false
+      },
+      {
+        "option_text": "সেলিম আল দীন",
+        "is_correct": true
+      },
+      {
+        "option_text": "রামেন্দু মজুমদার",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "শৃঙ্গার রসকে বৈষ্ণব পদাবলিতে কী রস বলে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "বৈষ্ণব পদাবলিতে শৃঙ্গার রসকে 'মধুর রস' বলা হয়। এটি রাধা-কৃষ্ণের প্রেমলীলার মাধুর্য প্রকাশক রস।",
+    "tags": "বাংলা সাহিত্য,বৈষ্ণব পদাবলি,রস",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ভাবরস",
+        "is_correct": false
+      },
+      {
+        "option_text": "মধুর রস",
+        "is_correct": true
+      },
+      {
+        "option_text": "প্রেমরস",
+        "is_correct": false
+      },
+      {
+        "option_text": "লীলারস",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'পূর্ববঙ্গ গীতিকা'র লোকপালাসমূহের সংগ্রাহক কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "চন্দ্রকুমার দে 'পূর্ববঙ্গ গীতিকা'র লোকপালাসমূহের সংগ্রাহক। তিনি ময়মনসিংহ অঞ্চল থেকে এই পালাগুলো সংগ্রহ করেছিলেন যা পরে দীনেশচন্দ্র সেন সম্পাদনা করেন।",
+    "tags": "বাংলা সাহিত্য,লোকসাহিত্য,পূর্ববঙ্গ গীতিকা",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "দক্ষিণারঞ্জন মিত্র মজুমদার",
+        "is_correct": false
+      },
+      {
+        "option_text": "হরপ্রসাদ শাস্ত্রী",
+        "is_correct": false
+      },
+      {
+        "option_text": "চন্দ্রকুমার দে",
+        "is_correct": true
+      },
+      {
+        "option_text": "দীনেশচন্দ্র সেন",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'চর্যাচর্যবিনিশ্চয়' -এর অর্থ কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'চর্যাচর্যবিনিশ্চয়' শব্দের অর্থ হল 'কোনটি আচরণীয়, আর কোনটি নয়'। এটি চর্যাপদের মূল পুঁথির নাম যেখানে বৌদ্ধ সাধকদের আচার-আচরণ বিষয়ক নির্দেশনা রয়েছে।",
+    "tags": "বাংলা সাহিত্য,চর্যাপদ,প্রাচীন যুগ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কোনটি চর্যাগান, আর কোনটি নয়",
+        "is_correct": false
+      },
+      {
+        "option_text": "কোনটি আচরণীয়, আর কোনটি নয়",
+        "is_correct": true
+      },
+      {
+        "option_text": "কোনটি চরাচরের, আর কোনটি নয়",
+        "is_correct": false
+      },
+      {
+        "option_text": "কোনটি আচার্যর, আর কোনটি নয়",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'গোরক্ষ বিজয়' কাব্য কোন ধর্মমতের কাহিনী অবলম্বনে লেখা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'গোরক্ষ বিজয়' কাব্যটি নাথধর্মের কাহিনী অবলম্বনে রচিত। এতে নাথ সম্প্রদায়ের গুরু গোরক্ষনাথের কাহিনী বর্ণিত হয়েছে।",
+    "tags": "বাংলা সাহিত্য,মধ্যযুগ,নাথ সাহিত্য",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "শৈবধর্ম",
+        "is_correct": false
+      },
+      {
+        "option_text": "বৌদ্ধ সহজযান",
+        "is_correct": false
+      },
+      {
+        "option_text": "নাথধর্ম",
+        "is_correct": true
+      },
+      {
+        "option_text": "কোনটি নয়",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "শাক্ত পদাবলির জন্য বিখ্যাত-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "রামপ্রসাদ সেন শাক্ত পদাবলির জন্য বিখ্যাত। তিনি অষ্টাদশ শতাব্দীর একজন বিখ্যাত শাক্ত কবি যিনি মা কালীর উদ্দেশ্যে অসংখ্য ভক্তিমূলক পদ রচনা করেছেন।",
+    "tags": "বাংলা সাহিত্য,শাক্ত পদাবলি,রামপ্রসাদ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "রামনিধি গুপ্ত",
+        "is_correct": false
+      },
+      {
+        "option_text": "দাশরথি রায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "এ্যান্টনি ফিরিঙ্গি",
+        "is_correct": false
+      },
+      {
+        "option_text": "রামপ্রসাদ সেন",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'অলৌকিক ইস্টিমার' গ্রন্থের রচয়িতা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'অলৌকিক ইস্টিমার' হুমায়ুন আজাদের একটি কাব্যগ্রন্থ। তিনি একজন প্রখ্যাত কবি, ঔপন্যাসিক ও ভাষাবিজ্ঞানী ছিলেন।",
+    "tags": "বাংলা সাহিত্য,কবিতা,হুমায়ুন আজাদ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "হুমায়ুন আজাদ",
+        "is_correct": true
+      },
+      {
+        "option_text": "হেলাল হাফিজ",
+        "is_correct": false
+      },
+      {
+        "option_text": "আসাদ চৌধুরী",
+        "is_correct": false
+      },
+      {
+        "option_text": "রফিক আজাদ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কাজী নজরুল ইসলাম তাঁর কবিতায় 'কালাপাহাড়'কে স্মরণ করেছেন কেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "নজরুল 'কালাপাহাড়'কে প্রচলিত ধর্ম ও সংস্কার-বিদ্বেষী হিসেবে স্মরণ করেছেন। কালাপাহাড় ছিলেন ষোড়শ শতাব্দীর একজন বিদ্রোহী যিনি ধর্মীয় গোঁড়ামি ও কুসংস্কারের বিরুদ্ধে লড়াই করেছিলেন।",
+    "tags": "বাংলা সাহিত্য,নজরুল,কালাপাহাড়",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ব্রাহ্মণ্যযুগে নব মুসলিম ছিলেন বলে",
+        "is_correct": false
+      },
+      {
+        "option_text": "ইসলামের গুনকীর্তন করেছিলেন বলে",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রাচীন বাংলার বিদ্রোহী ছিলেন বলে",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রচলিত ধর্ম ও সংস্কার-বিদ্বেষী ছিলেন বলে",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "\"প্রদীপ নিবিয়া গেল\" ! -এ বিখ্যাত বর্ণনা কোন উপন্যাসের?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "\"প্রদীপ নিবিয়া গেল\" বঙ্কিমচন্দ্রের 'কপালকুণ্ডলা' উপন্যাসের একটি বিখ্যাত উক্তি। এটি উপন্যাসের নায়িকা কপালকুণ্ডলার মৃত্যুর সময় ব্যবহৃত একটি রূপক।",
+    "tags": "বাংলা সাহিত্য,উপন্যাস,বঙ্কিমচন্দ্র",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বঙ্কিমচন্দ্রের 'বিষবৃক্ষ'",
+        "is_correct": false
+      },
+      {
+        "option_text": "রবীন্দ্রনাথের 'চোখের বালি'",
+        "is_correct": false
+      },
+      {
+        "option_text": "বঙ্কিমচন্দ্রের 'কপালকুণ্ডলা'",
+        "is_correct": true
+      },
+      {
+        "option_text": "রবীন্দ্রনাথের 'যোগাযোগ'",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "\"মাতৃভাষায় যাহার ভক্তি নাই সে মানুষ নহে।\" -কার উক্তি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "এই বিখ্যাত উক্তিটি মীর মশাররফ হোসেনের। তিনি বাংলা ভাষা ও সাহিত্যের একজন গুরুত্বপূর্ণ সেবক ছিলেন এবং মাতৃভাষার প্রতি গভীর শ্রদ্ধা পোষণ করতেন।",
+    "tags": "বাংলা সাহিত্য,উক্তি,মীর মশাররফ হোসেন",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মীর মশাররফ হোসেনের",
+        "is_correct": true
+      },
+      {
+        "option_text": "ইসমাইল হোসেন সিরাজীর",
+        "is_correct": false
+      },
+      {
+        "option_text": "রবীন্দ্রনাথ ঠাকুরের",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাজী নজরুল ইসলাম",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'কল্লোল' পত্রিকার প্রথম সম্পাদকের নাম কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'কল্লোল' পত্রিকার প্রথম সম্পাদক ছিলেন দীনেশরঞ্জন দাশ। এই পত্রিকাটি ১৯২৩ সালে প্রকাশিত হয় এবং বাংলা সাহিত্যে আধুনিকতার প্রসারে গুরুত্বপূর্ণ ভূমিকা পালন করে।",
+    "tags": "বাংলা সাহিত্য,পত্রিকা,কল্লোল",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বুদ্ধদেব বসু",
+        "is_correct": false
+      },
+      {
+        "option_text": "দীনেশরঞ্জন দাশ",
+        "is_correct": true
+      },
+      {
+        "option_text": "সজনীকান্ত দাশ",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রেমেন্দ্র মিত্র",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "Ode কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "Ode হল কোরাসগান বা স্তুতিগীতি। এটি একটি গীতিকবিতার ধরন যা সাধারণত কোনো ব্যক্তি, বস্তু বা ঘটনার প্রশংসায় রচিত হয়।",
+    "tags": "সাহিত্য তত্ত্ব,কাব্যরূপ,Ode",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "শোককবিতা",
+        "is_correct": false
+      },
+      {
+        "option_text": "পত্রকাব্য",
+        "is_correct": false
+      },
+      {
+        "option_text": "খন্ড কবিতা",
+        "is_correct": false
+      },
+      {
+        "option_text": "কোরাসগান",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "মুহম্মদ আবদুল হাই রচিত ধ্বনি বিজ্ঞান বিষয়ক গ্রন্থের নাম কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'ধ্বনিবিজ্ঞান ও বাংলা ধ্বনিতত্ত্ব' মুহম্মদ আবদুল হাই রচিত একটি গুরুত্বপূর্ণ ভাষাতত্ত্ব বিষয়ক গ্রন্থ। এতে বাংলা ভাষার ধ্বনিতাত্ত্বিক বিশ্লেষণ রয়েছে।",
+    "tags": "বাংলা ভাষা,ধ্বনিবিজ্ঞান,মুহম্মদ আবদুল হাই",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বাংলা ধ্বনিবিজ্ঞান",
+        "is_correct": false
+      },
+      {
+        "option_text": "আধুনিক বাংলা ধ্বনিবিজ্ঞান",
+        "is_correct": false
+      },
+      {
+        "option_text": "ধ্বনিবিজ্ঞানের কথা",
+        "is_correct": false
+      },
+      {
+        "option_text": "ধ্বনিবিজ্ঞান ও বাংলা ধ্বনিতত্ত্ব",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "কবি কায়কোবাদ রচিত 'মহাশ্মশান' কাব্যের ঐতিহাসিক পটভূমি ছিল-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'মহাশ্মশান' কাব্যের ঐতিহাসিক পটভূমি হল তৃতীয় পানিপথের যুদ্ধ (১৭৬১)। এই যুদ্ধে মারাঠা ও আফগান বাহিনীর মধ্যে সংঘটিত হয়েছিল।",
+    "tags": "বাংলা সাহিত্য,কায়কোবাদ,মহাশ্মশান",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "পলাশীর যুদ্ধ",
+        "is_correct": false
+      },
+      {
+        "option_text": "তৃতীয় পানিপথের যুদ্ধ",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৮৫৭ সালের সিপাহী বিদ্রোহ",
+        "is_correct": false
+      },
+      {
+        "option_text": "ছিয়াত্তরের মন্বন্তর",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "সৈয়দ মুস্তফা সিরাজের গ্রন্থ কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'অলীক মানুষ' সৈয়দ মুস্তফা সিরাজের একটি বিখ্যাত উপন্যাস। তিনি একজন প্রখ্যাত ঔপন্যাসিক যিনি গ্রামীণ জীবন ও লোকসংস্কৃতি নিয়ে লিখেছেন।",
+    "tags": "বাংলা সাহিত্য,উপন্যাস,সৈয়দ মুস্তফা সিরাজ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "রুহু চন্ডালের হাড়",
+        "is_correct": false
+      },
+      {
+        "option_text": "কৈবর্ত খন্ড",
+        "is_correct": false
+      },
+      {
+        "option_text": "ফুল বউ",
+        "is_correct": false
+      },
+      {
+        "option_text": "অলীক মানুষ",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "রবীন্দ্রনাথ ঠাকুরের 'গীতাঞ্জলী' কাব্য প্রকাশিত হয় কত সনে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'গীতাঞ্জলী' ১৯১০ সালে প্রকাশিত হয়। এই কাব্যগ্রন্থের ইংরেজি অনুবাদের জন্য রবীন্দ্রনাথ ১৯১৩ সালে নোবেল পুরস্কার লাভ করেন।",
+    "tags": "বাংলা সাহিত্য,রবীন্দ্রনাথ,গীতাঞ্জলী",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৯১০",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৯১১",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯১২",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯১৩",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'আসাদের শার্ট' কবিতার লেখক কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'আসাদের শার্ট' শামসুর রাহমানের একটি বিখ্যাত কবিতা। এটি ১৯৬৯ সালের গণঅভ্যুত্থানে শহীদ আসাদুজ্জামানকে নিয়ে লেখা।",
+    "tags": "বাংলা সাহিত্য,কবিতা,শামসুর রাহমান",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আল মাহমুদ",
+        "is_correct": false
+      },
+      {
+        "option_text": "আব্দুল মান্নান সৈয়দ",
+        "is_correct": false
+      },
+      {
+        "option_text": "অমিয় চক্রবর্তী",
+        "is_correct": false
+      },
+      {
+        "option_text": "শামসুর রহমান",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "কোনটি কাজী নজরুল ইসলামের রচনা নয়?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বালুচর' কাজী নজরুল ইসলামের রচনা নয়। এটি জীবনানন্দ দাশের একটি কাব্যগ্রন্থ। অন্যদিকে ছায়ানট, চক্রবাক ও রুদ্রমঙ্গল নজরুলের রচনা।",
+    "tags": "বাংলা সাহিত্য,নজরুল,কাব্যগ্রন্থ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ছায়ানট",
+        "is_correct": false
+      },
+      {
+        "option_text": "চক্রবাক",
+        "is_correct": false
+      },
+      {
+        "option_text": "রুদ্রমঙ্গল",
+        "is_correct": false
+      },
+      {
+        "option_text": "বালুচর",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'সবুজপত্র' প্রকাশিত হয় কোন সালে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'সবুজপত্র' ১৯১৪ সালে প্রকাশিত হয়। এটি প্রমথ চৌধুরী সম্পাদিত একটি সাহিত্য পত্রিকা যা বাংলা গদ্যে চলিত ভাষা প্রচলনে গুরুত্বপূর্ণ ভূমিকা পালন করে।",
+    "tags": "বাংলা সাহিত্য,পত্রিকা,সবুজপত্র",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৯০৯",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯১০",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯১৪",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৯২১",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মুক্তিযুদ্ধ বিষয়ক নাটক-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'পায়ের আওয়াজ পাওয়া যায়' সৈয়দ শামসুল হকের একটি বিখ্যাত মুক্তিযুদ্ধ বিষয়ক নাটক। এটি ১৯৭৬ সালে রচিত এবং মুক্তিযুদ্ধের চেতনা ধারণ করে।",
+    "tags": "বাংলা সাহিত্য,নাটক,মুক্তিযুদ্ধ",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "সুবচন",
+        "is_correct": false
+      },
+      {
+        "option_text": "রক্তাক্ত প্রান্তর",
+        "is_correct": false
+      },
+      {
+        "option_text": "নূরলদীনের সারা জীবন",
+        "is_correct": false
+      },
+      {
+        "option_text": "পায়ের আওয়াজ পাওয়া যায়",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "কোনটি জসীম উদ্দীনের নাটক?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বেদের মেয়ে' জসীম উদ্দীনের একটি নাটক। তিনি মূলত কবি হিসেবে পরিচিত হলেও কয়েকটি নাটকও রচনা করেছেন।",
+    "tags": "বাংলা সাহিত্য,নাটক,জসীম উদ্দীন",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "রাখালী",
+        "is_correct": false
+      },
+      {
+        "option_text": "মাটির কান্না",
+        "is_correct": false
+      },
+      {
+        "option_text": "বেদের মেয়ে",
+        "is_correct": true
+      },
+      {
+        "option_text": "বোবা কাহিনী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মধ্যযুগের বাংলা সাহিত্যে কোন ধর্মপ্রচারক-এর প্রভাব অপরিসীম?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "শ্রীচৈতন্যদেবের প্রভাব মধ্যযুগের বাংলা সাহিত্যে অপরিসীম। তার প্রভাবে বৈষ্ণব পদাবলি সাহিত্যের ব্যাপক বিকাশ ঘটে এবং অসংখ্য কবি রাধা-কৃষ্ণের প্রেমলীলা বিষয়ক পদ রচনা করেন।",
+    "tags": "বাংলা সাহিত্য,মধ্যযুগ,শ্রীচৈতন্য",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "শ্রীচৈতন্যদেব",
+        "is_correct": true
+      },
+      {
+        "option_text": "শ্রীকৃষ্ণ",
+        "is_correct": false
+      },
+      {
+        "option_text": "আদিনাথ",
+        "is_correct": false
+      },
+      {
+        "option_text": "মনোহর দাশ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মুনীর চৌধুরীর অনূদিত নাটক কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'মুখরা রমণী বশীকরণ' মুনীর চৌধুরীর অনূদিত নাটক। এটি শেক্সপিয়রের 'The Taming of the Shrew' নাটকের বাংলা অনুবাদ।",
+    "tags": "বাংলা সাহিত্য,অনুবাদ নাটক,মুনীর চৌধুরী",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কবর",
+        "is_correct": false
+      },
+      {
+        "option_text": "চিঠি",
+        "is_correct": false
+      },
+      {
+        "option_text": "রক্তাক্ত প্রান্তর",
+        "is_correct": false
+      },
+      {
+        "option_text": "মুখরা রমণী বশীকরণ",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "মধ্যযুগের শেষ কবি ভারতচন্দ্র রায়গুনাকর কত সালে মৃত্যুবরণ করেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ভারতচন্দ্র রায়গুনাকর ১৭৬০ সালে মৃত্যুবরণ করেন। তিনি মধ্যযুগের শেষ প্রধান কবি হিসেবে পরিচিত এবং 'অন্নদামঙ্গল' কাব্যের জন্য বিখ্যাত।",
+    "tags": "বাংলা সাহিত্য,মধ্যযুগ,ভারতচন্দ্র",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৭৫৬",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৭৫২",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৭৬০",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৭৬২",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'তোহফা' কাব্যটি কে রচনা করেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'তোহফা' কাব্যটি আলাওল রচনা করেন। তিনি সপ্তদশ শতাব্দীর আরাকান রাজসভার একজন বিখ্যাত কবি ছিলেন।",
+    "tags": "বাংলা সাহিত্য,মধ্যযুগ,আলাওল",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "দৌলত কাজী",
+        "is_correct": false
+      },
+      {
+        "option_text": "মাগন ঠাকুর",
+        "is_correct": false
+      },
+      {
+        "option_text": "সাবিরিদ খান",
+        "is_correct": false
+      },
+      {
+        "option_text": "আলাওল",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "এন্টনি ফিরিঙ্গি কী জাতীয় সাহিত্যের রচয়িতা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "এন্টনি ফিরিঙ্গি কবিগানের একজন বিখ্যাত রচয়িতা ছিলেন। তিনি একজন পর্তুগিজ বংশোদ্ভূত খ্রিস্টান কবিয়াল যিনি বাংলা কবিগানে দক্ষতা অর্জন করেছিলেন।",
+    "tags": "বাংলা সাহিত্য,কবিগান,এন্টনি ফিরিঙ্গি",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কবিগান",
+        "is_correct": true
+      },
+      {
+        "option_text": "পুঁথি সাহিত্য",
+        "is_correct": false
+      },
+      {
+        "option_text": "নাথ সাহিত্য",
+        "is_correct": false
+      },
+      {
+        "option_text": "বৈষ্ণব পদ সাহিত্য",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'রাজা প্রতাপাদিত্য চরিত্র' গ্রন্থটির রচয়িতা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'রাজা প্রতাপাদিত্য চরিত্র' রামরাম বসুর রচনা। তিনি ফোর্ট উইলিয়াম কলেজের শিক্ষক ছিলেন এবং বাংলা গদ্যের প্রাথমিক পর্যায়ে গুরুত্বপূর্ণ অবদান রেখেছেন।",
+    "tags": "বাংলা সাহিত্য,গদ্য,রামরাম বসু",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "উইলিয়াম কেরি",
+        "is_correct": false
+      },
+      {
+        "option_text": "গোলকনাথ শর্মা",
+        "is_correct": false
+      },
+      {
+        "option_text": "রামরাম বসু",
+        "is_correct": true
+      },
+      {
+        "option_text": "হরপ্রসাদ রায়",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'ইয়ং বেঙ্গল' গোষ্ঠীর মুখপত্ররূপে কোন পত্রিকা প্রকাশিত হয়?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'জ্ঞানান্বেষণ' পত্রিকা 'ইয়ং বেঙ্গল' গোষ্ঠীর মুখপত্র হিসেবে প্রকাশিত হয়। এই গোষ্ঠী হেনরি লুই ভিভিয়ান ডিরোজিওর নেতৃত্বে গঠিত হয়েছিল।",
+    "tags": "বাংলা সাহিত্য,পত্রিকা,ইয়ং বেঙ্গল",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বঙ্গদূত",
+        "is_correct": false
+      },
+      {
+        "option_text": "জ্ঞানান্বেষণ",
+        "is_correct": true
+      },
+      {
+        "option_text": "জ্ঞানাঙ্কুর",
+        "is_correct": false
+      },
+      {
+        "option_text": "সংবাদ প্রভাকর",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "হরিনাথ মজুমদার সম্পাদিত পত্রিকার নাম-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'গ্রামবার্তা প্রকাশিকা' হরিনাথ মজুমদার (কাঙাল হরিনাথ) সম্পাদিত একটি বিখ্যাত পত্রিকা। এটি গ্রামীণ সমাজের সমস্যা ও কৃষকদের দুর্দশা তুলে ধরতে গুরুত্বপূর্ণ ভূমিকা পালন করেছিল।",
+    "tags": "বাংলা সাহিত্য,পত্রিকা,হরিনাথ মজুমদার",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "অবকাশ রঞ্জিকা",
+        "is_correct": false
+      },
+      {
+        "option_text": "বিবিধার্য সংগ্রহ",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাব্য প্রকাশ",
+        "is_correct": false
+      },
+      {
+        "option_text": "গ্রামবার্তা প্রকাশিকা",
+        "is_correct": true
+      }
+    ]
+  }
+]

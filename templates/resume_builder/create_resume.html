@@ -1,0 +1,745 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Resume - Resume Builder - JPapp{% endblock %}
+
+{% block description %}Create a professional resume with our advanced resume builder. Choose from premium templates and customize your CV for job applications.{% endblock %}
+
+{% block keywords %}resume builder, CV creator, professional resume, job application, resume templates{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-primary-900/20 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{% url 'home' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home w-4 h-4 mr-2"></i>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                        <a href="{% url 'resume_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Resume Builder</a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                        <span class="text-primary-400 font-medium">Create Resume</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                <span class="text-gradient">Create Your Resume</span>
+            </h1>
+            <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                Build a professional resume using the {{ template.name }} template
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- Resume Form -->
+            <div class="space-y-8">
+
+                <!-- Basic Information -->
+                <div class="glass-effect rounded-2xl p-6 border border-gray-700/50">
+                    <h2 class="text-xl font-semibold text-white mb-6">
+                        <i class="fas fa-user mr-2 text-primary-400"></i>
+                        Basic Information
+                    </h2>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Full Name *</label>
+                            <input type="text"
+                                   id="full_name"
+                                   value="{{ initial_data.full_name }}"
+                                   class="w-full bg-dark-700 border border-gray-600 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                                   placeholder="Enter your full name">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Email Address *</label>
+                            <input type="email"
+                                   id="email"
+                                   value="{{ initial_data.email }}"
+                                   class="w-full bg-dark-700 border border-gray-600 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                                   placeholder="your.email@example.com">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
+                            <input type="tel"
+                                   id="phone_number"
+                                   value="{{ initial_data.phone_number }}"
+                                   class="w-full bg-dark-700 border border-gray-600 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                                   placeholder="+880 1XXXXXXXXX">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Address</label>
+                            <textarea id="address"
+                                      rows="3"
+                                      class="w-full bg-dark-700 border border-gray-600 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                                      placeholder="Your complete address"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Website/Portfolio</label>
+                            <input type="url"
+                                   id="website"
+                                   class="w-full bg-dark-700 border border-gray-600 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                                   placeholder="https://yourwebsite.com">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Summary -->
+                <div class="glass-effect rounded-2xl p-6 border border-gray-700/50">
+                    <h2 class="text-xl font-semibold text-white mb-6">
+                        <i class="fas fa-bullseye mr-2 text-primary-400"></i>
+                        Professional Objective
+                    </h2>
+
+                    <textarea id="objective"
+                              rows="4"
+                              class="w-full bg-dark-700 border border-gray-600 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                              placeholder="Write a brief professional summary or career objective..."></textarea>
+                </div>
+
+                <!-- Education -->
+                <div class="glass-effect rounded-2xl p-6 border border-gray-700/50">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-white">
+                            <i class="fas fa-graduation-cap mr-2 text-primary-400"></i>
+                            Education
+                        </h2>
+                        <button type="button"
+                                onclick="addEducation()"
+                                class="text-primary-400 hover:text-primary-300 transition-colors">
+                            <i class="fas fa-plus mr-1"></i>
+                            Add Education
+                        </button>
+                    </div>
+
+                    <div id="education-list" class="space-y-4">
+                        <!-- Education items will be added here -->
+                    </div>
+                </div>
+
+                <!-- Experience -->
+                <div class="glass-effect rounded-2xl p-6 border border-gray-700/50">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-white">
+                            <i class="fas fa-briefcase mr-2 text-primary-400"></i>
+                            Experience
+                        </h2>
+                        <button type="button"
+                                onclick="addExperience()"
+                                class="text-primary-400 hover:text-primary-300 transition-colors">
+                            <i class="fas fa-plus mr-1"></i>
+                            Add Experience
+                        </button>
+                    </div>
+
+                    <div id="experience-list" class="space-y-4">
+                        <!-- Experience items will be added here -->
+                    </div>
+                </div>
+
+                <!-- Skills -->
+                <div class="glass-effect rounded-2xl p-6 border border-gray-700/50">
+                    <h2 class="text-xl font-semibold text-white mb-6">
+                        <i class="fas fa-cogs mr-2 text-primary-400"></i>
+                        Skills
+                    </h2>
+
+                    <div class="space-y-4">
+                        <div>
+                            <input type="text"
+                                   id="skill-input"
+                                   class="w-full bg-dark-700 border border-gray-600 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                                   placeholder="Type a skill and press Enter">
+                        </div>
+                        <div id="skills-list" class="flex flex-wrap gap-2">
+                            <!-- Skills will be added here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button type="button"
+                            onclick="saveResume()"
+                            class="btn-primary px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-save mr-2"></i>
+                        Save Resume
+                    </button>
+
+                    <button type="button"
+                            onclick="previewResume()"
+                            class="bg-dark-700 hover:bg-dark-600 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 border border-gray-600 hover:border-primary-500">
+                        <i class="fas fa-eye mr-2"></i>
+                        Preview
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="lg:sticky lg:top-8">
+                <div class="glass-effect rounded-2xl p-6 border border-gray-700/50">
+                    <h2 class="text-xl font-semibold text-white mb-6">
+                        <i class="fas fa-eye mr-2 text-primary-400"></i>
+                        Live Preview
+                    </h2>
+
+                    <div class="bg-white rounded-lg p-6 min-h-96 text-black">
+                        <div id="resume-preview">
+                            <!-- Live preview will be rendered here -->
+                            <div class="text-center text-gray-500 py-16">
+                                <i class="fas fa-file-alt text-4xl mb-4"></i>
+                                <p>Fill in the form to see your resume preview</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div id="saveModal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center hidden">
+    <div class="glass-effect rounded-2xl p-8 max-w-md w-full mx-4">
+        <div class="text-center">
+            <div class="mx-auto w-16 h-16 bg-primary-500/20 rounded-full flex items-center justify-center mb-4">
+                <div class="animate-spin w-8 h-8 border-2 border-primary-500 border-t-transparent rounded-full"></div>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">Saving Resume</h3>
+            <p class="text-gray-300">Please wait while we create your resume...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let education = [];
+    let experience = [];
+    let skills = [];
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add first education entry
+        addEducation();
+
+        // Add first experience entry
+        addExperience();
+
+        // Setup skill input
+        setupSkillInput();
+
+        // Setup live preview
+        setupLivePreview();
+    });
+
+    // Add education entry
+    function addEducation() {
+        const educationList = document.getElementById('education-list');
+        const index = education.length;
+
+        const educationItem = document.createElement('div');
+        educationItem.className = 'bg-dark-700/50 rounded-xl p-4 border border-gray-600/50';
+        educationItem.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-medium text-white">Education ${index + 1}</h3>
+            <button type="button" onclick="removeEducation(${index})" class="text-red-400 hover:text-red-300 transition-colors">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Degree/Qualification</label>
+                <input type="text"
+                       id="education_degree_${index}"
+                       class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                       placeholder="Bachelor of Science"
+                       onchange="updatePreview()">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Institution</label>
+                <input type="text"
+                       id="education_institution_${index}"
+                       class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                       placeholder="University Name"
+                       onchange="updatePreview()">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Year/Duration</label>
+                <input type="text"
+                       id="education_year_${index}"
+                       class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                       placeholder="2020-2024"
+                       onchange="updatePreview()">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Grade/CGPA</label>
+                <input type="text"
+                       id="education_grade_${index}"
+                       class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                       placeholder="3.8/4.0"
+                       onchange="updatePreview()">
+            </div>
+        </div>
+        <div class="mt-4">
+            <label class="block text-sm font-medium text-gray-300 mb-2">Description (Optional)</label>
+            <textarea id="education_description_${index}"
+                     rows="2"
+                     class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                     placeholder="Notable achievements, coursework, etc."
+                     onchange="updatePreview()"></textarea>
+        </div>
+    `;
+
+        educationList.appendChild(educationItem);
+        education.push({ index: index });
+    }
+
+    // Remove education entry
+    function removeEducation(index) {
+        const educationItem = document.querySelector(`#education-list > div:nth-child(${index + 1})`);
+        if (educationItem) {
+            educationItem.remove();
+            education.splice(index, 1);
+            updatePreview();
+        }
+    }
+
+    // Add experience entry
+    function addExperience() {
+        const experienceList = document.getElementById('experience-list');
+        const index = experience.length;
+
+        const experienceItem = document.createElement('div');
+        experienceItem.className = 'bg-dark-700/50 rounded-xl p-4 border border-gray-600/50';
+        experienceItem.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-medium text-white">Experience ${index + 1}</h3>
+            <button type="button" onclick="removeExperience(${index})" class="text-red-400 hover:text-red-300 transition-colors">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Job Title</label>
+                <input type="text"
+                       id="experience_title_${index}"
+                       class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                       placeholder="Software Engineer"
+                       onchange="updatePreview()">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Company</label>
+                <input type="text"
+                       id="experience_company_${index}"
+                       class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                       placeholder="Company Name"
+                       onchange="updatePreview()">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Start Date</label>
+                <input type="text"
+                       id="experience_start_${index}"
+                       class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                       placeholder="Jan 2022"
+                       onchange="updatePreview()">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">End Date</label>
+                <input type="text"
+                       id="experience_end_${index}"
+                       class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                       placeholder="Present"
+                       onchange="updatePreview()">
+            </div>
+        </div>
+        <div class="mt-4">
+            <label class="block text-sm font-medium text-gray-300 mb-2">Job Description</label>
+            <textarea id="experience_description_${index}"
+                     rows="3"
+                     class="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                     placeholder="Describe your responsibilities and achievements..."
+                     onchange="updatePreview()"></textarea>
+        </div>
+    `;
+
+        experienceList.appendChild(experienceItem);
+        experience.push({ index: index });
+    }
+
+    // Remove experience entry
+    function removeExperience(index) {
+        const experienceItem = document.querySelector(`#experience-list > div:nth-child(${index + 1})`);
+        if (experienceItem) {
+            experienceItem.remove();
+            experience.splice(index, 1);
+            updatePreview();
+        }
+    }
+
+    // Setup skill input
+    function setupSkillInput() {
+        const skillInput = document.getElementById('skill-input');
+
+        skillInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const skill = skillInput.value.trim();
+                if (skill && !skills.includes(skill)) {
+                    addSkill(skill);
+                    skillInput.value = '';
+                    updatePreview();
+                }
+            }
+        });
+    }
+
+    // Add skill
+    function addSkill(skillText) {
+        const skillsList = document.getElementById('skills-list');
+
+        const skillItem = document.createElement('div');
+        skillItem.className = 'bg-primary-500/20 text-primary-400 px-3 py-1 rounded-full text-sm flex items-center space-x-2 border border-primary-400/30';
+        skillItem.innerHTML = `
+        <span>${skillText}</span>
+        <button type="button" onclick="removeSkill('${skillText}')" class="text-primary-400 hover:text-red-400 transition-colors">
+            <i class="fas fa-times text-xs"></i>
+        </button>
+    `;
+
+        skillsList.appendChild(skillItem);
+        skills.push(skillText);
+    }
+
+    // Remove skill
+    function removeSkill(skillText) {
+        const index = skills.indexOf(skillText);
+        if (index > -1) {
+            skills.splice(index, 1);
+
+            // Remove from DOM
+            const skillItems = document.querySelectorAll('#skills-list > div');
+            skillItems.forEach(item => {
+                if (item.querySelector('span').textContent === skillText) {
+                    item.remove();
+                }
+            });
+
+            updatePreview();
+        }
+    }
+
+    // Setup live preview
+    function setupLivePreview() {
+        // Add event listeners to all form inputs
+        const inputs = document.querySelectorAll('input, textarea');
+        inputs.forEach(input => {
+            input.addEventListener('input', updatePreview);
+        });
+    }
+
+    // Update live preview
+    function updatePreview() {
+        const previewContainer = document.getElementById('resume-preview');
+
+        // Collect form data
+        const data = collectFormData();
+
+        // Generate preview HTML
+        const previewHTML = generatePreviewHTML(data);
+
+        previewContainer.innerHTML = previewHTML;
+    }
+
+    // Collect form data
+    function collectFormData() {
+        const data = {
+            title: 'My Resume',
+            full_name: document.getElementById('full_name').value,
+            email: document.getElementById('email').value,
+            phone_number: document.getElementById('phone_number').value,
+            address: document.getElementById('address').value,
+            website: document.getElementById('website').value,
+            objective: document.getElementById('objective').value,
+            education: [],
+            experience: [],
+            skills: skills
+        };
+
+        // Collect education data
+        education.forEach((edu, index) => {
+            const degree = document.getElementById(`education_degree_${index}`)?.value || '';
+            const institution = document.getElementById(`education_institution_${index}`)?.value || '';
+            const year = document.getElementById(`education_year_${index}`)?.value || '';
+            const grade = document.getElementById(`education_grade_${index}`)?.value || '';
+            const description = document.getElementById(`education_description_${index}`)?.value || '';
+
+            if (degree || institution || year) {
+                data.education.push({
+                    degree,
+                    institution,
+                    year,
+                    grade,
+                    description
+                });
+            }
+        });
+
+        // Collect experience data
+        experience.forEach((exp, index) => {
+            const title = document.getElementById(`experience_title_${index}`)?.value || '';
+            const company = document.getElementById(`experience_company_${index}`)?.value || '';
+            const start_date = document.getElementById(`experience_start_${index}`)?.value || '';
+            const end_date = document.getElementById(`experience_end_${index}`)?.value || '';
+            const description = document.getElementById(`experience_description_${index}`)?.value || '';
+
+            if (title || company || start_date) {
+                data.experience.push({
+                    title,
+                    company,
+                    start_date,
+                    end_date,
+                    description
+                });
+            }
+        });
+
+        return data;
+    }
+
+    // Generate preview HTML
+    function generatePreviewHTML(data) {
+        return `
+        <div class="resume-preview">
+            <div class="text-center mb-6">
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">${data.full_name || 'Your Name'}</h1>
+                <div class="text-gray-600 space-y-1">
+                    ${data.email ? `<div>${data.email}</div>` : ''}
+                    ${data.phone_number ? `<div>${data.phone_number}</div>` : ''}
+                    ${data.address ? `<div>${data.address}</div>` : ''}
+                    ${data.website ? `<div><a href="${data.website}" class="text-blue-600">${data.website}</a></div>` : ''}
+                </div>
+            </div>
+
+            ${data.objective ? `
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 border-b-2 border-gray-300 pb-1 mb-3">Professional Objective</h2>
+                    <p class="text-gray-700">${data.objective}</p>
+                </div>
+            ` : ''}
+
+            ${data.education.length > 0 ? `
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 border-b-2 border-gray-300 pb-1 mb-3">Education</h2>
+                    ${data.education.map(edu => `
+                        <div class="mb-3">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-medium text-gray-900">${edu.degree}</h3>
+                                    <p class="text-gray-700">${edu.institution}</p>
+                                    ${edu.grade ? `<p class="text-gray-600 text-sm">Grade: ${edu.grade}</p>` : ''}
+                                </div>
+                                <span class="text-gray-600 text-sm">${edu.year}</span>
+                            </div>
+                            ${edu.description ? `<p class="text-gray-600 text-sm mt-1">${edu.description}</p>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            ` : ''}
+
+            ${data.experience.length > 0 ? `
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 border-b-2 border-gray-300 pb-1 mb-3">Experience</h2>
+                    ${data.experience.map(exp => `
+                        <div class="mb-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-medium text-gray-900">${exp.title}</h3>
+                                    <p class="text-gray-700">${exp.company}</p>
+                                </div>
+                                <span class="text-gray-600 text-sm">${exp.start_date} - ${exp.end_date}</span>
+                            </div>
+                            ${exp.description ? `<p class="text-gray-600 text-sm mt-2">${exp.description}</p>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            ` : ''}
+
+            ${data.skills.length > 0 ? `
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 border-b-2 border-gray-300 pb-1 mb-3">Skills</h2>
+                    <div class="flex flex-wrap gap-2">
+                        ${data.skills.map(skill => `
+                            <span class="bg-gray-200 text-gray-800 px-2 py-1 rounded text-sm">${skill}</span>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : ''}
+        </div>
+    `;
+    }
+
+    // Save resume
+    async function saveResume() {
+        const data = collectFormData();
+
+        // Validate required fields
+        if (!data.full_name.trim()) {
+            showToast('Full name is required', 'error');
+            return;
+        }
+
+        if (!data.email.trim()) {
+            showToast('Email is required', 'error');
+            return;
+        }
+
+        // Show loading modal
+        document.getElementById('saveModal').classList.remove('hidden');
+
+        try {
+            const response = await fetch('{% url "create_resume" template_id=template.id %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                showToast('Resume saved successfully!', 'success');
+                setTimeout(() => {
+                    window.location.href = `/resume/view/${result.resume_id}/`;
+                }, 1500);
+            } else {
+                showToast('Error saving resume. Please try again.', 'error');
+            }
+        } catch (error) {
+            showToast('Network error. Please try again.', 'error');
+        } finally {
+            document.getElementById('saveModal').classList.add('hidden');
+        }
+    }
+
+    // Preview resume in new tab
+    function previewResume() {
+        const data = collectFormData();
+        const previewHTML = generatePreviewHTML(data);
+
+        const newWindow = window.open('', '_blank');
+        newWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Resume Preview</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    max-width: 800px;
+                    margin: 0 auto;
+                    padding: 20px;
+                    background: white;
+                    color: black;
+                }
+                .resume-preview { line-height: 1.6; }
+                h1 { margin-bottom: 10px; }
+                h2 { margin-top: 20px; margin-bottom: 10px; }
+                h3 { margin-bottom: 5px; }
+                .text-center { text-align: center; }
+                .text-gray-900 { color: #1a202c; }
+                .text-gray-700 { color: #4a5568; }
+                .text-gray-600 { color: #718096; }
+                .text-blue-600 { color: #3182ce; }
+                .border-b-2 { border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; }
+                .bg-gray-200 { background-color: #edf2f7; }
+                .text-gray-800 { color: #2d3748; }
+                .px-2 { padding-left: 8px; padding-right: 8px; }
+                .py-1 { padding-top: 4px; padding-bottom: 4px; }
+                .rounded { border-radius: 4px; }
+                .text-sm { font-size: 14px; }
+                .flex { display: flex; }
+                .flex-wrap { flex-wrap: wrap; }
+                .gap-2 > * { margin-right: 8px; margin-bottom: 4px; }
+                .justify-between { justify-content: space-between; }
+                .items-start { align-items: flex-start; }
+                .font-medium { font-weight: 500; }
+                .font-semibold { font-weight: 600; }
+                .font-bold { font-weight: 700; }
+                .mb-2 { margin-bottom: 8px; }
+                .mb-3 { margin-bottom: 12px; }
+                .mb-4 { margin-bottom: 16px; }
+                .mb-6 { margin-bottom: 24px; }
+                .mt-1 { margin-top: 4px; }
+                .mt-2 { margin-top: 8px; }
+                @media print { body { padding: 0; } }
+            </style>
+        </head>
+        <body>
+            ${previewHTML}
+        </body>
+        </html>
+    `);
+        newWindow.document.close();
+    }
+
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = `fixed top-4 right-4 z-50 glass-effect rounded-lg p-4 max-w-sm animate-slide-right border-l-4 ${
+            type === 'success' ? 'border-green-400' :
+                type === 'error' ? 'border-red-400' :
+                    type === 'warning' ? 'border-yellow-400' : 'border-blue-400'
+        }`;
+
+        const iconClass = {
+            'success': 'fa-check-circle text-green-400',
+            'error': 'fa-exclamation-circle text-red-400',
+            'warning': 'fa-exclamation-triangle text-yellow-400',
+            'info': 'fa-info-circle text-blue-400'
+        };
+
+        toast.innerHTML = `
+        <div class="flex items-center">
+            <i class="fas ${iconClass[type]} mr-3"></i>
+            <span class="text-sm font-medium text-white">${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-auto text-gray-400 hover:text-white transition-colors p-1 rounded">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+
+        document.body.appendChild(toast);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.remove();
+            }
+        }, 5000);
+    }
+</script>
+
+    <!-- CSRF Token -->
+    {% csrf_token %}
+{% endblock %}

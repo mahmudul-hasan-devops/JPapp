@@ -1,0 +1,1014 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Your personal learning dashboard on JP MCQ Platform. Track progress, view statistics, practice questions, join contests, and access all features from one place.{% endblock %}
+
+{% block meta_keywords %}dashboard, learning progress, statistics, BCS preparation, user profile, MCQ practice, online quiz{% endblock %}
+
+{% block og_title %}My Dashboard - JP MCQ Platform{% endblock %}
+
+{% block og_description %}Track your learning progress, join contests, practice questions, and access all features on JP MCQ Platform.{% endblock %}
+
+{% block canonical_path %}{% url 'dashboard' %}{% endblock %}
+
+{% block extra_css %}
+    <style>
+        /* Maintain exact same styles from original */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+        }
+
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(251, 191, 36, 0.1));
+            border-radius: 20px;
+            padding: 1px;
+        }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: linear-gradient(135deg, #14b8a6, #fbbf24);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: xor;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+        }
+
+        .gradient-border > div {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 19px;
+            height: 100%;
+        }
+
+        .dark .gradient-border > div {
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.15), rgba(251, 191, 36, 0.1));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(20, 184, 166, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(20, 184, 166, 0.4);
+            box-shadow: 0 20px 40px rgba(20, 184, 166, 0.2);
+        }
+
+        .quick-action-card {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(20, 184, 166, 0.1));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .quick-action-card:hover::before {
+            left: 100%;
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(251, 191, 36, 0.4);
+            box-shadow: 0 20px 40px rgba(251, 191, 36, 0.2);
+        }
+
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 20px rgba(20, 184, 166, 0.3); }
+            to { box-shadow: 0 0 30px rgba(20, 184, 166, 0.6); }
+        }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .mobile-stats-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .mobile-quick-actions {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .mobile-feature-card {
+                min-height: 120px;
+            }
+        }
+
+        /* Desktop specific styles */
+        @media (min-width: 769px) {
+            .desktop-sidebar-layout {
+                display: grid;
+                grid-template-columns: 1fr 400px;
+                gap: 24px;
+            }
+
+            .desktop-main-content {
+                display: grid;
+                grid-template-columns: 2fr 1fr;
+                gap: 24px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <!-- Mobile Layout -->
+    <div class="lg:hidden min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pb-20">
+        <div class="container mx-auto px-4">
+            <!-- Welcome Header -->
+            <div class="pt-6 pb-4">
+                <!-- Mobile Version -->
+                <div class="block md:hidden relative bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 mb-4 shadow-sm">
+                    <!-- Gradient Border Overlay -->
+                    <div class="absolute inset-0 rounded-2xl gradient-border pointer-events-none"></div>
+
+                    <div class="relative p-4">
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                            Welcome, <span class="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">{{ user.get_full_name|default:user.username }}</span>
+                        </h1>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">Ready to continue your learning journey?</p>
+
+                        <!-- Mobile Stats Summary -->
+                        <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-accent-600 dark:text-accent-400">{{ accuracy|floatformat:1 }}%</div>
+                                <div class="text-xs text-gray-600 dark:text-gray-400">Accuracy</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-primary-600 dark:text-primary-400">{{ total_questions }}</div>
+                                <div class="text-xs text-gray-600 dark:text-gray-400">Questions</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-green-600 dark:text-green-400">{{ user.total_contest_wins }}</div>
+                                <div class="text-xs text-gray-600 dark:text-gray-400">Wins</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desktop/Tablet Version -->
+                <div class="hidden md:block gradient-border p-8 mb-6">
+                    <div class="p-6">
+                        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                            Welcome, <span class="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">{{ user.get_full_name|default:user.username }}</span>
+                        </h1>
+                        <p class="text-gray-600 dark:text-gray-300 text-base">Ready to continue your learning journey?</p>
+
+                        <!-- Desktop Stats Summary -->
+                        <div class="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-accent-600 dark:text-accent-400">{{ accuracy|floatformat:1 }}%</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Accuracy</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-primary-600 dark:text-primary-400">{{ total_questions }}</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Questions</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-green-600 dark:text-green-400">{{ user.total_contest_wins }}</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Wins</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Status Mobile -->
+            {% if is_subscriber and subscription %}
+                <div class="p-4 mb-4 border-l-4 border-green-400 bg-green-50 dark:bg-green-900/20 rounded-xl shadow-sm">
+                    <div class="flex items-center">
+                        <i class="fas fa-crown text-green-600 dark:text-green-400 text-xl mr-3"></i>
+                        <div class="flex-1">
+                            <h3 class="text-green-900 dark:text-green-100 font-semibold text-sm">Premium Member</h3>
+                            <p class="text-green-700 dark:text-green-300 text-xs">Active until {{ subscription.expiry_date|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="p-4 mb-4 border-l-4 border-accent-400 bg-accent-50 dark:bg-accent-900/20 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <i class="fas fa-star text-accent-600 dark:text-accent-400 text-xl mr-3"></i>
+                            <div>
+                                <h3 class="text-accent-900 dark:text-accent-100 font-semibold text-sm">Upgrade to Premium</h3>
+                                <p class="text-accent-700 dark:text-accent-300 text-xs mt-1">Unlock all features</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'subscription_plans' %}" class="bg-accent-600 hover:bg-accent-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 shadow-lg shadow-accent-600/30">
+                            Upgrade
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Stats Overview Mobile -->
+            <div class="mobile-stats-grid mb-6">
+                <div class="stat-card p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-xs">Total Questions</p>
+                            <p class="text-xl font-bold text-gray-900 dark:text-white">{{ total_questions }}</p>
+                            <p class="text-green-400 text-xs">{{ today_questions }} today</p>
+                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-question-circle text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-xs">Correct Answers</p>
+                            <p class="text-xl font-bold text-gray-900 dark:text-white">{{ correct_answers }}</p>
+                            <p class="text-green-400 text-xs">{{ accuracy|floatformat:1 }}% accuracy</p>
+                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-check-circle text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-xs">Wallet</p>
+                            <p class="text-lg font-bold text-gray-900 dark:text-white">{{ wallet_coins }}</p>
+                            <p class="text-primary-400 text-xs">৳{{ wallet_bdt }} BDT</p>
+                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-accent-500 to-accent-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-wallet text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-xs">Contest Wins</p>
+                            <p class="text-xl font-bold text-gray-900 dark:text-white">{{ user.total_contest_wins }}</p>
+                            <p class="text-purple-400 text-xs">{{ user.total_contests_participated }} joined</p>
+                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-trophy text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Mobile -->
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                <i class="fas fa-bolt mr-2 text-accent-400"></i>
+                Quick Actions
+            </h2>
+
+            <div class="mobile-quick-actions mb-6">
+                <a href="{% url 'practice_home' %}" class="quick-action-card p-4 mobile-feature-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-dumbbell text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Practice</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">Custom sessions</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'contest_list' %}" class="quick-action-card p-4 mobile-feature-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-trophy text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Contests</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">Win prizes</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'category_list' %}" class="quick-action-card p-4 mobile-feature-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-list text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Categories</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">By subjects</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'one_vs_one_home' %}" class="quick-action-card p-4 mobile-feature-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-red-500 to-red-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-users text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">1 vs 1</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">Real-time battle</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Additional Features Mobile -->
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                <i class="fas fa-tools mr-2 text-primary-400"></i>
+                More Features
+            </h2>
+
+            <div class="mobile-quick-actions mb-6">
+                <a href="{% url 'analytics_dashboard' %}" class="quick-action-card p-4 mobile-feature-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Analytics</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">Track progress</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'study_recommendations' %}" class="quick-action-card p-4 mobile-feature-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-pink-500 to-pink-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-lightbulb text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Recommend</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">Study tips</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'resume_dashboard' %}" class="quick-action-card p-4 mobile-feature-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-file-alt text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Resume</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">Build CV</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'leaderboard' %}" class="quick-action-card p-4 mobile-feature-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-medal text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Ranks</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">Leaderboard</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Frequent Categories Mobile -->
+            {% if frequent_categories %}
+                <div class="mb-6">
+                    <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                        <i class="fas fa-chart-bar mr-2 text-primary-400"></i>
+                        Frequent Categories
+                    </h2>
+                    <div class="glass-card p-4">
+                        <div class="space-y-3">
+                            {% for category_data in frequent_categories %}
+                                <div class="flex items-center justify-between p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mr-3">
+                                            <i class="fas fa-folder text-white text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-gray-900 dark:text-white font-medium text-sm">{{ category_data.question__categories__name }}</h3>
+                                            <p class="text-gray-500 dark:text-gray-400 text-xs">{{ category_data.count }} attempted</p>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'category_detail' category_data.question__categories__id %}" class="text-primary-400 hover:text-primary-300">
+                                        <i class="fas fa-arrow-right text-sm"></i>
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Upcoming Contests Mobile -->
+            {% if upcoming_contests %}
+                <div class="mb-6">
+                    <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                        <i class="fas fa-calendar mr-2 text-purple-400"></i>
+                        Upcoming Contests
+                    </h2>
+                    <div class="glass-card p-4">
+                        <div class="space-y-3">
+                            {% for contest in upcoming_contests %}
+                                <div class="p-3 bg-gradient-to-r from-purple-900/20 to-purple-800/10 rounded-lg border border-purple-500/20">
+                                    <h4 class="text-gray-900 dark:text-white font-medium text-sm mb-1">{{ contest.title|truncatechars:40 }}</h4>
+                                    <p class="text-purple-400 text-xs mb-1">
+                                        <i class="fas fa-clock mr-1"></i>
+                                        {{ contest.start_time|date:"M d, h:i A" }}
+                                    </p>
+                                    <p class="text-gray-500 dark:text-gray-400 text-xs mb-2">
+                                        ৳{{ contest.total_prize }} prize pool
+                                    </p>
+                                    <a href="{% url 'contest_detail' contest.slug %}" class="text-purple-400 hover:text-purple-300 text-xs">
+                                        View Details <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Recent Activity Mobile -->
+            {% if activity_feed %}
+                <div class="mb-6">
+                    <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                        <i class="fas fa-clock mr-2 text-accent-400"></i>
+                        Recent Activity
+                    </h2>
+                    <div class="glass-card p-4">
+                        <div class="space-y-3">
+                            {% for activity in activity_feed|slice:":3" %}
+                                <div class="flex items-center p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                                    <div class="w-8 h-8 bg-gradient-to-r from-accent-500 to-primary-500 rounded-lg flex items-center justify-center mr-3">
+                                        {% if activity.type == 'questions' %}
+                                            <i class="fas fa-question-circle text-white text-sm"></i>
+                                        {% elif activity.type == 'contest' %}
+                                            <i class="fas fa-trophy text-white text-sm"></i>
+                                        {% else %}
+                                            <i class="fas fa-star text-white text-sm"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-gray-900 dark:text-white text-sm">{{ activity.details }}</p>
+                                        <p class="text-gray-500 dark:text-gray-400 text-xs">{{ activity.date|date:"M d, Y" }}</p>
+                                    </div>
+                                    {% if activity.score %}
+                                        <div class="text-accent-400 font-semibold text-sm">{{ activity.score }} pts</div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Desktop Layout -->
+    <div class="hidden lg:block min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <!-- Welcome Section -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                            Welcome back, <span class="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">{{ user.get_full_name|default:user.username }}</span>!
+                        </h1>
+                        <p class="text-xl text-gray-600 dark:text-gray-300">Ready to continue your learning journey?</p>
+                    </div>
+
+                    <!-- User Stats Summary -->
+                    <div class="flex items-center space-x-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-accent-400">{{ accuracy|floatformat:1 }}%</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Accuracy</div>
+                        </div>
+                        <div class="w-px h-12 bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-primary-400">{{ total_questions }}</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Questions</div>
+                        </div>
+                        <div class="w-px h-12 bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-400">{{ user.total_contest_wins }}</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Contests Won</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Status -->
+            {% if is_subscriber and subscription %}
+                <div class="mb-8">
+                    <div class="p-[2px] bg-gradient-to-r from-primary-400 to-accent-400 rounded-xl">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-crown text-green-400 text-3xl mr-4"></i>
+                                    <div>
+                                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Premium Member</h3>
+                                        <p class="text-gray-600 dark:text-gray-300">
+                                            Your premium subscription is active until
+                                            <span class="font-medium text-green-400">{{ subscription.expiry_date|date:"F d, Y" }}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <a href="{% url 'subscription_plans' %}"
+                                   class="text-primary-400 hover:text-primary-300 text-sm font-medium transition-colors">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="mb-8">
+                    <div class="p-[2px] bg-gradient-to-r from-primary-400 to-accent-400 rounded-xl">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-star text-accent-400 text-3xl mr-4"></i>
+                                    <div>
+                                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Upgrade to Premium</h3>
+                                        <p class="text-gray-600 dark:text-gray-300">Unlock unlimited access to all features and premium content</p>
+                                    </div>
+                                </div>
+                                <a href="{% url 'subscription_plans' %}"
+                                   class="bg-gradient-to-r from-accent-500 to-accent-600 text-white px-8 py-3 rounded-xl font-medium transition-all duration-300 hover:shadow-lg hover:shadow-accent-500/25">
+                                    Upgrade Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="desktop-main-content">
+                <!-- Left Column -->
+                <div class="space-y-8">
+                    <!-- Stats Overview -->
+                    <div class="grid grid-cols-2 gap-6">
+                        <!-- Total Questions -->
+                        <div class="stat-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Total Questions</p>
+                                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ total_questions }}</p>
+                                    <p class="text-green-400 text-sm">{{ today_questions }} today</p>
+                                </div>
+                                <div class="w-14 h-14 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center floating-element">
+                                    <i class="fas fa-question-circle text-white text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Correct Answers -->
+                        <div class="stat-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Correct Answers</p>
+                                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ correct_answers }}</p>
+                                    <p class="text-green-400 text-sm">{{ accuracy|floatformat:1 }}% accuracy</p>
+                                </div>
+                                <div class="w-14 h-14 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center floating-element">
+                                    <i class="fas fa-check-circle text-white text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wallet Balance -->
+                        <div class="stat-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Wallet</p>
+                                    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ wallet_coins }} <span class="text-accent-400 text-lg">coins</span></p>
+                                    <p class="text-primary-400 text-sm">৳{{ wallet_bdt }} BDT</p>
+                                </div>
+                                <div class="w-14 h-14 bg-gradient-to-r from-accent-500 to-accent-600 rounded-xl flex items-center justify-center floating-element">
+                                    <i class="fas fa-wallet text-white text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contest Wins -->
+                        <div class="stat-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Contest Wins</p>
+                                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ user.total_contest_wins }}</p>
+                                    <p class="text-purple-400 text-sm">{{ user.total_contests_participated }} participated</p>
+                                </div>
+                                <div class="w-14 h-14 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center floating-element">
+                                    <i class="fas fa-trophy text-white text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                            <i class="fas fa-bolt mr-3 text-accent-400"></i>
+                            Quick Actions
+                        </h2>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <!-- Practice -->
+                            <a href="{% url 'practice_home' %}" class="quick-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-dumbbell text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Practice Mode</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Start customized practice sessions</p>
+                            </a>
+
+                            <!-- Contests -->
+                            <a href="{% url 'contest_list' %}" class="quick-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-trophy text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Contests</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Join competitions and win prizes</p>
+                            </a>
+
+                            <!-- Categories -->
+                            <a href="{% url 'category_list' %}" class="quick-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-list text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Categories</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Browse questions by subjects</p>
+                            </a>
+
+                            <!-- One vs One -->
+                            <a href="{% url 'one_vs_one_home' %}" class="quick-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-red-500 to-red-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-users text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">1 vs 1</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Challenge others in real-time</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Additional Features -->
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                            <i class="fas fa-tools mr-3 text-primary-400"></i>
+                            More Features
+                        </h2>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <!-- Analytics -->
+                            <a href="{% url 'analytics_dashboard' %}" class="quick-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-chart-line text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Analytics</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Track detailed progress reports</p>
+                            </a>
+
+                            <!-- Study Recommendations -->
+                            <a href="{% url 'study_recommendations' %}" class="quick-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-pink-500 to-pink-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-lightbulb text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Recommendations</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Personalized study tips</p>
+                            </a>
+
+                            <!-- Resume Builder -->
+                            <a href="{% url 'resume_dashboard' %}" class="quick-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-file-alt text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resume Builder</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Create professional CVs</p>
+                            </a>
+
+                            <!-- Performance Report -->
+                            <a href="{% url 'performance_report' %}" class="quick-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-chart-pie text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Performance Report</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Detailed performance analysis</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Frequent Categories -->
+                    {% if frequent_categories %}
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                                <i class="fas fa-chart-bar mr-3 text-primary-400"></i>
+                                Your Frequent Categories
+                            </h2>
+
+                            <div class="glass-card rounded-xl p-6">
+                                <div class="space-y-4">
+                                    {% for category_data in frequent_categories %}
+                                        <div class="flex items-center justify-between p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                                            <div class="flex items-center">
+                                                <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mr-4">
+                                                    <i class="fas fa-folder text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <h3 class="text-gray-900 dark:text-white font-medium">{{ category_data.question__categories__name }}</h3>
+                                                    <p class="text-gray-500 dark:text-gray-400 text-sm">{{ category_data.count }} questions attempted</p>
+                                                </div>
+                                            </div>
+                                            <a href="{% url 'category_detail' category_data.question__categories__id %}"
+                                               class="text-primary-400 hover:text-primary-300 transition-colors">
+                                                <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Right Column -->
+                <div class="space-y-8">
+                    <!-- Upcoming Contests -->
+                    {% if upcoming_contests %}
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                                <i class="fas fa-calendar mr-3 text-purple-400"></i>
+                                Upcoming Contests
+                            </h3>
+
+                            <div class="space-y-4">
+                                {% for contest in upcoming_contests %}
+                                    <div class="glass-card rounded-xl p-4 border border-purple-500/20">
+                                        <h4 class="text-gray-900 dark:text-white font-medium mb-2">{{ contest.title }}</h4>
+                                        <div class="text-gray-500 dark:text-gray-400 text-sm space-y-1">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-clock mr-2 text-purple-400"></i>
+                                                {{ contest.start_time|date:"M d, Y - g:i A" }}
+                                            </div>
+                                            <div class="flex items-center">
+                                                <i class="fas fa-trophy mr-2 text-purple-400"></i>
+                                                ৳{{ contest.total_prize }} Prize Pool
+                                            </div>
+                                        </div>
+                                        <a href="{% url 'contest_detail' contest.slug %}"
+                                           class="mt-3 text-purple-400 hover:text-purple-300 text-sm font-medium transition-colors block">
+                                            View Details <i class="fas fa-arrow-right ml-1"></i>
+                                        </a>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Recent Activity -->
+                    {% if activity_feed %}
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                                <i class="fas fa-clock mr-3 text-accent-400"></i>
+                                Recent Activity
+                            </h3>
+
+                            <div class="glass-card rounded-xl p-6">
+                                <div class="space-y-4">
+                                    {% for activity in activity_feed|slice:":5" %}
+                                        <div class="flex items-center p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                                            <div class="w-12 h-12 bg-gradient-to-r from-accent-500 to-primary-500 rounded-lg flex items-center justify-center mr-4">
+                                                {% if activity.type == 'questions' %}
+                                                    <i class="fas fa-question-circle text-white"></i>
+                                                {% elif activity.type == 'contest' %}
+                                                    <i class="fas fa-trophy text-white"></i>
+                                                {% else %}
+                                                    <i class="fas fa-star text-white"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-gray-900 dark:text-white">{{ activity.details }}</p>
+                                                <p class="text-gray-500 dark:text-gray-400 text-sm">{{ activity.date|date:"F d, Y" }}</p>
+                                            </div>
+                                            {% if activity.score %}
+                                                <div class="text-accent-400 font-semibold">{{ activity.score }} pts</div>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Quick Links -->
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-link mr-3 text-primary-400"></i>
+                            Quick Links
+                        </h3>
+
+                        <div class="space-y-3">
+                            <a href="{% url 'wallet' %}"
+                               class="flex items-center justify-between p-4 glass-card rounded-lg border border-accent-500/20 hover:border-accent-500/40 transition-colors group">
+                                <div class="flex items-center">
+                                    <i class="fas fa-wallet text-accent-400 mr-3"></i>
+                                    <span class="text-gray-900 dark:text-white group-hover:text-accent-400 transition-colors">Wallet</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 group-hover:text-accent-400 transition-colors"></i>
+                            </a>
+
+                            <a href="{% url 'profile' %}"
+                               class="flex items-center justify-between p-4 glass-card rounded-lg border border-primary-500/20 hover:border-primary-500/40 transition-colors group">
+                                <div class="flex items-center">
+                                    <i class="fas fa-user text-primary-400 mr-3"></i>
+                                    <span class="text-gray-900 dark:text-white group-hover:text-primary-400 transition-colors">Profile</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 group-hover:text-primary-400 transition-colors"></i>
+                            </a>
+
+                            <a href="{% url 'analytics_dashboard' %}"
+                               class="flex items-center justify-between p-4 glass-card rounded-lg border border-green-500/20 hover:border-green-500/40 transition-colors group">
+                                <div class="flex items-center">
+                                    <i class="fas fa-chart-line text-green-400 mr-3"></i>
+                                    <span class="text-gray-900 dark:text-white group-hover:text-green-400 transition-colors">Analytics</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 group-hover:text-green-400 transition-colors"></i>
+                            </a>
+
+                            <a href="{% url 'leaderboard' %}"
+                               class="flex items-center justify-between p-4 glass-card rounded-lg border border-yellow-500/20 hover:border-yellow-500/40 transition-colors group">
+                                <div class="flex items-center">
+                                    <i class="fas fa-medal text-yellow-400 mr-3"></i>
+                                    <span class="text-gray-900 dark:text-white group-hover:text-yellow-400 transition-colors">Leaderboard</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 group-hover:text-yellow-400 transition-colors"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Study Tools -->
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-book mr-3 text-blue-400"></i>
+                            Study Tools
+                        </h3>
+
+                        <div class="space-y-3">
+                            <a href="{% url 'quick_practice_setup' %}"
+                               class="flex items-center justify-between p-4 glass-card rounded-lg border border-blue-500/20 hover:border-blue-500/40 transition-colors group">
+                                <div class="flex items-center">
+                                    <i class="fas fa-play-circle text-blue-400 mr-3"></i>
+                                    <span class="text-gray-900 dark:text-white group-hover:text-blue-400 transition-colors">Quick Practice</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 group-hover:text-blue-400 transition-colors"></i>
+                            </a>
+
+                            <a href="{% url 'activity_history' %}"
+                               class="flex items-center justify-between p-4 glass-card rounded-lg border border-indigo-500/20 hover:border-indigo-500/40 transition-colors group">
+                                <div class="flex items-center">
+                                    <i class="fas fa-history text-indigo-400 mr-3"></i>
+                                    <span class="text-gray-900 dark:text-white group-hover:text-indigo-400 transition-colors">Activity History</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 group-hover:text-indigo-400 transition-colors"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Optimized for fast loading - minimal JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add floating animations to elements
+            const floatingElements = document.querySelectorAll('.floating-element');
+            floatingElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.2}s`;
+            });
+
+            // Preload images for better performance
+            const preloadImages = [
+                '{% static "img/features/practice.svg" %}',
+                '{% static "img/features/contests.svg" %}',
+                '{% static "img/features/analytics.svg" %}'
+            ];
+
+            preloadImages.forEach(imgSrc => {
+                const img = new Image();
+                img.src = imgSrc;
+            });
+
+            // Lazy load non-critical elements
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const lazyElement = entry.target;
+                            lazyElement.classList.add('loaded');
+                            observer.unobserve(lazyElement);
+                        }
+                    });
+                });
+
+                // Observe cards for lazy loading effects
+                document.querySelectorAll('.stat-card, .quick-action-card').forEach(card => {
+                    observer.observe(card);
+                });
+            }
+        });
+
+        // Performance optimization: defer non-critical CSS
+        setTimeout(() => {
+            const style = document.createElement('link');
+            style.rel = 'stylesheet';
+            style.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';
+            document.head.appendChild(style);
+        }, 100);
+    </script>
+
+    <!-- Structured Data for Dashboard -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": "Dashboard - JP MCQ Platform",
+            "description": "Personal learning dashboard for tracking progress, practicing questions, and accessing all features",
+            "url": "{% url 'dashboard' %}",
+    "mainEntity": {
+        "@type": "WebApplication",
+        "name": "JP MCQ Platform Dashboard",
+        "applicationCategory": "EducationApplication",
+        "operatingSystem": "Web",
+        "offers": {
+            "@type": "Offer",
+            "category": "EducationalLearning"
+        }
+    }
+}
+    </script>
+{% endblock %}

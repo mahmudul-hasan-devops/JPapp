@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Message Sent - JPapp | Thank You for Contacting Us{% endblock %}
+
+{% block description %}Thank you for contacting JPapp. Your message has been successfully sent and our team will respond shortly.{% endblock %}
+
+{% block content %}
+    <!-- Breadcrumb Navigation -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-2 text-sm">
+            <li><a href="{% url 'home' %}" class="text-primary-400 hover:text-primary-300 transition-colors">Home</a></li>
+            <li class="text-gray-400">/</li>
+            <li><a href="{% url 'contact_us' %}" class="text-primary-400 hover:text-primary-300 transition-colors">Contact</a></li>
+            <li class="text-gray-400">/</li>
+            <li class="text-white font-medium">Success</li>
+        </ol>
+    </nav>
+
+    <!-- Success Message -->
+    <section class="py-20">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="glass-effect rounded-2xl p-12 border border-primary-500/20 animate-fade-in">
+                <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-green-400 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce-slow">
+                    <i class="fas fa-check text-white text-3xl" aria-hidden="true"></i>
+                </div>
+
+                <h1 class="text-3xl font-bold text-white mb-4">Message Sent Successfully!</h1>
+                <p class="text-xl text-gray-300 mb-8">
+                    Thank you for reaching out to us. We've received your message and our team will get back to you within 24 hours.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{% url 'home' %}" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-home mr-2" aria-hidden="true"></i>Back to Home
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="glass-light border border-primary-500/30 text-white px-6 py-3 rounded-lg font-semibold hover:border-primary-400/50 transition-all duration-300">
+                            <i class="fas fa-tachometer-alt mr-2" aria-hidden="true"></i>Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'faq' %}" class="glass-light border border-primary-500/30 text-white px-6 py-3 rounded-lg font-semibold hover:border-primary-400/50 transition-all duration-300">
+                            <i class="fas fa-question-circle mr-2" aria-hidden="true"></i>View FAQ
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

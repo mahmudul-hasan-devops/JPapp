@@ -1,0 +1,1507 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Practice Mode - JP MCQ Platform{% endblock %}
+{% block meta_description %}Start your personalized practice session with customizable question sets, difficulty levels, and focused learning on weak areas.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .practice-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.03) 0%,
+            rgba(245, 158, 11, 0.03) 50%,
+            rgba(139, 92, 246, 0.03) 100%);
+        }
+
+        .dark .practice-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.08) 0%,
+            rgba(245, 158, 11, 0.08) 50%,
+            rgba(139, 92, 246, 0.08) 100%);
+        }
+
+        .practice-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .practice-card {
+            background: rgba(31, 41, 55, 0.95);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .practice-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark .practice-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .stats-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .stats-card {
+            background: rgba(31, 41, 55, 0.9);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .practice-btn {
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            color: white;
+            font-weight: 700;
+            padding: 16px 24px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(20, 184, 166, 0.3);
+        }
+
+        .practice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(20, 184, 166, 0.4);
+        }
+
+        .practice-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+            font-weight: 600;
+            padding: 16px 24px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .dark .secondary-btn {
+            background: rgba(31, 41, 55, 0.8);
+            color: #d1d5db;
+            border: 2px solid #4b5563;
+        }
+
+        .secondary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .secondary-btn:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Dynamic Dropdown Styles */
+        .dropdown-container {
+            position: relative;
+        }
+
+        .dropdown-select {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dark .dropdown-select {
+            background: rgba(31, 41, 55, 0.9);
+            border: 2px solid #4b5563;
+            color: #d1d5db;
+        }
+
+        .dropdown-select:hover {
+            border-color: #14b8a6;
+        }
+
+        .dropdown-select.open {
+            border-color: #14b8a6;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+        }
+
+        .dark .dropdown-select.open {
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+        }
+
+        .dropdown-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            margin-top: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 50;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            display: none;
+        }
+
+        .dark .dropdown-options {
+            background: rgba(31, 41, 55, 0.95);
+            border: 2px solid #4b5563;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .dropdown-options.open {
+            display: block;
+        }
+
+        .selected-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .selected-tag {
+            background: rgba(20, 184, 166, 0.1);
+            color: #0f766e;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dark .selected-tag {
+            background: rgba(20, 184, 166, 0.2);
+            color: #14b8a6;
+        }
+
+        .remove-tag {
+            cursor: pointer;
+            padding: 2px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .remove-tag:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .remove-tag:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Tree Category Styles */
+        .category-tree {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .category-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f3f4f6;
+            transition: all 0.2s ease;
+        }
+
+        .dark .category-item {
+            border-bottom: 1px solid #374151;
+        }
+
+        .category-item:hover {
+            background: #f9fafb;
+        }
+
+        .dark .category-item:hover {
+            background: rgba(55, 65, 81, 0.5);
+        }
+
+        .category-item.selected {
+            background: rgba(20, 184, 166, 0.1);
+            color: #0f766e;
+        }
+
+        .dark .category-item.selected {
+            background: rgba(20, 184, 166, 0.2);
+            color: #14b8a6;
+        }
+
+        .category-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .category-item.disabled:hover {
+            background: inherit;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+        }
+
+        .category-content {
+            margin-left: 24px;
+            border-left: 2px solid #e5e7eb;
+        }
+
+        .dark .category-content {
+            border-left-color: #4b5563;
+        }
+
+        .category-toggle {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .category-toggle:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .category-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .category-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .category-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #d1d5db;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .dark .category-checkbox {
+            border-color: #6b7280;
+        }
+
+        .category-checkbox.checked {
+            background: #14b8a6;
+            border-color: #14b8a6;
+        }
+
+        .category-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .category-checkbox.partial {
+            background: #14b8a6;
+            border-color: #14b8a6;
+        }
+
+        .category-checkbox.partial::after {
+            content: '–';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .category-name {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .question-count {
+            font-size: 12px;
+            color: #6b7280;
+            background: #f3f4f6;
+            padding: 4px 8px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .dark .question-count {
+            color: #d1d5db;
+            background: #374151;
+        }
+
+        .question-count.zero {
+            opacity: 0.5;
+        }
+
+        /* Slider Styles */
+        .slider-thumb::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #14b8a6, #0f766e);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider-thumb::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.5);
+        }
+
+        .slider-thumb::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #14b8a6, #0f766e);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .slider-thumb::-moz-range-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.5);
+        }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .mobile-practice-container {
+                padding: 1rem;
+            }
+
+            .mobile-header {
+                margin-bottom: 2rem;
+            }
+
+            .mobile-form-card {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .mobile-stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .mobile-stats-card {
+                padding: 1.5rem;
+            }
+
+            .mobile-actions {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .mobile-btn {
+                width: 100%;
+                padding: 1rem 1.5rem;
+            }
+
+            .dropdown-options {
+                position: fixed;
+                top: 50%;
+                left: 1rem;
+                right: 1rem;
+                transform: translateY(-50%);
+                max-height: 70vh;
+                z-index: 100;
+            }
+
+            .category-tree {
+                max-height: 55vh;
+            }
+
+            /* Mobile specific category tree styles */
+            .category-item {
+                padding: 12px 8px;
+                min-height: 50px;
+            }
+
+            .category-header {
+                padding: 8px 4px;
+            }
+
+            .category-info {
+                gap: 10px;
+            }
+
+            .category-checkbox {
+                width: 20px;
+                height: 20px;
+                min-width: 20px;
+            }
+
+            .category-toggle {
+                width: 28px;
+                height: 28px;
+                min-width: 28px;
+            }
+
+            .category-name .font-medium {
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            .question-count {
+                font-size: 11px;
+                padding: 3px 6px;
+            }
+
+            .category-content {
+                margin-left: 20px;
+            }
+        }
+
+        /* Desktop specific styles */
+        @media (min-width: 769px) {
+            .desktop-practice-container {
+                padding: 2rem;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .desktop-header {
+                margin-bottom: 3rem;
+            }
+
+            .desktop-form-card {
+                padding: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .desktop-stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+
+            .desktop-stats-card {
+                padding: 2rem;
+            }
+
+            .desktop-actions {
+                gap: 1rem;
+            }
+
+            .desktop-btn {
+                padding: 1rem 2rem;
+            }
+
+            .category-tree {
+                max-height: 400px;
+            }
+        }
+
+        /* Improved layout for both mobile and desktop */
+        .settings-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 769px) {
+            .settings-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        @media (min-width: 769px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        /* Improved form spacing */
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Better button alignment */
+        .actions-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .actions-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 practice-gradient-bg">
+        <!-- Mobile Layout -->
+        <div class="lg:hidden mobile-practice-container">
+            <!-- Breadcrumb Mobile -->
+            <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-6">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home"></i>
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="{% url 'dashboard' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Dashboard</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 dark:text-white font-medium">Practice Mode</span>
+            </nav>
+
+            <!-- Header Section Mobile -->
+            <div class="text-center mobile-header">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-3">
+                    Practice Mode
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400 text-sm">
+                    Customize your learning experience with personalized practice sessions
+                </p>
+            </div>
+
+            <!-- Practice Form Mobile -->
+            <div class="practice-card mobile-form-card">
+                <form method="post" action="{% url 'start_practice' %}" class="space-y-6">
+                    {% csrf_token %}
+
+                    <!-- Subscription Status Banner Mobile -->
+                    {% if not is_subscriber %}
+                        <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 mb-4">
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-info-circle text-yellow-600 dark:text-yellow-400 mt-0.5"></i>
+                                <div class="flex-1">
+                                    <p class="text-yellow-800 dark:text-yellow-200 font-medium text-sm">Free User Limitations</p>
+                                    <p class="text-yellow-700 dark:text-yellow-300 text-xs mt-1">
+                                        Daily limit: {{ daily_attempts_remaining }} questions remaining
+                                        <a href="{% url 'subscription_plans' %}" class="underline font-medium ml-1">
+                                            Upgrade for unlimited practice
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Dynamic Category Dropdown Mobile -->
+                    <div class="form-section">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center mb-3">
+                            <i class="fas fa-layer-group text-primary-600 dark:text-primary-400 mr-2"></i>
+                            Select Categories
+                        </h3>
+
+                        <div class="dropdown-container">
+                            <div class="dropdown-select flex items-center justify-between" id="categoryDropdownMobile">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm" id="dropdownPlaceholderMobile">Select categories...</span>
+                                <i class="fas fa-chevron-down text-gray-400 transition-transform text-sm" id="dropdownIconMobile"></i>
+                            </div>
+
+                            <div class="dropdown-options" id="dropdownOptionsMobile">
+                                <div class="p-3 border-b border-gray-200 dark:border-gray-700">
+                                    <input type="text" placeholder="Search categories..."
+                                           class="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                                           id="categorySearchMobile">
+                                </div>
+                                <div class="category-tree" id="categoryTreeMobile">
+                                    <!-- Tree structure will be populated by JavaScript -->
+                                </div>
+                            </div>
+
+                            <div class="selected-tags" id="selectedTagsMobile"></div>
+                            <input type="hidden" name="categories" id="selectedCategoriesMobile">
+                        </div>
+                    </div>
+
+                    <!-- Weak Areas Section Mobile -->
+                    {% if weak_areas %}
+                        <div class="form-section">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center mb-3">
+                                <i class="fas fa-chart-line text-red-600 dark:text-red-400 mr-2"></i>
+                                Focus on Weak Areas
+                            </h3>
+
+                            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <p class="text-red-800 dark:text-red-200 text-sm">Practice questions from categories where you need improvement</p>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" name="focus_weak" value="yes" class="sr-only peer" />
+                                        <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                                    </label>
+                                </div>
+
+                                <div class="space-y-2">
+                                    {% for area in weak_areas %}
+                                        <div class="bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-3">
+                                            <div class="flex items-center justify-between">
+                                                <span class="font-medium text-red-800 dark:text-red-200 text-sm">{{ area.name }}</span>
+                                                <span class="text-red-600 dark:text-red-400 text-sm font-semibold">{{ area.accuracy|floatformat:1 }}%</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Settings Grid Mobile -->
+                    <div class="settings-grid">
+                        <!-- Question Count Mobile -->
+                        <div class="form-section">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center mb-3">
+                                <i class="fas fa-hashtag text-primary-600 dark:text-primary-400 mr-2"></i>
+                                Number of Questions
+                            </h3>
+
+                            {% if is_subscriber %}
+                                <div class="practice-card p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-gray-600 dark:text-gray-400 text-sm">Question count:</span>
+                                        <span id="questionCountDisplayMobile" class="text-primary-600 dark:text-primary-400 font-bold">10</span>
+                                    </div>
+                                    <input type="range" name="question_count" id="questionCountSliderMobile"
+                                           min="5" max="50" value="10" step="5"
+                                           class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg slider-thumb" />
+                                    <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-2">
+                                        <span>5</span>
+                                        <span>25</span>
+                                        <span>50</span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="practice-card p-4 border border-yellow-200 dark:border-yellow-800">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="font-medium text-gray-900 dark:text-white text-sm">Fixed: 10 questions</span>
+                                        <i class="fas fa-lock text-yellow-600 dark:text-yellow-400"></i>
+                                    </div>
+                                    <input type="hidden" name="question_count" value="10" />
+                                    <p class="text-gray-500 dark:text-gray-400 text-xs">
+                                        Upgrade to customize question count
+                                    </p>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Time Limit Mobile -->
+                        <div class="form-section">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center mb-3">
+                                <i class="fas fa-clock text-primary-600 dark:text-primary-400 mr-2"></i>
+                                Time Limit
+                            </h3>
+
+                            {% if is_subscriber %}
+                                <div class="practice-card p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-gray-600 dark:text-gray-400 text-sm">Time limit:</span>
+                                        <span id="timeLimitDisplayMobile" class="text-primary-600 dark:text-primary-400 font-bold">15 min</span>
+                                    </div>
+                                    <input type="range" name="time_limit" id="timeLimitSliderMobile"
+                                           min="5" max="60" value="15" step="5"
+                                           class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg slider-thumb" />
+                                    <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-2">
+                                        <span>5m</span>
+                                        <span>30m</span>
+                                        <span>60m</span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="practice-card p-4 border border-yellow-200 dark:border-yellow-800">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="font-medium text-gray-900 dark:text-white text-sm">Fixed: 15 minutes</span>
+                                        <i class="fas fa-lock text-yellow-600 dark:text-yellow-400"></i>
+                                    </div>
+                                    <input type="hidden" name="time_limit" value="15" />
+                                    <p class="text-gray-500 dark:text-gray-400 text-xs">
+                                        Upgrade to customize time limit
+                                    </p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Difficulty Level Mobile -->
+                    {% if is_subscriber %}
+                        <div class="form-section">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center mb-3">
+                                <i class="fas fa-signal text-primary-600 dark:text-primary-400 mr-2"></i>
+                                Difficulty Level
+                            </h3>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="difficulty" value="all" checked class="sr-only peer" />
+                                    <div class="practice-card p-3 text-center border-2 border-transparent peer-checked:border-primary-600 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20 transition-all">
+                                        <i class="fas fa-layer-group text-primary-600 dark:text-primary-400 text-lg mb-1"></i>
+                                        <p class="font-medium text-gray-900 dark:text-white text-sm">All Levels</p>
+                                    </div>
+                                </label>
+
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="difficulty" value="easy" class="sr-only peer" />
+                                    <div class="practice-card p-3 text-center border-2 border-transparent peer-checked:border-green-600 peer-checked:bg-green-50 dark:peer-checked:bg-green-900/20 transition-all">
+                                        <i class="fas fa-smile text-green-600 dark:text-green-400 text-lg mb-1"></i>
+                                        <p class="font-medium text-gray-900 dark:text-white text-sm">Easy</p>
+                                    </div>
+                                </label>
+
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="difficulty" value="medium" class="sr-only peer" />
+                                    <div class="practice-card p-3 text-center border-2 border-transparent peer-checked:border-yellow-600 peer-checked:bg-yellow-50 dark:peer-checked:bg-yellow-900/20 transition-all">
+                                        <i class="fas fa-meh text-yellow-600 dark:text-yellow-400 text-lg mb-1"></i>
+                                        <p class="font-medium text-gray-900 dark:text-white text-sm">Medium</p>
+                                    </div>
+                                </label>
+
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="difficulty" value="hard" class="sr-only peer" />
+                                    <div class="practice-card p-3 text-center border-2 border-transparent peer-checked:border-red-600 peer-checked:bg-red-50 dark:peer-checked:bg-red-900/20 transition-all">
+                                        <i class="fas fa-fire text-red-600 dark:text-red-400 text-lg mb-1"></i>
+                                        <p class="font-medium text-gray-900 dark:text-white text-sm">Hard</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Action Buttons Mobile -->
+                    <div class="actions-container">
+                        <button type="submit" id="startPracticeBtnMobile"
+                                class="practice-btn mobile-btn text-center disabled:opacity-50 disabled:cursor-not-allowed"
+                                {% if not is_subscriber and daily_attempts_remaining == 0 %}disabled{% endif %}>
+                            <i class="fas fa-play mr-2"></i>
+                            Start Practice
+                        </button>
+
+                        <a href="{% url 'weak_areas_practice' %}" class="secondary-btn mobile-btn text-center">
+                            <i class="fas fa-target mr-2"></i>
+                            Weak Areas
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick Stats Mobile -->
+            <div class="stats-grid">
+                <div class="stats-card mobile-stats-card text-center">
+                    <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-layer-group text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">Total Categories</h3>
+                    <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ categories|length }}</p>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Available categories</p>
+                </div>
+
+                <div class="stats-card mobile-stats-card text-center">
+                    <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-chart-line text-green-600 dark:text-green-400"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">Your Progress</h3>
+                    <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ user.get_accuracy|default:0|floatformat:1 }}%</p>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Overall accuracy</p>
+                </div>
+
+                <div class="stats-card mobile-stats-card text-center">
+                    <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-trophy text-purple-600 dark:text-purple-400"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">Attempts</h3>
+                    <p class="text-2xl font-bold text-purple-600 dark:text-purple-400">{{ user.total_questions_attempted|default:0 }}</p>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Questions attempted</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Layout -->
+        <div class="hidden lg:block desktop-practice-container">
+            <!-- Breadcrumb Desktop -->
+            <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-8">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home"></i>
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="{% url 'dashboard' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Dashboard</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 dark:text-white font-medium">Practice Mode</span>
+            </nav>
+
+            <!-- Header Section Desktop -->
+            <div class="text-center desktop-header">
+                <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                    Practice Mode
+                </h1>
+                <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                    Customize your learning experience with personalized practice sessions
+                </p>
+            </div>
+
+            <!-- Practice Form Desktop -->
+            <div class="practice-card desktop-form-card">
+                <form method="post" action="{% url 'start_practice' %}" class="space-y-8">
+                    {% csrf_token %}
+
+                    <!-- Subscription Status Banner Desktop -->
+                    {% if not is_subscriber %}
+                        <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-6 mb-6">
+                            <div class="flex items-center space-x-4">
+                                <i class="fas fa-info-circle text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                                <div>
+                                    <p class="text-yellow-800 dark:text-yellow-200 font-medium">Free User Limitations</p>
+                                    <p class="text-yellow-700 dark:text-yellow-300 mt-1">
+                                        Daily limit: {{ daily_attempts_remaining }} questions remaining
+                                        <span class="mx-2">•</span>
+                                        <a href="{% url 'subscription_plans' %}" class="underline font-medium">
+                                            Upgrade for unlimited practice
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Dynamic Category Dropdown Desktop -->
+                    <div class="form-section">
+                        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white flex items-center mb-4">
+                            <i class="fas fa-layer-group text-primary-600 dark:text-primary-400 mr-3"></i>
+                            Select Categories
+                        </h3>
+
+                        <div class="dropdown-container">
+                            <div class="dropdown-select flex items-center justify-between p-4" id="categoryDropdownDesktop">
+                                <span class="text-gray-600 dark:text-gray-400" id="dropdownPlaceholderDesktop">Select categories...</span>
+                                <i class="fas fa-chevron-down text-gray-400 transition-transform" id="dropdownIconDesktop"></i>
+                            </div>
+
+                            <div class="dropdown-options" id="dropdownOptionsDesktop">
+                                <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                                    <input type="text" placeholder="Search categories..."
+                                           class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                                           id="categorySearchDesktop">
+                                </div>
+                                <div class="category-tree" id="categoryTreeDesktop">
+                                    <!-- Tree structure will be populated by JavaScript -->
+                                </div>
+                            </div>
+
+                            <div class="selected-tags" id="selectedTagsDesktop"></div>
+                            <input type="hidden" name="categories" id="selectedCategoriesDesktop">
+                        </div>
+                    </div>
+
+                    <!-- Weak Areas Section Desktop -->
+                    {% if weak_areas %}
+                        <div class="form-section">
+                            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white flex items-center mb-4">
+                                <i class="fas fa-chart-line text-red-600 dark:text-red-400 mr-3"></i>
+                                Focus on Weak Areas
+                            </h3>
+
+                            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <p class="text-red-800 dark:text-red-200">Practice questions from categories where you need improvement</p>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" name="focus_weak" value="yes" class="sr-only peer" />
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                    </label>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-4">
+                                    {% for area in weak_areas %}
+                                        <div class="bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
+                                            <div class="flex items-center justify-between">
+                                                <span class="font-medium text-red-800 dark:text-red-200">{{ area.name }}</span>
+                                                <span class="text-red-600 dark:text-red-400 font-semibold">{{ area.accuracy|floatformat:1 }}%</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Settings Grid Desktop -->
+                    <div class="settings-grid">
+                        <!-- Question Count Desktop -->
+                        <div class="form-section">
+                            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white flex items-center mb-4">
+                                <i class="fas fa-hashtag text-primary-600 dark:text-primary-400 mr-3"></i>
+                                Number of Questions
+                            </h3>
+
+                            {% if is_subscriber %}
+                                <div class="practice-card p-6">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-gray-600 dark:text-gray-400">Question count:</span>
+                                        <span id="questionCountDisplayDesktop" class="text-primary-600 dark:text-primary-400 font-bold text-xl">10</span>
+                                    </div>
+                                    <input type="range" name="question_count" id="questionCountSliderDesktop"
+                                           min="5" max="50" value="10" step="5"
+                                           class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg slider-thumb" />
+                                    <div class="flex justify-between text-sm text-gray-500 dark:text-gray-400 mt-3">
+                                        <span>5</span>
+                                        <span>25</span>
+                                        <span>50</span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="practice-card p-6 border border-yellow-200 dark:border-yellow-800">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="font-medium text-gray-900 dark:text-white text-lg">Fixed: 10 questions</span>
+                                        <i class="fas fa-lock text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                                    </div>
+                                    <input type="hidden" name="question_count" value="10" />
+                                    <p class="text-gray-500 dark:text-gray-400 mt-2">
+                                        Upgrade to customize question count
+                                    </p>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Time Limit Desktop -->
+                        <div class="form-section">
+                            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white flex items-center mb-4">
+                                <i class="fas fa-clock text-primary-600 dark:text-primary-400 mr-3"></i>
+                                Time Limit
+                            </h3>
+
+                            {% if is_subscriber %}
+                                <div class="practice-card p-6">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-gray-600 dark:text-gray-400">Time limit:</span>
+                                        <span id="timeLimitDisplayDesktop" class="text-primary-600 dark:text-primary-400 font-bold text-xl">15 min</span>
+                                    </div>
+                                    <input type="range" name="time_limit" id="timeLimitSliderDesktop"
+                                           min="5" max="60" value="15" step="5"
+                                           class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg slider-thumb" />
+                                    <div class="flex justify-between text-sm text-gray-500 dark:text-gray-400 mt-3">
+                                        <span>5m</span>
+                                        <span>30m</span>
+                                        <span>60m</span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="practice-card p-6 border border-yellow-200 dark:border-yellow-800">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="font-medium text-gray-900 dark:text-white text-lg">Fixed: 15 minutes</span>
+                                        <i class="fas fa-lock text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                                    </div>
+                                    <input type="hidden" name="time_limit" value="15" />
+                                    <p class="text-gray-500 dark:text-gray-400 mt-2">
+                                        Upgrade to customize time limit
+                                    </p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Difficulty Level Desktop -->
+                    {% if is_subscriber %}
+                        <div class="form-section">
+                            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white flex items-center mb-4">
+                                <i class="fas fa-signal text-primary-600 dark:text-primary-400 mr-3"></i>
+                                Difficulty Level
+                            </h3>
+
+                            <div class="grid grid-cols-4 gap-6">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="difficulty" value="all" checked class="sr-only peer" />
+                                    <div class="practice-card p-6 text-center border-2 border-transparent peer-checked:border-primary-600 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20 transition-all hover:scale-105">
+                                        <i class="fas fa-layer-group text-primary-600 dark:text-primary-400 text-2xl mb-3"></i>
+                                        <p class="font-medium text-gray-900 dark:text-white">All Levels</p>
+                                    </div>
+                                </label>
+
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="difficulty" value="easy" class="sr-only peer" />
+                                    <div class="practice-card p-6 text-center border-2 border-transparent peer-checked:border-green-600 peer-checked:bg-green-50 dark:peer-checked:bg-green-900/20 transition-all hover:scale-105">
+                                        <i class="fas fa-smile text-green-600 dark:text-green-400 text-2xl mb-3"></i>
+                                        <p class="font-medium text-gray-900 dark:text-white">Easy</p>
+                                    </div>
+                                </label>
+
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="difficulty" value="medium" class="sr-only peer" />
+                                    <div class="practice-card p-6 text-center border-2 border-transparent peer-checked:border-yellow-600 peer-checked:bg-yellow-50 dark:peer-checked:bg-yellow-900/20 transition-all hover:scale-105">
+                                        <i class="fas fa-meh text-yellow-600 dark:text-yellow-400 text-2xl mb-3"></i>
+                                        <p class="font-medium text-gray-900 dark:text-white">Medium</p>
+                                    </div>
+                                </label>
+
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="difficulty" value="hard" class="sr-only peer" />
+                                    <div class="practice-card p-6 text-center border-2 border-transparent peer-checked:border-red-600 peer-checked:bg-red-50 dark:peer-checked:bg-red-900/20 transition-all hover:scale-105">
+                                        <i class="fas fa-fire text-red-600 dark:text-red-400 text-2xl mb-3"></i>
+                                        <p class="font-medium text-gray-900 dark:text-white">Hard</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Action Buttons Desktop -->
+                    <div class="actions-container">
+                        <button type="submit" id="startPracticeBtnDesktop"
+                                class="practice-btn desktop-btn text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                                {% if not is_subscriber and daily_attempts_remaining == 0 %}disabled{% endif %}>
+                            <i class="fas fa-play mr-3"></i>
+                            Start Practice Session
+                        </button>
+
+                        <a href="{% url 'weak_areas_practice' %}" class="secondary-btn desktop-btn text-lg text-center">
+                            <i class="fas fa-target mr-3"></i>
+                            Practice Weak Areas
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick Stats Desktop -->
+            <div class="stats-grid">
+                <div class="stats-card desktop-stats-card text-center">
+                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-layer-group text-blue-600 dark:text-blue-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Total Categories</h3>
+                    <p class="text-3xl font-bold text-blue-600 dark:text-blue-400">{{ categories|length }}</p>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2">Available categories</p>
+                </div>
+
+                <div class="stats-card desktop-stats-card text-center">
+                    <div class="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-line text-green-600 dark:text-green-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Your Progress</h3>
+                    <p class="text-3xl font-bold text-green-600 dark:text-green-400">{{ user.get_accuracy|default:0|floatformat:1 }}%</p>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2">Overall accuracy</p>
+                </div>
+
+                <div class="stats-card desktop-stats-card text-center">
+                    <div class="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-trophy text-purple-600 dark:text-purple-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Attempts</h3>
+                    <p class="text-3xl font-bold text-purple-600 dark:text-purple-400">{{ user.total_questions_attempted|default:0 }}</p>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2">Questions attempted</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Category data structure
+            const categoryData = [
+                {% for category in categories %}
+                    {
+                        id: {{ category.id }},
+                        name: "{{ category.name|escapejs }}",
+                        parent: {% if category.parent %}{{ category.parent.id }}{% else %}null{% endif %},
+                        question_count: {{ category.questions.count }},
+                        has_questions: {{ category.has_questions|yesno:"true,false" }},
+                        children: []
+                    },
+                {% endfor %}
+            ];
+
+            // Build tree structure
+            function buildCategoryTree(categories) {
+                const tree = [];
+                const categoryMap = {};
+
+                // Create map of categories
+                categories.forEach(category => {
+                    categoryMap[category.id] = { ...category, children: [] };
+                });
+
+                // Build tree structure
+                categories.forEach(category => {
+                    if (category.parent && categoryMap[category.parent]) {
+                        categoryMap[category.parent].children.push(categoryMap[category.id]);
+                    } else {
+                        tree.push(categoryMap[category.id]);
+                    }
+                });
+
+                return tree;
+            }
+
+            // Calculate total questions including children
+            function calculateTotalQuestions(category) {
+                let total = category.question_count;
+                category.children.forEach(child => {
+                    total += calculateTotalQuestions(child);
+                });
+                return total;
+            }
+
+            // Check if category or any children have questions
+            function hasQuestionsInTree(category) {
+                if (category.has_questions) return true;
+                return category.children.some(child => hasQuestionsInTree(child));
+            }
+
+            // Get all questionable categories from a tree
+            function getQuestionableCategories(category) {
+                const questionable = [];
+
+                if (category.has_questions) {
+                    questionable.push(category.id);
+                }
+
+                category.children.forEach(child => {
+                    questionable.push(...getQuestionableCategories(child));
+                });
+
+                return questionable;
+            }
+
+            // Initialize dropdown functionality for both mobile and desktop
+            function initializeDropdown(mobile = false) {
+                const suffix = mobile ? 'Mobile' : 'Desktop';
+                const dropdown = document.getElementById(`categoryDropdown${suffix}`);
+                const options = document.getElementById(`dropdownOptions${suffix}`);
+                const search = document.getElementById(`categorySearch${suffix}`);
+                const treeContainer = document.getElementById(`categoryTree${suffix}`);
+                const selectedTags = document.getElementById(`selectedTags${suffix}`);
+                const hiddenInput = document.getElementById(`selectedCategories${suffix}`);
+                const placeholder = document.getElementById(`dropdownPlaceholder${suffix}`);
+                const icon = document.getElementById(`dropdownIcon${suffix}`);
+
+                let selectedCategories = new Set();
+                const categoryTree = buildCategoryTree(categoryData);
+
+                // Render category tree
+                function renderCategoryTree(categories = categoryTree, level = 0) {
+                    return categories.map(category => {
+                        const totalQuestions = calculateTotalQuestions(category);
+                        const hasQuestionsInBranch = hasQuestionsInTree(category);
+                        const isSelectable = hasQuestionsInBranch;
+                        const questionableCategories = getQuestionableCategories(category);
+
+                        const isSelected = questionableCategories.every(id => selectedCategories.has(id));
+                        const isPartial = questionableCategories.some(id => selectedCategories.has(id)) && !isSelected;
+
+                        let childrenHTML = '';
+                        if (category.children.length > 0) {
+                            childrenHTML = `
+                            <div class="category-content" style="display: none;">
+                                ${renderCategoryTree(category.children, level + 1)}
+                            </div>
+                        `;
+                        }
+
+                        return `
+                        <div class="category-item ${!isSelectable ? 'disabled' : ''}"
+                             data-id="${category.id}"
+                             data-questionable="${questionableCategories.join(',')}"
+                             data-has-children="${category.children.length > 0}">
+                            <div class="category-header">
+                                <div class="category-info">
+                                    ${category.children.length > 0 ? `
+                                        <div class="category-toggle" onclick="toggleCategory${suffix}(this)">
+                                            <i class="fas fa-chevron-right text-xs text-gray-400"></i>
+                                        </div>
+                                    ` : '<div style="width: 24px;"></div>'}
+
+                                    <div class="category-checkbox ${isSelected ? 'checked' : isPartial ? 'partial' : ''}"
+                                         onclick="toggleCategorySelection${suffix}(this)">
+                                    </div>
+
+                                    <div class="category-name">
+                                        <div class="font-medium text-gray-900 dark:text-white ${mobile ? 'text-sm' : ''}">${category.name}</div>
+                                    </div>
+
+                                    <span class="question-count ${totalQuestions === 0 ? 'zero' : ''}">
+                                        ${totalQuestions}
+                                    </span>
+                                </div>
+                            </div>
+                            ${childrenHTML}
+                        </div>
+                    `;
+                    }).join('');
+                }
+
+                // Initial render
+                treeContainer.innerHTML = renderCategoryTree();
+
+                // Toggle dropdown
+                dropdown.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const isOpen = options.classList.contains('open');
+
+                    if (isOpen) {
+                        closeDropdown();
+                    } else {
+                        openDropdown();
+                    }
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!dropdown.contains(e.target) && !options.contains(e.target)) {
+                        closeDropdown();
+                    }
+                });
+
+                // Search functionality
+                search.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const categoryItems = treeContainer.querySelectorAll('.category-item');
+
+                    categoryItems.forEach(item => {
+                        const categoryName = item.querySelector('.font-medium').textContent.toLowerCase();
+                        if (categoryName.includes(searchTerm)) {
+                            item.style.display = 'block';
+                            // Show parent categories
+                            let parent = item.parentElement;
+                            while (parent && parent.classList.contains('category-content')) {
+                                parent.style.display = 'block';
+                                const header = parent.previousElementSibling;
+                                if (header) {
+                                    header.style.display = 'block';
+                                    const toggle = header.querySelector('.category-toggle');
+                                    if (toggle) {
+                                        toggle.querySelector('i').style.transform = 'rotate(90deg)';
+                                    }
+                                }
+                                parent = parent.parentElement;
+                            }
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+
+                function openDropdown() {
+                    options.classList.add('open');
+                    dropdown.classList.add('open');
+                    icon.style.transform = 'rotate(180deg)';
+                    search.focus();
+                }
+
+                function closeDropdown() {
+                    options.classList.remove('open');
+                    dropdown.classList.remove('open');
+                    icon.style.transform = 'rotate(0deg)';
+                    search.value = '';
+
+                    // Reset search display
+                    const categoryItems = treeContainer.querySelectorAll('.category-item');
+                    categoryItems.forEach(item => {
+                        item.style.display = 'block';
+                    });
+                }
+
+                function updateSelectedTags() {
+                    selectedTags.innerHTML = '';
+
+                    if (selectedCategories.size === 0) {
+                        placeholder.textContent = 'Select categories...';
+                        return;
+                    }
+
+                    placeholder.textContent = `${selectedCategories.size} categories selected`;
+
+                    // Only show top-level selected categories in tags
+                    const topLevelSelected = new Set();
+                    selectedCategories.forEach(categoryId => {
+                        const category = categoryData.find(c => c.id == categoryId);
+                        if (category && (!category.parent || !selectedCategories.has(category.parent))) {
+                            topLevelSelected.add(categoryId);
+                        }
+                    });
+
+                    topLevelSelected.forEach(categoryId => {
+                        const category = categoryData.find(c => c.id == categoryId);
+                        if (category) {
+                            const tag = document.createElement('div');
+                            tag.className = 'selected-tag';
+                            tag.innerHTML = `
+                            ${category.name}
+                            <span class="remove-tag" data-id="${categoryId}">
+                                <i class="fas fa-times text-xs"></i>
+                            </span>
+                        `;
+                            selectedTags.appendChild(tag);
+                        }
+                    });
+
+                    // Add remove functionality to tags
+                    selectedTags.querySelectorAll('.remove-tag').forEach(removeBtn => {
+                        removeBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            const categoryId = this.dataset.id;
+                            const category = categoryData.find(c => c.id == categoryId);
+
+                            if (category) {
+                                const questionableCategories = getQuestionableCategoriesFromId(categoryId);
+                                questionableCategories.forEach(id => selectedCategories.delete(id));
+                            }
+
+                            updateCategoryTree();
+                            updateHiddenInput();
+                            validateForm(mobile);
+                        });
+                    });
+                }
+
+                function getQuestionableCategoriesFromId(categoryId) {
+                    const category = findCategoryInTree(categoryTree, categoryId);
+                    return category ? getQuestionableCategories(category) : [];
+                }
+
+                function findCategoryInTree(categories, categoryId) {
+                    for (const category of categories) {
+                        if (category.id == categoryId) return category;
+                        const found = findCategoryInTree(category.children, categoryId);
+                        if (found) return found;
+                    }
+                    return null;
+                }
+
+                function updateCategoryTree() {
+                    treeContainer.innerHTML = renderCategoryTree();
+                }
+
+                function updateHiddenInput() {
+                    hiddenInput.value = Array.from(selectedCategories).join(',');
+                }
+
+                // Store functions globally for category interactions
+                window[`toggleCategory${suffix}`] = function(toggle) {
+                    const categoryItem = toggle.closest('.category-item');
+                    const content = categoryItem.querySelector('.category-content');
+                    const icon = toggle.querySelector('i');
+
+                    if (content.style.display === 'none') {
+                        content.style.display = 'block';
+                        icon.style.transform = 'rotate(90deg)';
+                    } else {
+                        content.style.display = 'none';
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                };
+
+                window[`toggleCategorySelection${suffix}`] = function(checkbox) {
+                    const categoryItem = checkbox.closest('.category-item');
+                    if (categoryItem.classList.contains('disabled')) return;
+
+                    const categoryId = categoryItem.dataset.id;
+                    const questionableCategories = categoryItem.dataset.questionable.split(',').filter(id => id);
+
+                    const allSelected = questionableCategories.every(id => selectedCategories.has(id));
+
+                    if (allSelected) {
+                        // Deselect all
+                        questionableCategories.forEach(id => selectedCategories.delete(id));
+                    } else {
+                        // Select all questionable categories
+                        questionableCategories.forEach(id => selectedCategories.add(id));
+                    }
+
+                    updateCategoryTree();
+                    updateSelectedTags();
+                    updateHiddenInput();
+                    validateForm(mobile);
+                };
+            }
+
+            // Initialize both mobile and desktop dropdowns
+            initializeDropdown(true);  // Mobile
+            initializeDropdown(false); // Desktop
+
+            // Form validation
+            function validateForm(mobile = false) {
+                const suffix = mobile ? 'Mobile' : 'Desktop';
+                const submitButton = document.getElementById(`startPracticeBtn${suffix}`);
+                const hiddenInput = document.getElementById(`selectedCategories${suffix}`);
+                const selectedCount = hiddenInput.value ? hiddenInput.value.split(',').length : 0;
+
+                if (selectedCount === 0) {
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = mobile ?
+                        '<i class="fas fa-exclamation-triangle mr-2"></i>Select categories' :
+                        '<i class="fas fa-exclamation-triangle mr-3"></i>Select at least one category';
+                } else {
+                    {% if not is_subscriber and daily_attempts_remaining == 0 %}
+                        submitButton.disabled = true;
+                        submitButton.innerHTML = mobile ?
+                            '<i class="fas fa-lock mr-2"></i>Daily limit reached' :
+                            '<i class="fas fa-lock mr-3"></i>Daily limit reached';
+                    {% else %}
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = mobile ?
+                            '<i class="fas fa-play mr-2"></i>Start Practice' :
+                            '<i class="fas fa-play mr-3"></i>Start Practice Session';
+                    {% endif %}
+                }
+            }
+
+            // Initialize sliders for both mobile and desktop
+            function initializeSliders(mobile = false) {
+                const suffix = mobile ? 'Mobile' : 'Desktop';
+
+                const questionSlider = document.getElementById(`questionCountSlider${suffix}`);
+                const questionDisplay = document.getElementById(`questionCountDisplay${suffix}`);
+
+                const timeSlider = document.getElementById(`timeLimitSlider${suffix}`);
+                const timeDisplay = document.getElementById(`timeLimitDisplay${suffix}`);
+
+                if (questionSlider && questionDisplay) {
+                    questionSlider.addEventListener('input', function() {
+                        questionDisplay.textContent = this.value;
+                    });
+                }
+
+                if (timeSlider && timeDisplay) {
+                    timeSlider.addEventListener('input', function() {
+                        timeDisplay.textContent = this.value + ' min';
+                    });
+                }
+            }
+
+            // Initialize both mobile and desktop sliders
+            initializeSliders(true);  // Mobile
+            initializeSliders(false); // Desktop
+
+            // Form submission handling
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const hiddenInput = this.querySelector('input[name="categories"]');
+                    if (!hiddenInput.value) {
+                        e.preventDefault();
+                        alert('Please select at least one category to practice.');
+                        return;
+                    }
+
+                    const submitButton = this.querySelector('button[type="submit"]');
+                    submitButton.disabled = true;
+                    const isMobile = submitButton.id.includes('Mobile');
+                    submitButton.innerHTML = isMobile ?
+                        '<i class="fas fa-spinner fa-spin mr-2"></i>Starting...' :
+                        '<i class="fas fa-spinner fa-spin mr-3"></i>Starting Practice...';
+                });
+            });
+        });
+    </script>
+{% endblock %}

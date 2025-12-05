@@ -1,0 +1,948 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Wallet - JP MCQ Platform{% endblock %}
+{% block meta_description %}Manage your JP MCQ Platform wallet, view transaction history, and check your coin and BDT balance.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .wallet-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.03) 0%,
+            rgba(245, 158, 11, 0.03) 50%,
+            rgba(139, 92, 246, 0.03) 100%);
+        }
+
+        .dark .wallet-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.08) 0%,
+            rgba(245, 158, 11, 0.08) 50%,
+            rgba(139, 92, 246, 0.08) 100%);
+        }
+
+        .wallet-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .wallet-card {
+            background: rgba(31, 41, 55, 0.95);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .wallet-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark .wallet-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.05), rgba(20, 184, 166, 0.02));
+            border: 1px solid rgba(20, 184, 166, 0.2);
+        }
+
+        .dark .balance-card {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(20, 184, 166, 0.05));
+            border: 1px solid rgba(20, 184, 166, 0.3);
+        }
+
+        .coin-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), rgba(245, 158, 11, 0.02));
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .dark .coin-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .wallet-btn {
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            color: white;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+        }
+
+        .wallet-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(20, 184, 166, 0.4);
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+            font-weight: 500;
+            padding: 12px 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .dark .secondary-btn {
+            background: rgba(31, 41, 55, 0.8);
+            color: #d1d5db;
+            border: 2px solid #4b5563;
+        }
+
+        .secondary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .secondary-btn:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .accent-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .accent-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .tab-button {
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button.active {
+            border-bottom-color: #14b8a6;
+            color: #14b8a6;
+        }
+
+        .dark .tab-button.active {
+            color: #14b8a6;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .transaction-item {
+            background: white;
+            border: 1px solid #f3f4f6;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .dark .transaction-item {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid #374151;
+        }
+
+        .transaction-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .transaction-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .mobile-wallet-container {
+                padding: 1rem;
+            }
+
+            .mobile-header {
+                margin-bottom: 2rem;
+            }
+
+            .mobile-balance-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .mobile-balance-card {
+                padding: 1.5rem;
+            }
+
+            .mobile-tabs-container {
+                margin-bottom: 1.5rem;
+            }
+
+            .mobile-tabs {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .mobile-tab-btn {
+                flex: 1;
+                min-width: 120px;
+                padding: 0.75rem 0.5rem;
+                font-size: 0.875rem;
+            }
+
+            .mobile-tab-content {
+                padding: 1.5rem;
+            }
+
+            .mobile-transaction-item {
+                padding: 1rem;
+            }
+
+            .mobile-btn-group {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .mobile-btn {
+                width: 100%;
+                padding: 0.875rem 1rem;
+            }
+        }
+
+        /* Desktop specific styles */
+        @media (min-width: 769px) {
+            .desktop-wallet-container {
+                padding: 2rem;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .desktop-header {
+                margin-bottom: 3rem;
+            }
+
+            .desktop-balance-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .desktop-balance-card {
+                padding: 2rem;
+            }
+
+            .desktop-tabs-container {
+                margin-bottom: 2rem;
+            }
+
+            .desktop-tabs {
+                gap: 2rem;
+            }
+
+            .desktop-tab-btn {
+                padding: 1rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            .desktop-tab-content {
+                padding: 2rem;
+            }
+
+            .desktop-transaction-item {
+                padding: 1.5rem;
+            }
+
+            .desktop-btn-group {
+                gap: 0.75rem;
+            }
+
+            .desktop-btn {
+                padding: 0.875rem 1.5rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 wallet-gradient-bg">
+        <!-- Mobile Layout -->
+        <div class="lg:hidden mobile-wallet-container">
+            <!-- Breadcrumb Mobile -->
+            <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-6">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home"></i>
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 dark:text-white font-medium">Wallet</span>
+            </nav>
+
+            <!-- Header Mobile -->
+            <div class="text-center mobile-header">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-3">
+                    My <span class="text-primary-600 dark:text-primary-400">Wallet</span>
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">
+                    Manage your balance, coins, and transaction history
+                </p>
+            </div>
+
+            <!-- Balance Cards Mobile -->
+            <div class="grid mobile-balance-grid">
+                <!-- BDT Balance Mobile -->
+                <div class="wallet-card balance-card mobile-balance-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-wallet text-primary-600 dark:text-primary-400 text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">BDT Balance</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Available Balance</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-primary-600 dark:text-primary-400">৳{{ bdt_balance|default:0 }}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex mobile-btn-group">
+                        <a href="{% url 'manual_deposit' %}" class="wallet-btn mobile-btn text-center">
+                            <i class="fas fa-plus mr-2"></i>
+                            Add Funds
+                        </a>
+                        <a href="{% url 'withdraw_funds' %}" class="secondary-btn mobile-btn text-center">
+                            <i class="fas fa-minus mr-2"></i>
+                            Withdraw
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Coin Balance Mobile -->
+                <div class="wallet-card coin-card mobile-balance-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-coins text-accent-600 dark:text-accent-400 text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Coin Balance</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Available Coins</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-accent-600 dark:text-accent-400">{{ coin_balance|default:0 }}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex mobile-btn-group">
+                        <a href="{% url 'coin_packages' %}" class="accent-btn mobile-btn text-center">
+                            <i class="fas fa-shopping-cart mr-2"></i>
+                            Buy Coins
+                        </a>
+                        <a href="{% url 'subscription_plans' %}" class="secondary-btn mobile-btn text-center">
+                            <i class="fas fa-crown mr-2"></i>
+                            Subscribe
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Tabs Mobile -->
+            <div class="wallet-card mobile-tabs-container">
+                <div class="border-b border-gray-200 dark:border-gray-700">
+                    <nav class="flex mobile-tabs overflow-x-auto">
+                        <button onclick="showTabMobile('deposits')"
+                                class="tab-button mobile-tab-btn active whitespace-nowrap font-medium transition-colors">
+                            <i class="fas fa-arrow-down mr-2"></i>
+                            Deposits
+                        </button>
+                        <button onclick="showTabMobile('purchases')"
+                                class="tab-button mobile-tab-btn whitespace-nowrap font-medium transition-colors">
+                            <i class="fas fa-shopping-bag mr-2"></i>
+                            Purchases
+                        </button>
+                        <button onclick="showTabMobile('subscriptions')"
+                                class="tab-button mobile-tab-btn whitespace-nowrap font-medium transition-colors">
+                            <i class="fas fa-crown mr-2"></i>
+                            Subscriptions
+                        </button>
+                        <button onclick="showTabMobile('withdrawals')"
+                                class="tab-button mobile-tab-btn whitespace-nowrap font-medium transition-colors">
+                            <i class="fas fa-arrow-up mr-2"></i>
+                            Withdrawals
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Deposits Tab Mobile -->
+                <div id="deposits-content-mobile" class="tab-content mobile-tab-content active">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Manual Deposits</h3>
+                    {% if deposits %}
+                        <div class="space-y-3">
+                            {% for deposit in deposits %}
+                                <div class="transaction-item mobile-transaction-item flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-primary-100 dark:bg-primary-900/20 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-arrow-down text-primary-600 dark:text-primary-400"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-gray-900 dark:text-white font-medium">৳{{ deposit.amount|default:0 }}</div>
+                                            <div class="text-gray-500 dark:text-gray-400 text-xs">{{ deposit.payment_method|capfirst }} • {{ deposit.created_at|date:"M d, Y" }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        {% if deposit.status == 'approved' %}
+                                            <span class="status-badge bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                            <i class="fas fa-check mr-1"></i>Approved
+                                        </span>
+                                        {% elif deposit.status == 'pending' %}
+                                            <span class="status-badge bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+                                            <i class="fas fa-clock mr-1"></i>Pending
+                                        </span>
+                                        {% elif deposit.status == 'rejected' %}
+                                            <span class="status-badge bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                                            <i class="fas fa-times mr-1"></i>Rejected
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a href="{% url 'deposit_history' %}" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium text-sm">
+                                View All Deposits <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-6">
+                            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-inbox text-gray-400 text-xl"></i>
+                            </div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">No deposits found</p>
+                            <a href="{% url 'manual_deposit' %}" class="wallet-btn mobile-btn text-center inline-block">
+                                Make Your First Deposit
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Purchases Tab Mobile -->
+                <div id="purchases-content-mobile" class="tab-content mobile-tab-content">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Coin Purchases</h3>
+                    {% if coin_purchases %}
+                        <div class="space-y-3">
+                            {% for purchase in coin_purchases %}
+                                <div class="transaction-item mobile-transaction-item flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-accent-100 dark:bg-accent-900/20 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-coins text-accent-600 dark:text-accent-400"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-gray-900 dark:text-white font-medium">{{ purchase.package.name|default:"Package" }}</div>
+                                            <div class="text-gray-500 dark:text-gray-400 text-xs">{{ purchase.coins_received|default:0 }} coins • ৳{{ purchase.amount|default:0 }} • {{ purchase.created_at|date:"M d, Y" }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        {% if purchase.status == 'completed' %}
+                                            <span class="status-badge bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                            <i class="fas fa-check mr-1"></i>Completed
+                                        </span>
+                                        {% elif purchase.status == 'pending' %}
+                                            <span class="status-badge bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+                                            <i class="fas fa-clock mr-1"></i>Pending
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a href="{% url 'purchase_history' %}" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium text-sm">
+                                View All Purchases <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-6">
+                            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-coins text-gray-400 text-xl"></i>
+                            </div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">No coin purchases found</p>
+                            <a href="{% url 'coin_packages' %}" class="accent-btn mobile-btn text-center inline-block">
+                                Buy Your First Coins
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Subscriptions Tab Mobile -->
+                <div id="subscriptions-content-mobile" class="tab-content mobile-tab-content">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Subscription History</h3>
+                    {% if subscriptions %}
+                        <div class="space-y-3">
+                            {% for subscription in subscriptions %}
+                                <div class="transaction-item mobile-transaction-item flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/20 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-crown text-purple-600 dark:text-purple-400"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-gray-900 dark:text-white font-medium">{{ subscription.plan.name|default:"Plan" }}</div>
+                                            <div class="text-gray-500 dark:text-gray-400 text-xs">৳{{ subscription.amount_paid|default:0 }} • {{ subscription.start_date|date:"M d, Y" }} - {{ subscription.expiry_date|date:"M d, Y" }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        {% if subscription.is_active %}
+                                            <span class="status-badge bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                            <i class="fas fa-check mr-1"></i>Active
+                                        </span>
+                                        {% else %}
+                                            <span class="status-badge bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400">
+                                            <i class="fas fa-history mr-1"></i>Expired
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a href="{% url 'subscription_plans' %}" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium text-sm">
+                                View Plans <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-6">
+                            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-crown text-gray-400 text-xl"></i>
+                            </div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">No subscriptions found</p>
+                            <a href="{% url 'subscription_plans' %}" class="wallet-btn mobile-btn text-center inline-block">
+                                Subscribe Now
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Withdrawals Tab Mobile -->
+                <div id="withdrawals-content-mobile" class="tab-content mobile-tab-content">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Withdrawal Requests</h3>
+                    {% if withdrawals %}
+                        <div class="space-y-3">
+                            {% for withdrawal in withdrawals %}
+                                <div class="transaction-item mobile-transaction-item flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-red-100 dark:bg-red-900/20 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-arrow-up text-red-600 dark:text-red-400"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-gray-900 dark:text-white font-medium">৳{{ withdrawal.amount|default:0 }}</div>
+                                            <div class="text-gray-500 dark:text-gray-400 text-xs">{{ withdrawal.payment_method|capfirst }} • {{ withdrawal.request_date|date:"M d, Y" }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        {% if withdrawal.status == 'completed' %}
+                                            <span class="status-badge bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                            <i class="fas fa-check mr-1"></i>Completed
+                                        </span>
+                                        {% elif withdrawal.status == 'pending' %}
+                                            <span class="status-badge bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+                                            <i class="fas fa-clock mr-1"></i>Pending
+                                        </span>
+                                        {% elif withdrawal.status == 'approved' %}
+                                            <span class="status-badge bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                                            <i class="fas fa-thumbs-up mr-1"></i>Approved
+                                        </span>
+                                        {% elif withdrawal.status == 'rejected' %}
+                                            <span class="status-badge bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                                            <i class="fas fa-times mr-1"></i>Rejected
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-6">
+                            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-arrow-up text-gray-400 text-xl"></i>
+                            </div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">No withdrawal requests found</p>
+                            {% if bdt_balance >= 50 %}
+                                <a href="{% url 'withdraw_funds' %}" class="wallet-btn mobile-btn text-center inline-block">
+                                    Request Withdrawal
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Layout -->
+        <div class="hidden lg:block desktop-wallet-container">
+            <!-- Breadcrumb Desktop -->
+            <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-8">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home"></i>
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 dark:text-white font-medium">Wallet</span>
+            </nav>
+
+            <!-- Header Desktop -->
+            <div class="text-center desktop-header">
+                <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                    My <span class="text-primary-600 dark:text-primary-400">Wallet</span>
+                </h1>
+                <p class="text-xl text-gray-600 dark:text-gray-400">
+                    Manage your balance, coins, and transaction history
+                </p>
+            </div>
+
+            <!-- Balance Cards Desktop -->
+            <div class="grid desktop-balance-grid">
+                <!-- BDT Balance Desktop -->
+                <div class="wallet-card balance-card desktop-balance-card">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-16 h-16 bg-primary-100 dark:bg-primary-900/30 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-wallet text-primary-600 dark:text-primary-400 text-2xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold text-gray-900 dark:text-white">BDT Balance</h3>
+                                <p class="text-gray-500 dark:text-gray-400">Available Balance</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-4xl font-bold text-primary-600 dark:text-primary-400">৳{{ bdt_balance|default:0 }}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex desktop-btn-group">
+                        <a href="{% url 'manual_deposit' %}" class="wallet-btn desktop-btn text-center">
+                            <i class="fas fa-plus mr-3"></i>
+                            Add Funds
+                        </a>
+                        <a href="{% url 'withdraw_funds' %}" class="secondary-btn desktop-btn text-center">
+                            <i class="fas fa-minus mr-3"></i>
+                            Withdraw
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Coin Balance Desktop -->
+                <div class="wallet-card coin-card desktop-balance-card">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-16 h-16 bg-accent-100 dark:bg-accent-900/30 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-coins text-accent-600 dark:text-accent-400 text-2xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold text-gray-900 dark:text-white">Coin Balance</h3>
+                                <p class="text-gray-500 dark:text-gray-400">Available Coins</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-4xl font-bold text-accent-600 dark:text-accent-400">{{ coin_balance|default:0 }}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex desktop-btn-group">
+                        <a href="{% url 'coin_packages' %}" class="accent-btn desktop-btn text-center">
+                            <i class="fas fa-shopping-cart mr-3"></i>
+                            Buy Coins
+                        </a>
+                        <a href="{% url 'subscription_plans' %}" class="secondary-btn desktop-btn text-center">
+                            <i class="fas fa-crown mr-3"></i>
+                            Subscribe
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Tabs Desktop -->
+            <div class="wallet-card desktop-tabs-container">
+                <div class="border-b border-gray-200 dark:border-gray-700">
+                    <nav class="flex desktop-tabs">
+                        <button onclick="showTabDesktop('deposits')"
+                                class="tab-button desktop-tab-btn active whitespace-nowrap font-medium text-lg transition-colors">
+                            <i class="fas fa-arrow-down mr-3"></i>
+                            Deposits
+                        </button>
+                        <button onclick="showTabDesktop('purchases')"
+                                class="tab-button desktop-tab-btn whitespace-nowrap font-medium text-lg transition-colors">
+                            <i class="fas fa-shopping-bag mr-3"></i>
+                            Purchases
+                        </button>
+                        <button onclick="showTabDesktop('subscriptions')"
+                                class="tab-button desktop-tab-btn whitespace-nowrap font-medium text-lg transition-colors">
+                            <i class="fas fa-crown mr-3"></i>
+                            Subscriptions
+                        </button>
+                        <button onclick="showTabDesktop('withdrawals')"
+                                class="tab-button desktop-tab-btn whitespace-nowrap font-medium text-lg transition-colors">
+                            <i class="fas fa-arrow-up mr-3"></i>
+                            Withdrawals
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Deposits Tab Desktop -->
+                <div id="deposits-content-desktop" class="tab-content desktop-tab-content active">
+                    <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Manual Deposits</h3>
+                    {% if deposits %}
+                        <div class="space-y-4">
+                            {% for deposit in deposits %}
+                                <div class="transaction-item desktop-transaction-item flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-primary-100 dark:bg-primary-900/20 rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-arrow-down text-primary-600 dark:text-primary-400 text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-gray-900 dark:text-white font-medium text-lg">৳{{ deposit.amount|default:0 }}</div>
+                                            <div class="text-gray-500 dark:text-gray-400">{{ deposit.payment_method|capfirst }} • {{ deposit.created_at|date:"M d, Y" }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        {% if deposit.status == 'approved' %}
+                                            <span class="status-badge bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                            <i class="fas fa-check mr-2"></i>Approved
+                                        </span>
+                                        {% elif deposit.status == 'pending' %}
+                                            <span class="status-badge bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+                                            <i class="fas fa-clock mr-2"></i>Pending
+                                        </span>
+                                        {% elif deposit.status == 'rejected' %}
+                                            <span class="status-badge bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                                            <i class="fas fa-times mr-2"></i>Rejected
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-6 text-center">
+                            <a href="{% url 'deposit_history' %}" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium text-lg">
+                                View All Deposits <i class="fas fa-arrow-right ml-2"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12">
+                            <div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-inbox text-gray-400 text-2xl"></i>
+                            </div>
+                            <p class="text-gray-500 dark:text-gray-400 text-lg mb-6">No deposits found</p>
+                            <a href="{% url 'manual_deposit' %}" class="wallet-btn desktop-btn text-center inline-block">
+                                Make Your First Deposit
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Purchases Tab Desktop -->
+                <div id="purchases-content-desktop" class="tab-content desktop-tab-content">
+                    <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Coin Purchases</h3>
+                    {% if coin_purchases %}
+                        <div class="space-y-4">
+                            {% for purchase in coin_purchases %}
+                                <div class="transaction-item desktop-transaction-item flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-accent-100 dark:bg-accent-900/20 rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-coins text-accent-600 dark:text-accent-400 text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-gray-900 dark:text-white font-medium text-lg">{{ purchase.package.name|default:"Package" }}</div>
+                                            <div class="text-gray-500 dark:text-gray-400">{{ purchase.coins_received|default:0 }} coins • ৳{{ purchase.amount|default:0 }} • {{ purchase.created_at|date:"M d, Y" }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        {% if purchase.status == 'completed' %}
+                                            <span class="status-badge bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                            <i class="fas fa-check mr-2"></i>Completed
+                                        </span>
+                                        {% elif purchase.status == 'pending' %}
+                                            <span class="status-badge bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+                                            <i class="fas fa-clock mr-2"></i>Pending
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-6 text-center">
+                            <a href="{% url 'purchase_history' %}" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium text-lg">
+                                View All Purchases <i class="fas fa-arrow-right ml-2"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12">
+                            <div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-coins text-gray-400 text-2xl"></i>
+                            </div>
+                            <p class="text-gray-500 dark:text-gray-400 text-lg mb-6">No coin purchases found</p>
+                            <a href="{% url 'coin_packages' %}" class="accent-btn desktop-btn text-center inline-block">
+                                Buy Your First Coins
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Subscriptions Tab Desktop -->
+                <div id="subscriptions-content-desktop" class="tab-content desktop-tab-content">
+                    <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Subscription History</h3>
+                    {% if subscriptions %}
+                        <div class="space-y-4">
+                            {% for subscription in subscriptions %}
+                                <div class="transaction-item desktop-transaction-item flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/20 rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-crown text-purple-600 dark:text-purple-400 text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-gray-900 dark:text-white font-medium text-lg">{{ subscription.plan.name|default:"Plan" }}</div>
+                                            <div class="text-gray-500 dark:text-gray-400">৳{{ subscription.amount_paid|default:0 }} • {{ subscription.start_date|date:"M d, Y" }} - {{ subscription.expiry_date|date:"M d, Y" }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        {% if subscription.is_active %}
+                                            <span class="status-badge bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                            <i class="fas fa-check mr-2"></i>Active
+                                        </span>
+                                        {% else %}
+                                            <span class="status-badge bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400">
+                                            <i class="fas fa-history mr-2"></i>Expired
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-6 text-center">
+                            <a href="{% url 'subscription_plans' %}" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium text-lg">
+                                View Plans <i class="fas fa-arrow-right ml-2"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12">
+                            <div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-crown text-gray-400 text-2xl"></i>
+                            </div>
+                            <p class="text-gray-500 dark:text-gray-400 text-lg mb-6">No subscriptions found</p>
+                            <a href="{% url 'subscription_plans' %}" class="wallet-btn desktop-btn text-center inline-block">
+                                Subscribe Now
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Withdrawals Tab Desktop -->
+                <div id="withdrawals-content-desktop" class="tab-content desktop-tab-content">
+                    <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Withdrawal Requests</h3>
+                    {% if withdrawals %}
+                        <div class="space-y-4">
+                            {% for withdrawal in withdrawals %}
+                                <div class="transaction-item desktop-transaction-item flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-arrow-up text-red-600 dark:text-red-400 text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-gray-900 dark:text-white font-medium text-lg">৳{{ withdrawal.amount|default:0 }}</div>
+                                            <div class="text-gray-500 dark:text-gray-400">{{ withdrawal.payment_method|capfirst }} • {{ withdrawal.request_date|date:"M d, Y" }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        {% if withdrawal.status == 'completed' %}
+                                            <span class="status-badge bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                            <i class="fas fa-check mr-2"></i>Completed
+                                        </span>
+                                        {% elif withdrawal.status == 'pending' %}
+                                            <span class="status-badge bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+                                            <i class="fas fa-clock mr-2"></i>Pending
+                                        </span>
+                                        {% elif withdrawal.status == 'approved' %}
+                                            <span class="status-badge bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                                            <i class="fas fa-thumbs-up mr-2"></i>Approved
+                                        </span>
+                                        {% elif withdrawal.status == 'rejected' %}
+                                            <span class="status-badge bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                                            <i class="fas fa-times mr-2"></i>Rejected
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12">
+                            <div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-arrow-up text-gray-400 text-2xl"></i>
+                            </div>
+                            <p class="text-gray-500 dark:text-gray-400 text-lg mb-6">No withdrawal requests found</p>
+                            {% if bdt_balance >= 50 %}
+                                <a href="{% url 'withdraw_funds' %}" class="wallet-btn desktop-btn text-center inline-block">
+                                    Request Withdrawal
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile tab functionality
+        function showTabMobile(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('#deposits-content-mobile, #purchases-content-mobile, #subscriptions-content-mobile, #withdrawals-content-mobile');
+            tabContents.forEach(content => content.classList.remove('active'));
+
+            // Remove active state from all tabs
+            const tabButtons = document.querySelectorAll('.mobile-tab-btn');
+            tabButtons.forEach(button => button.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabName + '-content-mobile').classList.add('active');
+
+            // Add active state to selected tab
+            const activeTab = document.querySelector(`.mobile-tab-btn:nth-child(${getTabIndex(tabName)})`);
+            activeTab.classList.add('active');
+        }
+
+        // Desktop tab functionality
+        function showTabDesktop(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('#deposits-content-desktop, #purchases-content-desktop, #subscriptions-content-desktop, #withdrawals-content-desktop');
+            tabContents.forEach(content => content.classList.remove('active'));
+
+            // Remove active state from all tabs
+            const tabButtons = document.querySelectorAll('.desktop-tab-btn');
+            tabButtons.forEach(button => button.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabName + '-content-desktop').classList.add('active');
+
+            // Add active state to selected tab
+            const activeTab = document.querySelector(`.desktop-tab-btn:nth-child(${getTabIndex(tabName)})`);
+            activeTab.classList.add('active');
+        }
+
+        function getTabIndex(tabName) {
+            const tabs = ['deposits', 'purchases', 'subscriptions', 'withdrawals'];
+            return tabs.indexOf(tabName) + 1;
+        }
+    </script>
+{% endblock %}

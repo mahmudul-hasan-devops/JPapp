@@ -1,0 +1,486 @@
+{% extends 'base.html' %}
+
+{% block title %}Coin Packages - JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Purchase coins for JP MCQ Platform to participate in premium contests, unlock exclusive features, and enhance your learning experience. Choose from various packages with instant delivery.{% endblock %}
+
+{% block meta_keywords %}buy coins, coin packages, MCQ platform coins, premium contests, exam preparation coins, online learning coins, JP MCQ coins{% endblock %}
+
+{% block og_title %}Coin Packages - JP MCQ Platform{% endblock %}
+
+{% block og_description %}Get coins for JP MCQ Platform to access premium contests, exclusive features, and enhance your exam preparation journey.{% endblock %}
+
+{% block canonical_path %}{% url 'coin_packages' %}{% endblock %}
+
+{% block twitter_title %}Coin Packages for Premium Features{% endblock %}
+
+{% block twitter_description %}Purchase coins to unlock premium contests and exclusive learning features on JP MCQ Platform.{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <!-- Header Section -->
+            <div class="text-center mb-12">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-accent-500 to-accent-600 rounded-full mb-4 shadow-lg">
+                    <i class="fas fa-coins text-white text-2xl"></i>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                    Coin Packages
+                </h1>
+                <p class="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                    Purchase coins to participate in premium contests and unlock exclusive features on our platform
+                </p>
+            </div>
+
+            <!-- Current Balance Section -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-gray-700 mb-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div class="flex-1">
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Your Current Balance</h2>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <div class="flex items-center gap-3 bg-gradient-to-r from-accent-50 to-accent-100 dark:from-accent-900/20 dark:to-accent-800/20 px-4 py-3 rounded-xl border border-accent-200 dark:border-accent-700">
+                                <div class="w-10 h-10 bg-accent-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-coins text-white"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Available Coins</div>
+                                    <div class="text-2xl font-bold text-gray-900 dark:text-white">{{ user_coins }}</div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3 bg-gradient-to-r from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 px-4 py-3 rounded-xl border border-primary-200 dark:border-primary-700">
+                                <div class="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-money-bill text-white"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Wallet Balance</div>
+                                    <div class="text-2xl font-bold text-gray-900 dark:text-white">৳{{ user_wallet_bdt }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <a href="{% url 'wallet' %}"
+                           class="inline-flex items-center justify-center gap-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 px-5 py-3 rounded-xl font-medium transition-colors">
+                            <i class="fas fa-wallet"></i>
+                            View Wallet
+                        </a>
+                        <a href="{% url 'manual_deposit' %}"
+                           class="inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white px-5 py-3 rounded-xl font-medium transition-colors">
+                            <i class="fas fa-plus"></i>
+                            Add Funds
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coin Packages Grid -->
+            <div class="mb-12">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Available Packages</h2>
+
+                {% if packages %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {% for package in packages %}
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 hover:border-primary-400 dark:hover:border-primary-600 hover:shadow-xl transition-all duration-300 group">
+                                <!-- Package Badge -->
+                                {% if package.coins >= 1000 %}
+                                    <div class="absolute -top-2 -right-2 bg-gradient-to-r from-accent-500 to-accent-600 text-white text-xs font-bold px-3 py-1 rounded-full z-10">
+                                        <i class="fas fa-crown mr-1"></i> BEST VALUE
+                                    </div>
+                                {% endif %}
+
+                                <div class="text-center">
+                                    <!-- Package Icon -->
+                                    <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-accent-400 to-accent-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                        <i class="fas fa-coins text-white text-3xl"></i>
+                                    </div>
+
+                                    <!-- Package Name -->
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">{{ package.name }}</h3>
+
+                                    <!-- Coins Amount -->
+                                    <div class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                                        {{ package.coins }}
+                                    </div>
+                                    <div class="text-sm text-gray-500 dark:text-gray-400 mb-6">Coins</div>
+
+                                    <!-- Price -->
+                                    <div class="text-2xl font-bold text-primary-600 dark:text-primary-400 mb-8">
+                                        ৳{{ package.price }}
+                                        <span class="text-sm text-gray-500 dark:text-gray-400 block">BDT</span>
+                                    </div>
+
+                                    <!-- Action Buttons -->
+                                    <div class="space-y-3">
+                                        <!-- Buy with Wallet Form -->
+                                        <form method="post" action="{% url 'buy_coins_with_wallet' package.id %}" class="buy-form">
+                                            {% csrf_token %}
+                                            <button type="button"
+                                                    onclick="confirmPurchase('wallet', {{ package.id }}, {{ package.coins }}, {{ package.price }}, {{ user_wallet_bdt }})"
+                                                    class="w-full bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-4 py-3 rounded-xl font-medium transition-all hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed {% if user_wallet_bdt < package.price %}opacity-75 cursor-not-allowed{% endif %}"
+                                                    {% if user_wallet_bdt < package.price %}disabled{% endif %}>
+                                                <i class="fas fa-wallet mr-2"></i>
+                                                Buy with Wallet
+                                            </button>
+                                        </form>
+
+                                        <!-- Buy with Deposit -->
+                                        <a href="{% url 'buy_coins_with_deposit' package.id %}"
+                                           class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 text-white px-4 py-3 rounded-xl font-medium transition-all hover:shadow-lg">
+                                            <i class="fas fa-money-bill mr-2"></i>
+                                            Manual Deposit
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <!-- Empty State -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-12 text-center border border-gray-200 dark:border-gray-700">
+                        <div class="w-24 h-24 mx-auto mb-6 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                            <i class="fas fa-coins text-gray-400 dark:text-gray-500 text-4xl"></i>
+                        </div>
+                        <h3 class="text-xl font-medium text-gray-900 dark:text-white mb-2">No Packages Available</h3>
+                        <p class="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+                            Coin packages are currently being updated. Please check back soon for amazing deals!
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- How It Works Section -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-gray-700">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+                        <i class="fas fa-question-circle text-primary-500 mr-3"></i>
+                        How It Works
+                    </h2>
+                    <p class="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                        Follow these simple steps to purchase and use coins on our platform
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center relative">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center font-bold">
+                            1
+                        </div>
+                        <div class="w-16 h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-shopping-cart text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Choose Package</h3>
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Select from our range of coin packages that best fits your needs
+                        </p>
+                    </div>
+
+                    <div class="text-center relative">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center font-bold">
+                            2
+                        </div>
+                        <div class="w-16 h-16 bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-credit-card text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Make Payment</h3>
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Use your wallet balance or make a manual deposit to complete payment
+                        </p>
+                    </div>
+
+                    <div class="text-center relative">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center font-bold">
+                            3
+                        </div>
+                        <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-check-circle text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Get Instantly</h3>
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Coins are added to your account immediately for instant use
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="mt-12">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
+                    <i class="fas fa-info-circle text-primary-500 mr-3"></i>
+                    Frequently Asked Questions
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+                            <i class="fas fa-question text-primary-500 mr-2"></i>
+                            What can I use coins for?
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Coins can be used to enter premium contests, access exclusive practice tests,
+                            participate in special events, and unlock advanced features on the platform.
+                        </p>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+                            <i class="fas fa-clock text-primary-500 mr-2"></i>
+                            How long do coins last?
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Coins do not expire! Once purchased, they remain in your account until you use them
+                            for contests, features, or other premium services.
+                        </p>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+                            <i class="fas fa-sync text-primary-500 mr-2"></i>
+                            Can I get a refund?
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Coin purchases are non-refundable. However, if you encounter any issues with
+                            coin delivery, please contact our support team for assistance.
+                        </p>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+                            <i class="fas fa-shield-alt text-primary-500 mr-2"></i>
+                            Is it safe to purchase coins?
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Yes! All transactions are secured with SSL encryption and processed through
+                            trusted payment methods. Your financial information is always protected.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Confirmation Modal -->
+    <div id="purchaseModal" class="fixed inset-0 bg-gray-900/50 dark:bg-gray-900/70 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-md w-full">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">
+                    <i class="fas fa-shopping-cart text-primary-500 mr-2"></i>
+                    Confirm Purchase
+                </h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="mb-6 text-center">
+                <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-coins text-white text-2xl"></i>
+                </div>
+                <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2" id="modalPackageName"></h4>
+                <div class="text-3xl font-bold text-primary-600 dark:text-primary-400 mb-1" id="modalCoins"></div>
+                <div class="text-gray-600 dark:text-gray-400 mb-4" id="modalPrice"></div>
+
+                <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-600 dark:text-gray-400">Current Balance:</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">৳{{ user_wallet_bdt }}</span>
+                    </div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-600 dark:text-gray-400">Package Price:</span>
+                        <span class="font-semibold text-red-600 dark:text-red-400" id="modalPackagePrice"></span>
+                    </div>
+                    <div class="border-t border-gray-200 dark:border-gray-700 pt-2 mt-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">New Balance:</span>
+                            <span class="font-bold text-gray-900 dark:text-white" id="modalNewBalance"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeModal()"
+                        class="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 px-4 py-3 rounded-xl font-medium transition-colors">
+                    Cancel
+                </button>
+                <form id="purchaseForm" method="post" class="flex-1">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-4 py-3 rounded-xl font-medium transition-colors">
+                        <i class="fas fa-check mr-2"></i>
+                        Confirm
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-gray-800 dark:bg-gray-900 text-white px-6 py-3 rounded-xl shadow-lg border border-gray-700 dark:border-gray-600">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-info-circle text-primary-400"></i>
+                <span id="toastMessage"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": "Coin Packages - JP MCQ Platform",
+            "description": "Purchase coins for premium features on JP MCQ Platform",
+            "offers": {
+                "@type": "AggregateOffer",
+                "offerCount": "{{ packages.count }}",
+        "lowPrice": "{{ packages.0.price|default:0 }}",
+        "highPrice": "{{ packages.last.price|default:0 }}",
+        "priceCurrency": "BDT"
+    }
+}
+    </script>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = toast.querySelector('i');
+
+            // Set message
+            toastMessage.textContent = message;
+
+            // Set icon based on type
+            if (type === 'error') {
+                toastIcon.className = 'fas fa-exclamation-circle text-red-400';
+            } else if (type === 'success') {
+                toastIcon.className = 'fas fa-check-circle text-green-400';
+            } else {
+                toastIcon.className = 'fas fa-info-circle text-primary-400';
+            }
+
+            // Show toast
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        // Purchase confirmation
+        function confirmPurchase(paymentMethod, packageId, coins, price, userBalance) {
+            if (paymentMethod === 'wallet' && userBalance < price) {
+                showToast('Insufficient wallet balance. Please add funds.', 'error');
+                return;
+            }
+
+            // Set modal content
+            document.getElementById('modalPackageName').textContent = coins + ' Coins Package';
+            document.getElementById('modalCoins').textContent = coins + ' Coins';
+            document.getElementById('modalPrice').textContent = 'Price: ৳' + price;
+            document.getElementById('modalPackagePrice').textContent = '-৳' + price;
+            document.getElementById('modalNewBalance').textContent = '৳' + (userBalance - price);
+
+            // Set form action
+            let formAction;
+            if (paymentMethod === 'wallet') {
+                formAction = "{% url 'buy_coins_with_wallet' 0 %}".replace('0', packageId);
+            } else {
+                formAction = "{% url 'buy_coins_with_deposit' 0 %}".replace('0', packageId);
+            }
+
+            document.getElementById('purchaseForm').action = formAction;
+
+            // Show modal
+            document.getElementById('purchaseModal').classList.remove('hidden');
+            document.getElementById('purchaseModal').classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('purchaseModal').classList.add('hidden');
+            document.getElementById('purchaseModal').classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Handle form submissions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle buy with wallet forms
+            document.querySelectorAll('.buy-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    const button = this.querySelector('button[type="button"]');
+                    const isDisabled = button.disabled;
+
+                    if (!isDisabled) {
+                        const formData = new FormData(this);
+                        const packageId = this.action.split('/').filter(Boolean).pop();
+                        const packageCard = this.closest('.bg-white, .dark\\:bg-gray-800');
+                        const coins = parseInt(packageCard.querySelector('div.text-4xl').textContent.trim());
+                        const price = parseFloat(packageCard.querySelector('div.text-2xl').textContent.replace('৳', '').trim());
+                        const userBalance = parseFloat('{{ user_wallet_bdt }}');
+
+                        confirmPurchase('wallet', packageId, coins, price, userBalance);
+                    }
+                });
+            });
+
+            // Close modal on escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+
+            // Close modal on background click
+            document.getElementById('purchaseModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            // Show loading state on form submission
+            document.getElementById('purchaseForm').addEventListener('submit', function(e) {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+                submitBtn.disabled = true;
+
+                // Revert after 5 seconds (in case of error)
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }, 5000);
+            });
+        });
+
+        // Check if user can afford package on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const userBalance = parseFloat('{{ user_wallet_bdt }}');
+
+            document.querySelectorAll('.bg-white, .dark\\:bg-gray-800').forEach(card => {
+                const priceElement = card.querySelector('div.text-2xl');
+                if (priceElement) {
+                    const price = parseFloat(priceElement.textContent.replace('৳', '').trim());
+                    const walletButton = card.querySelector('form button[type="button"]');
+
+                    if (walletButton && userBalance < price) {
+                        walletButton.disabled = true;
+                        walletButton.classList.add('opacity-50', 'cursor-not-allowed');
+                        walletButton.title = 'Insufficient wallet balance';
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

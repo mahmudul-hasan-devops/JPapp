@@ -1,0 +1,465 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if plan %}Edit Plan - {{ plan.name }}{% else %}Create Subscription Plan{% endif %} - JPapp Admin{% endblock %}
+{% block description %}{% if plan %}Edit subscription plan {{ plan.name }}{% else %}Create new subscription plan{% endif %} for JPapp platform{% endblock %}
+{% block keywords %}subscription plan, pricing, {% if plan %}{{ plan.name }}, edit{% else %}create{% endif %}, admin{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .form-section {
+            transition: all 0.3s ease;
+        }
+        .form-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(20, 184, 166, 0.1);
+        }
+        .feature-input {
+            transition: all 0.3s ease;
+        }
+        .feature-input:focus-within {
+            transform: translateX(4px);
+            border-color: #14b8a6;
+        }
+        .preview-card {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(251, 191, 36, 0.1) 100%);
+            transition: all 0.3s ease;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-dark-900 pt-8 pb-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{% url 'admin_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home mr-2"></i>Admin Dashboard
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-500 mx-2"></i>
+                        <a href="{% url 'subscription_management' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            Subscription Management
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-500 mx-2"></i>
+                        <span class="text-primary-400 font-medium">
+                            {% if plan %}Edit Plan{% else %}Create Plan{% endif %}
+                        </span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gradient mb-2">
+                    {% if plan %}Edit Subscription Plan{% else %}Create Subscription Plan{% endif %}
+                </h1>
+                <p class="text-gray-400">
+                    {% if plan %}Update the details for {{ plan.name }}{% else %}Create a new subscription plan for your platform{% endif %}
+                </p>
+            </div>
+            <div class="mt-4 sm:mt-0">
+                <a href="{% url 'subscription_management' %}"
+                   class="btn-primary px-6 py-3 rounded-lg font-medium inline-flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Plans
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Form -->
+            <div class="lg:col-span-2">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+
+                    <!-- Basic Information -->
+                    <div class="form-section glass-effect rounded-xl p-6">
+                        <h2 class="text-xl font-bold text-white mb-6">Basic Information</h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-300 mb-2">
+                                    Plan Name <span class="text-red-400">*</span>
+                                </label>
+                                <input type="text"
+                                       id="name"
+                                       name="name"
+                                       value="{% if plan %}{{ plan.name }}{% endif %}"
+                                       required
+                                       class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring"
+                                       placeholder="e.g., Premium Plan">
+                            </div>
+
+                            <div>
+                                <label for="duration" class="block text-sm font-medium text-gray-300 mb-2">
+                                    Duration <span class="text-red-400">*</span>
+                                </label>
+                                <select id="duration"
+                                        name="duration"
+                                        required
+                                        class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                                    <option value="monthly" {% if plan.duration == 'monthly' %}selected{% endif %}>Monthly</option>
+                                    <option value="3month" {% if plan.duration == '3month' %}selected{% endif %}>3 Months</option>
+                                    <option value="6month" {% if plan.duration == '6month' %}selected{% endif %}>6 Months</option>
+                                    <option value="yearly" {% if plan.duration == 'yearly' %}selected{% endif %}>Yearly</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <label for="price" class="block text-sm font-medium text-gray-300 mb-2">
+                                Price (BDT) <span class="text-red-400">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">৳</span>
+                                <input type="number"
+                                       id="price"
+                                       name="price"
+                                       value="{% if plan %}{{ plan.price }}{% endif %}"
+                                       step="0.01"
+                                       min="0"
+                                       required
+                                       class="w-full bg-dark-800 border border-gray-600 rounded-lg pl-8 pr-4 py-3 text-white focus-ring"
+                                       placeholder="99.00">
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <label for="description" class="block text-sm font-medium text-gray-300 mb-2">
+                                Description
+                            </label>
+                            <textarea id="description"
+                                      name="description"
+                                      rows="3"
+                                      class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring"
+                                      placeholder="Brief description of the plan...">{% if plan %}{{ plan.description }}{% endif %}</textarea>
+                        </div>
+
+                        <div class="mt-6">
+                            <div class="flex items-center">
+                                <input type="checkbox"
+                                       id="is_active"
+                                       name="is_active"
+                                       {% if not plan or plan.is_active %}checked{% endif %}
+                                       class="rounded bg-dark-800 border-gray-600 text-primary-500 focus-ring">
+                                <label for="is_active" class="ml-2 text-sm text-gray-300">
+                                    Plan is active and available for purchase
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Features -->
+                    <div class="form-section glass-effect rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-bold text-white">Plan Features</h2>
+                            <button type="button"
+                                    onclick="addFeature()"
+                                    class="btn-primary px-4 py-2 rounded-lg text-sm">
+                                <i class="fas fa-plus mr-2"></i>Add Feature
+                            </button>
+                        </div>
+
+                        <div id="features-container" class="space-y-3">
+                            {% if plan.features %}
+                                {% for feature in plan.features %}
+                                    <div class="feature-input flex items-center gap-3 p-3 border border-gray-700 rounded-lg">
+                                        <i class="fas fa-grip-vertical text-gray-500 cursor-move"></i>
+                                        <label>
+                                            <input type="text"
+                                                   name="feature_1"
+                                                   value="{{ feature }}"
+                                                   class="flex-1 bg-dark-800 border border-gray-600 rounded px-3 py-2 text-white focus-ring"
+                                                   placeholder="Feature description...">
+                                        </label>
+                                        <button type="button"
+                                                onclick="removeFeature(this)"
+                                                class="text-red-400 hover:text-red-300 p-2 rounded transition-colors">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="feature-input flex items-center gap-3 p-3 border border-gray-700 rounded-lg">
+                                    <i class="fas fa-grip-vertical text-gray-500 cursor-move"></i>
+                                    <label>
+                                        <input type="text"
+                                               name="feature_1"
+                                               class="flex-1 bg-dark-800 border border-gray-600 rounded px-3 py-2 text-white focus-ring"
+                                               placeholder="Feature description...">
+                                    </label>
+                                    <button type="button"
+                                            onclick="removeFeature(this)"
+                                            class="text-red-400 hover:text-red-300 p-2 rounded transition-colors">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-4 text-sm text-gray-400">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            Drag features to reorder them. Features will be displayed in this order on the pricing page.
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex gap-4">
+                        <button type="submit"
+                                class="flex-1 btn-primary py-3 rounded-lg font-medium text-lg">
+                            <i class="fas fa-save mr-2"></i>
+                            {% if plan %}Update Plan{% else %}Create Plan{% endif %}
+                        </button>
+                        <a href="{% url 'subscription_management' %}"
+                           class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-lg font-medium text-lg text-center transition-colors">
+                            <i class="fas fa-times mr-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Preview -->
+            <div class="lg:col-span-1">
+                <div class="sticky top-8">
+                    <div class="preview-card glass-effect rounded-xl p-6 border border-gray-700">
+                        <h3 class="text-lg font-bold text-white mb-4">
+                            <i class="fas fa-eye mr-2 text-primary-400"></i>Preview
+                        </h3>
+
+                        <div class="border border-gray-600 rounded-lg p-6 bg-dark-800">
+                            <!-- Plan Preview -->
+                            <div class="text-center mb-6">
+                                <h4 id="preview-name" class="text-xl font-bold text-white mb-2">
+                                    {% if plan %}{{ plan.name }}{% else %}Plan Name{% endif %}
+                                </h4>
+                                <div class="flex items-baseline justify-center mb-2">
+                                    <span id="preview-price" class="text-3xl font-bold text-gradient">
+                                        ৳{% if plan %}{{ plan.price }}{% else %}99{% endif %}
+                                    </span>
+                                    <span id="preview-duration" class="text-gray-400 ml-2">
+                                        / {% if plan %}{{ plan.get_duration_display|lower }}{% else %}month{% endif %}
+                                    </span>
+                                </div>
+                                <p id="preview-description" class="text-gray-400 text-sm">
+                                    {% if plan %}{{ plan.description }}{% else %}Plan description will appear here{% endif %}
+                                </p>
+                            </div>
+
+                            <!-- Features Preview -->
+                            <div class="mb-6">
+                                <h5 class="text-white font-semibold mb-3">Features Included:</h5>
+                                <ul id="preview-features" class="space-y-2">
+                                    {% if plan.features %}
+                                        {% for feature in plan.features %}
+                                            <li class="flex items-center text-sm text-gray-300">
+                                                <i class="fas fa-check text-primary-400 mr-3 flex-shrink-0"></i>
+                                                {{ feature }}
+                                            </li>
+                                        {% endfor %}
+                                    {% else %}
+                                        <li class="flex items-center text-sm text-gray-300">
+                                            <i class="fas fa-check text-primary-400 mr-3 flex-shrink-0"></i>
+                                            Feature will appear here
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+
+                            <!-- Preview Button -->
+                            <button class="w-full btn-primary py-3 rounded-lg font-medium">
+                                Choose This Plan
+                            </button>
+                        </div>
+
+                        <div class="mt-4 text-xs text-gray-500">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            This is how your plan will appear to users
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script>
+        let featureCounter = {% if plan.features %}{{ plan.features|length }}{% else %}1{% endif %};
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize sortable for features
+            const featuresContainer = document.getElementById('features-container');
+            if (featuresContainer) {
+                Sortable.create(featuresContainer, {
+                    animation: 150,
+                    handle: '.fa-grip-vertical',
+                    onEnd: updateFeatureNames
+                });
+            }
+
+            // Live preview updates
+            setupLivePreview();
+
+            // Update feature names initially
+            updateFeatureNames();
+        });
+
+        function addFeature() {
+            featureCounter++;
+            const featuresContainer = document.getElementById('features-container');
+
+            const featureDiv = document.createElement('div');
+            featureDiv.className = 'feature-input flex items-center gap-3 p-3 border border-gray-700 rounded-lg';
+            featureDiv.innerHTML = `
+        <i class="fas fa-grip-vertical text-gray-500 cursor-move"></i>
+        <input type="text"
+               name="feature_${featureCounter}"
+               class="flex-1 bg-dark-800 border border-gray-600 rounded px-3 py-2 text-white focus-ring"
+               placeholder="Feature description...">
+        <button type="button"
+                onclick="removeFeature(this)"
+                class="text-red-400 hover:text-red-300 p-2 rounded transition-colors">
+            <i class="fas fa-trash"></i>
+        </button>
+    `;
+
+            featuresContainer.appendChild(featureDiv);
+
+            // Add event listener for live preview
+            const input = featureDiv.querySelector('input');
+            input.addEventListener('input', updatePreviewFeatures);
+            input.focus();
+
+            // Update feature names
+            updateFeatureNames();
+        }
+
+        function removeFeature(button) {
+            const featureDiv = button.closest('.feature-input');
+            featureDiv.remove();
+            updateFeatureNames();
+            updatePreviewFeatures();
+        }
+
+        function updateFeatureNames() {
+            const featureInputs = document.querySelectorAll('.feature-input input');
+            featureInputs.forEach((input, index) => {
+                input.name = `feature_${index + 1}`;
+            });
+        }
+
+        function setupLivePreview() {
+            // Plan name
+            document.getElementById('name').addEventListener('input', function() {
+                document.getElementById('preview-name').textContent = this.value || 'Plan Name';
+            });
+
+            // Price
+            document.getElementById('price').addEventListener('input', function() {
+                document.getElementById('preview-price').textContent = '৳' + (this.value || '99');
+            });
+
+            // Duration
+            document.getElementById('duration').addEventListener('change', function() {
+                const durationText = {
+                    'monthly': 'month',
+                    '3month': '3 months',
+                    '6month': '6 months',
+                    'yearly': 'year'
+                };
+                document.getElementById('preview-duration').textContent = '/ ' + durationText[this.value];
+            });
+
+            // Description
+            document.getElementById('description').addEventListener('input', function() {
+                document.getElementById('preview-description').textContent = this.value || 'Plan description will appear here';
+            });
+
+            // Features
+            document.querySelectorAll('.feature-input input').forEach(input => {
+                input.addEventListener('input', updatePreviewFeatures);
+            });
+        }
+
+        function updatePreviewFeatures() {
+            const featureInputs = document.querySelectorAll('.feature-input input');
+            const previewFeatures = document.getElementById('preview-features');
+
+            previewFeatures.innerHTML = '';
+
+            featureInputs.forEach(input => {
+                if (input.value.trim()) {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center text-sm text-gray-300';
+                    li.innerHTML = `
+                <i class="fas fa-check text-primary-400 mr-3 flex-shrink-0"></i>
+                ${input.value}
+            `;
+                    previewFeatures.appendChild(li);
+                }
+            });
+
+            if (previewFeatures.children.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'flex items-center text-sm text-gray-300';
+                li.innerHTML = `
+            <i class="fas fa-check text-primary-400 mr-3 flex-shrink-0"></i>
+            Features will appear here
+        `;
+                previewFeatures.appendChild(li);
+            }
+        }
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const name = document.getElementById('name').value.trim();
+            const price = document.getElementById('price').value.trim();
+
+            if (!name) {
+                e.preventDefault();
+                alert('Please enter a plan name');
+                document.getElementById('name').focus();
+                return;
+            }
+
+            if (!price || parseFloat(price) < 0) {
+                e.preventDefault();
+                alert('Please enter a valid price');
+                document.getElementById('price').focus();
+
+            }
+        });
+
+        // Enhanced animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-slide-up');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.form-section, .preview-card').forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,89 @@
+<nav class="bg-white dark:bg-gray-800 shadow-lg sticky top-0 z-40" x-data="{ mobileMenuOpen: false, userMenuOpen: false }">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <a href="{% url 'home' %}" class="flex items-center space-x-2">
+                <div class="w-10 h-10 gradient-primary rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">JP</span>
+                </div>
+                <span class="text-xl font-bold hidden md:block">JP MCQ</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="{% url 'category_list' %}" class="hover:text-primary transition">Categories</a>
+                <a href="{% url 'contest_list' %}" class="hover:text-primary transition">Contests</a>
+                <a href="{% url 'practice_home' %}" class="hover:text-primary transition">Practice</a>
+                <a href="{% url 'pricing' %}" class="hover:text-primary transition">Pricing</a>
+
+                {% if user.is_authenticated %}
+                    <!-- User Menu -->
+                    <div class="relative" @click.away="userMenuOpen = false">
+                        <button @click="userMenuOpen = !userMenuOpen" class="flex items-center space-x-2 hover:text-primary transition">
+                            <img src="{{ user.profile_picture.url|default:'/static/images/default-avatar.png' }}" alt="{{ user.username }}" class="w-8 h-8 rounded-full object-cover">
+                            <span class="font-medium">{{ user.username }}</span>
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+
+                        <div x-show="userMenuOpen" x-transition class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl py-2 border border-gray-200 dark:border-gray-700">
+                            <a href="{% url 'dashboard' %}" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition">Dashboard</a>
+                            <a href="{% url 'profile' %}" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition">Profile</a>
+                            <a href="{% url 'wallet' %}" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                                Wallet <span class="text-primary font-semibold">({{ user.wallet }} coins)</span>
+                            </a>
+                            {% if user.is_staff %}
+                                <a href="{% url 'admin_dashboard' %}" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition text-primary">Admin Panel</a>
+                            {% endif %}
+                            <hr class="my-2 border-gray-200 dark:border-gray-700">
+                            <form method="post" action="{% url 'account_logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition text-red-600">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'account_login' %}" class="hover:text-primary transition">Login</a>
+                    <a href="{% url 'account_signup' %}" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-primary/90 transition">Sign Up</a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden text-gray-600 dark:text-gray-300">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div x-show="mobileMenuOpen" x-transition class="md:hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+        <div class="px-4 py-4 space-y-3">
+            <a href="{% url 'category_list' %}" class="block py-2 hover:text-primary transition">Categories</a>
+            <a href="{% url 'contest_list' %}" class="block py-2 hover:text-primary transition">Contests</a>
+            <a href="{% url 'practice_home' %}" class="block py-2 hover:text-primary transition">Practice</a>
+            <a href="{% url 'pricing' %}" class="block py-2 hover:text-primary transition">Pricing</a>
+
+            {% if user.is_authenticated %}
+                <hr class="border-gray-200 dark:border-gray-700">
+                <a href="{% url 'dashboard' %}" class="block py-2 hover:text-primary transition">Dashboard</a>
+                <a href="{% url 'profile' %}" class="block py-2 hover:text-primary transition">Profile</a>
+                <a href="{% url 'wallet' %}" class="block py-2 hover:text-primary transition">
+                    Wallet <span class="text-primary font-semibold">({{ user.wallet }} coins)</span>
+                </a>
+                {% if user.is_staff %}
+                    <a href="{% url 'admin_dashboard' %}" class="block py-2 text-primary transition">Admin Panel</a>
+                {% endif %}
+                <form method="post" action="{% url 'account_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full text-left py-2 text-red-600">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'account_login' %}" class="block py-2 hover:text-primary transition">Login</a>
+                <a href="{% url 'account_signup' %}" class="block bg-primary text-white px-6 py-2 rounded-lg text-center hover:bg-primary/90 transition">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

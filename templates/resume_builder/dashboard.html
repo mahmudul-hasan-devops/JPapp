@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Resume Builder Dashboard - JPapp{% endblock %}
+{% block description %}Manage your resumes and cover letters with our professional resume builder.{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 py-8">
+        <!-- Breadcrumb -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-2 text-sm">
+                <li><a href="{% url 'home' %}" class="text-primary-400 hover:text-primary-300">Home</a></li>
+                <li class="text-dark-400">/</li>
+                <li><a href="{% url 'dashboard' %}" class="text-primary-400 hover:text-primary-300">Dashboard</a></li>
+                <li class="text-dark-400">/</li>
+                <li class="text-white">Resume Builder</li>
+            </ol>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gradient mb-2">Resume Builder</h1>
+                <p class="text-dark-300">Create professional resumes and cover letters</p>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <a href="{% url 'template_gallery' doc_type='resume' %}"
+                   class="glass-effect p-6 rounded-xl hover:scale-105 transition-all duration-300 group">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-alt text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-white group-hover:text-primary-400">New Resume</h3>
+                            <p class="text-sm text-dark-300">Create from templates</p>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="{% url 'template_gallery' doc_type='cover_letter' %}"
+                   class="glass-effect p-6 rounded-xl hover:scale-105 transition-all duration-300 group">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-accent-500 to-primary-400 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-envelope text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-white group-hover:text-primary-400">Cover Letter</h3>
+                            <p class="text-sm text-dark-300">Professional letters</p>
+                        </div>
+                    </div>
+                </a>
+
+                <div class="glass-effect p-6 rounded-xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-400 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-pdf text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-white">{{ resumes|length }}</h3>
+                            <p class="text-sm text-dark-300">Resumes Created</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-400 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-heart text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-white">{{ cover_letters|length }}</h3>
+                            <p class="text-sm text-dark-300">Cover Letters</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Recent Resumes -->
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-white">Recent Resumes</h2>
+                        <a href="{% url 'template_gallery' doc_type='resume' %}"
+                           class="text-primary-400 hover:text-primary-300 text-sm">View All</a>
+                    </div>
+
+                    {% if resumes %}
+                        <div class="space-y-4">
+                            {% for resume in resumes %}
+                                <div class="flex items-center justify-between p-4 bg-dark-800/50 rounded-lg hover:bg-dark-700/50 transition-colors">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-file-alt text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-medium text-white">{{ resume.title }}</h3>
+                                            <p class="text-sm text-dark-300">{{ resume.updated_at|date:"M d, Y" }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <a href="{% url 'view_resume' uuid=resume.uuid %}"
+                                           class="text-primary-400 hover:text-primary-300">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'edit_resume' resume_id=resume.id %}"
+                                           class="text-accent-400 hover:text-accent-300">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'download_resume_pdf' uuid=resume.uuid %}"
+                                           class="text-green-400 hover:text-green-300">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <i class="fas fa-file-alt text-6xl text-dark-600 mb-4"></i>
+                            <h3 class="text-lg font-medium text-white mb-2">No resumes yet</h3>
+                            <p class="text-dark-300 mb-4">Create your first professional resume</p>
+                            <a href="{% url 'template_gallery' doc_type='resume' %}"
+                               class="btn-primary px-6 py-2 rounded-lg inline-flex items-center">
+                                <i class="fas fa-plus mr-2"></i>Create Resume
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Recent Cover Letters -->
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-white">Cover Letters</h2>
+                        <a href="{% url 'template_gallery' doc_type='cover_letter' %}"
+                           class="text-primary-400 hover:text-primary-300 text-sm">View All</a>
+                    </div>
+
+                    {% if cover_letters %}
+                        <div class="space-y-4">
+                            {% for letter in cover_letters %}
+                                <div class="flex items-center justify-between p-4 bg-dark-800/50 rounded-lg hover:bg-dark-700/50 transition-colors">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-gradient-to-r from-accent-500 to-primary-400 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-envelope text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-medium text-white">{{ letter.title }}</h3>
+                                            <p class="text-sm text-dark-300">{{ letter.updated_at|date:"M d, Y" }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <a href="#" class="text-primary-400 hover:text-primary-300">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="#" class="text-accent-400 hover:text-accent-300">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="#" class="text-green-400 hover:text-green-300">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <i class="fas fa-envelope text-6xl text-dark-600 mb-4"></i>
+                            <h3 class="text-lg font-medium text-white mb-2">No cover letters yet</h3>
+                            <p class="text-dark-300 mb-4">Create professional cover letters</p>
+                            <a href="{% url 'template_gallery' doc_type='cover_letter' %}"
+                               class="btn-primary px-6 py-2 rounded-lg inline-flex items-center">
+                                <i class="fas fa-plus mr-2"></i>Create Letter
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Tips Section -->
+            <div class="glass-effect rounded-xl p-6 mt-8">
+                <h2 class="text-xl font-semibold text-white mb-4">Resume Building Tips</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-bullseye text-white"></i>
+                        </div>
+                        <h3 class="font-medium text-white mb-2">Keep it focused</h3>
+                        <p class="text-sm text-dark-300">Tailor your resume to the specific job you're applying for</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-accent-500 to-primary-400 rounded-lg flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                        <h3 class="font-medium text-white mb-2">Quantify achievements</h3>
+                        <p class="text-sm text-dark-300">Use numbers and metrics to demonstrate your impact</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-400 rounded-lg flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-spell-check text-white"></i>
+                        </div>
+                        <h3 class="font-medium text-white mb-2">Proofread carefully</h3>
+                        <p class="text-sm text-dark-300">Check for spelling and grammar errors before submitting</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

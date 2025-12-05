@@ -1,0 +1,1278 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% load static %}
+
+{% block title %}{{ category.name }} - Judge Me Mode | JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Take a timed MCQ test in {{ category.name }} category. Challenge yourself with our Judge Me Mode, improve your skills with real-time scoring and analytics.{% endblock %}
+
+{% block meta_keywords %}{{ category.name }}, MCQ test, timed test, judge me mode, practice test, {{ category.name }} preparation, competitive exam, BCS preparation{% endblock %}
+
+{% block og_title %}{{ category.name }} - Judge Me Mode | JP MCQ Platform{% endblock %}
+
+{% block og_description %}Master {{ category.name }} with our timed Judge Me Mode test. Challenge yourself, track progress, and improve your skills!{% endblock %}
+
+{% block canonical_path %}{% url 'category_judge_me_mode' slug=category.slug %}{% endblock %}
+
+{% block twitter_title %}Test Your {{ category.name }} Knowledge - Judge Me Mode{% endblock %}
+
+{% block twitter_description %}Take the {{ category.name }} Judge Me Mode challenge on JP MCQ Platform. Timed test with instant results!{% endblock %}
+
+{% block extra_css %}
+    <style>
+        /* Custom styles for Judge Me Mode */
+        .judge-me-gradient {
+            background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #0891b2 100%);
+        }
+
+        .dark .judge-me-gradient {
+            background: linear-gradient(135deg, #115e59 0%, #0f766e 50%, #0e7490 100%);
+        }
+
+        .option-label {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .option-label:hover {
+            transform: translateX(4px);
+        }
+
+        .question-card {
+            transition: all 0.3s ease;
+        }
+
+        .question-card.answered {
+            border-color: #14b8a6;
+            box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.2);
+        }
+
+        .dark .question-card.answered {
+            border-color: #2dd4bf;
+            box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.2);
+        }
+
+        .timer-warning {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Glass effect for test interface */
+        .test-glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .dark .test-glass {
+            background: rgba(17, 24, 39, 0.95);
+        }
+
+        /* Progress bar animation */
+        .progress-fill {
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Modal overlay */
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        /* Beautiful scrollbar */
+        .questions-container {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .dark .questions-container {
+            scrollbar-color: #4b5563 transparent;
+        }
+
+        .questions-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .questions-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .questions-container::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .dark .questions-container::-webkit-scrollbar-thumb {
+            background-color: #4b5563;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            .question-card { padding: 1rem; }
+            .option-label { padding: 0.75rem; }
+        }
+
+        /* Disabled state */
+        .disabled { opacity: 0.6; cursor: not-allowed; }
+        .disabled:hover { transform: none; }
+
+        /* Session warning styles */
+        .session-warning {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .floating-warning {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .tab-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .tab-warning {
+            background: linear-gradient(135deg, #92400e 0%, #78350f 100%);
+        }
+
+        /* Beautiful modal animations */
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.9) translateY(-20px);
+        }
+
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            transition: opacity 300ms, transform 300ms;
+        }
+
+        .modal-exit {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-exit-active {
+            opacity: 0;
+            transform: scale(0.9) translateY(-20px);
+            transition: opacity 300ms, transform 300ms;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <!-- Breadcrumb Navigation -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+            <nav class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400" aria-label="Breadcrumb">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home mr-1"></i> Home
+                </a>
+                <span class="mx-2">/</span>
+                <a href="{% url 'category_list' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    Categories
+                </a>
+                <span class="mx-2">/</span>
+                <a href="{% url 'category_detail' category.slug %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    {{ category.name|truncatechars:30 }}
+                </a>
+                <span class="mx-2">/</span>
+                <span class="text-primary-600 dark:text-primary-400 font-medium">
+                    <i class="fas fa-stopwatch mr-1"></i> Judge Me Mode
+                </span>
+            </nav>
+        </div>
+
+        {% if attempts_exhausted %}
+            <!-- Attempts Exhausted -->
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="test-glass rounded-2xl p-6 md:p-8 text-center border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-red-500 to-pink-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-clock text-white text-3xl"></i>
+                    </div>
+
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                        Daily Attempts Exhausted
+                    </h1>
+
+                    <p class="text-gray-600 dark:text-gray-300 text-lg mb-6 max-w-2xl mx-auto">
+                        You've used all <span class="font-bold text-primary-600 dark:text-primary-400">{{ total_allowed }}</span>
+                        attempts for today in the <span class="font-bold">{{ category.name }}</span> category.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
+                        <form method="post" action="{% url 'watch_ad_for_attempts' slug=category.slug %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="inline-flex items-center gap-3 bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 text-white px-6 py-3 rounded-xl font-semibold transition-all hover:scale-105">
+                                <i class="fas fa-video text-lg"></i>
+                                Watch Ad for 5 More Attempts
+                            </button>
+                        </form>
+
+                        <span class="text-gray-500 dark:text-gray-400">or</span>
+
+                        <a href="{% url 'subscription_plans' %}"
+                           class="inline-flex items-center gap-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white px-6 py-3 rounded-xl font-semibold transition-all hover:scale-105">
+                            <i class="fas fa-crown text-lg"></i>
+                            Get Unlimited Access
+                        </a>
+                    </div>
+
+                    <!-- Alternative Options -->
+                    <div class="mt-8">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+                            Try These Instead
+                        </h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <a href="{% url 'category_read_mode' slug=category.slug %}"
+                               class="group bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-primary-500 dark:hover:border-primary-500 transition-all duration-300 hover:shadow-lg">
+                                <div class="w-12 h-12 mx-auto mb-4 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-book-open text-blue-600 dark:text-blue-400 text-xl"></i>
+                                </div>
+                                <h4 class="text-gray-900 dark:text-white font-semibold mb-2">Read Mode</h4>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Study questions without time pressure</p>
+                            </a>
+
+                            <a href="{% url 'one_vs_one_home' %}"
+                               class="group bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-accent-500 dark:hover:border-accent-500 transition-all duration-300 hover:shadow-lg">
+                                <div class="w-12 h-12 mx-auto mb-4 bg-accent-100 dark:bg-accent-900/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-user-friends text-accent-600 dark:text-accent-400 text-xl"></i>
+                                </div>
+                                <h4 class="text-gray-900 dark:text-white font-semibold mb-2">1 vs 1 Battle</h4>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Challenge other users in real-time</p>
+                            </a>
+
+                            <a href="{% url 'contest_list' %}"
+                               class="group bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-all duration-300 hover:shadow-lg">
+                                <div class="w-12 h-12 mx-auto mb-4 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-trophy text-green-600 dark:text-green-400 text-xl"></i>
+                                </div>
+                                <h4 class="text-gray-900 dark:text-white font-semibold mb-2">Live Contests</h4>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Join competitive exams with rankings</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- Test Interface -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+                <!-- Test Header -->
+                <div class="test-glass rounded-2xl p-6 mb-6 border border-gray-200 dark:border-gray-700 shadow-lg">
+                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="judge-me-gradient w-12 h-12 rounded-xl flex items-center justify-center shadow-lg">
+                                    <i class="fas fa-gavel text-white text-lg"></i>
+                                </div>
+                                <div>
+                                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-1">
+                                        {{ category.name }}
+                                        <span class="text-primary-600 dark:text-primary-400">Judge Me Mode</span>
+                                    </h1>
+                                    <p class="text-gray-600 dark:text-gray-400">
+                                        Complete all questions as quickly and accurately as possible
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-6">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-primary-600 dark:text-primary-400" id="questionCount">{{ question_count }}</div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">Questions</div>
+                            </div>
+                            <div class="w-px h-10 bg-gray-200 dark:bg-gray-700"></div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-accent-600 dark:text-accent-400" id="timer">20:00</div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">Time Left</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attempts Info -->
+                    <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600 dark:text-gray-400">
+                                <i class="fas fa-sync-alt mr-2"></i>
+                                Attempts today: {{ attempts_today }} / {{ attempts_limit }}
+                            </span>
+                            <span class="text-primary-600 dark:text-primary-400 font-medium">
+                                <i class="fas fa-star mr-1"></i>
+                                Total Points: <span id="totalPoints">0</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <i class="fas fa-chart-line mr-1"></i>
+                                Progress
+                            </span>
+                            <span class="text-xs bg-primary-100 dark:bg-primary-900/30 text-primary-800 dark:text-primary-200 px-2 py-1 rounded-full">
+                                <span id="progressPercentage">0%</span>
+                            </span>
+                        </div>
+                        <span class="text-sm text-gray-500 dark:text-gray-400" id="progressText">0 / {{ question_count }}</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                        <div class="bg-gradient-to-r from-primary-500 to-accent-400 h-2.5 rounded-full progress-fill"
+                             style="width: 0%" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <!-- Questions Form -->
+                <form method="post" action="{% url 'category_submit_test' slug=category.slug %}" id="testForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="time_spent" id="timeSpent" value="0">
+
+                    <div class="space-y-6 questions-container" id="questionsContainer">
+                        {% for question in questions %}
+                            <div class="bg-white dark:bg-gray-800 rounded-xl p-5 md:p-6 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow question-card"
+                                 data-question-id="{{ question.id }}" id="question-{{ forloop.counter }}">
+                                <!-- Question Header -->
+                                <div class="flex items-start justify-between gap-4 mb-5">
+                                    <div class="flex-1">
+                                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                                            <span class="inline-flex items-center justify-center w-8 h-8 bg-primary-500 text-white rounded-full text-sm font-bold">
+                                                {{ forloop.counter }}
+                                            </span>
+
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border
+                                               {% if question.difficulty == 'easy' %}
+                                                   bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-200 dark:border-green-800
+                                               {% elif question.difficulty == 'medium' %}
+                                                   bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800
+                                               {% else %}
+                                                   bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-200 dark:border-red-800
+                                               {% endif %}">
+                                                {{ question.get_difficulty_display }}
+                                            </span>
+
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-accent-100 dark:bg-accent-900/30 text-accent-800 dark:text-accent-300 border border-accent-200 dark:border-accent-800">
+                                                <i class="fas fa-star mr-1 text-xs"></i>
+                                                {{ question.points }} pts
+                                            </span>
+
+                                            {% if question.question_type == 'single' %}
+                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                                    <i class="fas fa-dot-circle mr-1 text-xs"></i>
+                                                    Single Choice
+                                                </span>
+                                            {% else %}
+                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                                                    <i class="fas fa-check-square mr-1 text-xs"></i>
+                                                    Multiple Choice
+                                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        <h3 class="text-lg font-medium text-gray-900 dark:text-white leading-relaxed">
+                                            {{ question.question_text }}
+                                        </h3>
+                                    </div>
+                                </div>
+
+                                <!-- Question Image -->
+                                {% if question.image %}
+                                    <div class="mb-6">
+                                        <div class="relative rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+                                            <img src="{{ question.image.url }}"
+                                                 alt="Question illustration for: {{ question.question_text|truncatechars:100 }}"
+                                                 class="w-full h-auto max-h-96 object-contain bg-gray-50 dark:bg-gray-900 p-4"
+                                                 loading="lazy">
+                                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/50 to-transparent p-3 text-white text-sm">
+                                                <i class="fas fa-image mr-2"></i> Question Image
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                <!-- Options -->
+                                <div class="space-y-3">
+                                    {% for option in question.options.all %}
+                                        <label class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-primary-400 dark:hover:border-primary-600 bg-gray-50 dark:bg-gray-900/50 hover:bg-primary-50 dark:hover:bg-primary-900/20 cursor-pointer transition-all duration-200 option-label group"
+                                               for="option_{{ question.id }}_{{ forloop.counter }}">
+                                            {% if question.question_type == 'single' %}
+                                                <input type="radio"
+                                                       id="option_{{ question.id }}_{{ forloop.counter }}"
+                                                       name="question_{{ question.id }}"
+                                                       value="{{ option.id }}"
+                                                       class="mt-1 w-4 h-4 text-primary-600 dark:text-primary-400 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400">
+                                            {% else %}
+                                                <input type="checkbox"
+                                                       id="option_{{ question.id }}_{{ forloop.counter }}"
+                                                       name="question_{{ question.id }}"
+                                                       value="{{ option.id }}"
+                                                       class="mt-1 w-4 h-4 text-primary-600 dark:text-primary-400 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400">
+                                            {% endif %}
+
+                                            <div class="flex-1">
+                                                <div class="flex items-center gap-3">
+                                                    <span class="flex-shrink-0 w-8 h-8 rounded-full border-2 border-gray-300 dark:border-gray-600 flex items-center justify-center text-sm font-bold text-gray-700 dark:text-gray-300 group-hover:border-primary-500 dark:group-hover:border-primary-400">
+                                                        {% if question.question_type == 'single' %}
+                                                            {{ forloop.counter0|add:65|add_chr:0 }}
+                                                        {% else %}
+                                                            {{ forloop.counter }}
+                                                        {% endif %}
+                                                    </span>
+                                                    <span class="text-gray-800 dark:text-gray-200">{{ option.option_text }}</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-between items-center">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                            <i class="fas fa-lightbulb mr-2 text-accent-500"></i>
+                            <span id="answeredCount">0</span> of <span id="totalQuestions">{{ question_count }}</span> questions answered
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button type="button" id="cancelBtn"
+                                    class="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl font-medium transition-colors">
+                                <i class="fas fa-arrow-left mr-2"></i>
+                                Cancel Test
+                            </button>
+
+                            <button type="button" id="submitBtn"
+                                    class="px-8 py-3 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white rounded-xl font-semibold hover:shadow-lg transition-all hover:scale-105 inline-flex items-center gap-2">
+                                <i class="fas fa-paper-plane"></i>
+                                Submit Test
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Confirmation Modal -->
+            <div id="confirmationModal" class="fixed inset-0 z-50 hidden">
+                <div class="modal-overlay absolute inset-0 flex items-center justify-center p-4">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md transform transition-all duration-300 scale-95 opacity-0"
+                         id="modalContent">
+                        <!-- Modal Header -->
+                        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-gradient-to-br from-primary-500 to-accent-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-paper-plane text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">Submit Test</h3>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">Please review your submission</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Body -->
+                        <div class="p-6">
+                            <div class="space-y-4">
+                                <!-- Progress Summary -->
+                                <div class="flex items-center justify-between">
+                                    <div class="text-gray-600 dark:text-gray-400">
+                                        <i class="fas fa-check-circle mr-2 text-green-500"></i>
+                                        Answered Questions
+                                    </div>
+                                    <div class="text-lg font-bold text-primary-600 dark:text-primary-400" id="modalAnsweredCount">0</div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="text-gray-600 dark:text-gray-400">
+                                        <i class="fas fa-clock mr-2 text-yellow-500"></i>
+                                        Unanswered Questions
+                                    </div>
+                                    <div class="text-lg font-bold text-yellow-600 dark:text-yellow-400" id="modalUnansweredCount">{{ question_count }}</div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="text-gray-600 dark:text-gray-400">
+                                        <i class="fas fa-stopwatch mr-2 text-accent-500"></i>
+                                        Time Spent
+                                    </div>
+                                    <div class="text-lg font-bold text-accent-600 dark:text-accent-400" id="modalTimeSpent">00:00</div>
+                                </div>
+
+                                <!-- Warning if unanswered questions -->
+                                <div id="unansweredWarning" class="hidden bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
+                                    <div class="flex items-start gap-3">
+                                        <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400 text-lg mt-0.5"></i>
+                                        <div>
+                                            <p class="text-yellow-800 dark:text-yellow-300 font-medium mb-1">
+                                                You have unanswered questions!
+                                            </p>
+                                            <p class="text-yellow-700 dark:text-yellow-400 text-sm">
+                                                Your score may be affected. Continue anyway?
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Footer -->
+                        <div class="p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 rounded-b-2xl">
+                            <div class="flex gap-3">
+                                <button type="button" id="modalCancelBtn"
+                                        class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl font-medium transition-colors">
+                                    Cancel
+                                </button>
+                                <button type="button" id="modalConfirmBtn"
+                                        class="flex-1 px-4 py-3 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+                                    Submit Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeout Modal -->
+            <div id="timeoutModal" class="fixed inset-0 z-50 hidden">
+                <div class="modal-overlay absolute inset-0 flex items-center justify-center p-4">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md transform transition-all duration-300 scale-95 opacity-0"
+                         id="timeoutModalContent">
+                        <!-- Modal Header -->
+                        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-clock text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">Time's Up!</h3>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">Your test will be submitted automatically</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Body -->
+                        <div class="p-6">
+                            <div class="space-y-4">
+                                <div class="text-center">
+                                    <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-red-500 to-pink-600 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-hourglass-end text-white text-3xl"></i>
+                                    </div>
+                                    <p class="text-gray-700 dark:text-gray-300">
+                                        Your 20 minutes have elapsed. The test will be submitted with your current answers.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Footer -->
+                        <div class="p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 rounded-b-2xl">
+                            <div class="flex justify-center">
+                                <div class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <span>Submitting in <span id="countdown">3</span> seconds...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session Protection Modal -->
+            <div id="sessionProtectionModal" class="fixed inset-0 z-50 hidden">
+                <div class="modal-overlay absolute inset-0 flex items-center justify-center p-4">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md transform modal-enter"
+                         id="sessionProtectionModalContent">
+                        <!-- Modal Header -->
+                        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">Test Session Warning</h3>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">Your test is still in progress</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Body -->
+                        <div class="p-6">
+                            <div class="space-y-4">
+                                <div class="text-center">
+                                    <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-orange-500 to-amber-600 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-running text-white text-3xl"></i>
+                                    </div>
+                                    <p class="text-gray-700 dark:text-gray-300 mb-4">
+                                        You're trying to leave the test page. If you leave now:
+                                    </p>
+                                    <ul class="text-left space-y-2 mb-6">
+                                        <li class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                                            <i class="fas fa-times text-red-500"></i>
+                                            Your test will be <span class="font-semibold text-red-600 dark:text-red-400">cancelled</span>
+                                        </li>
+                                        <li class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                                            <i class="fas fa-sync-alt text-yellow-500"></i>
+                                            Your progress will be <span class="font-semibold text-yellow-600 dark:text-yellow-400">lost</span>
+                                        </li>
+                                        <li class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                                            <i class="fas fa-redo text-purple-500"></i>
+                                            You'll need to <span class="font-semibold text-purple-600 dark:text-purple-400">start over</span>
+                                        </li>
+                                    </ul>
+                                    <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+                                        <div class="flex items-center gap-3">
+                                            <i class="fas fa-lightbulb text-amber-600 dark:text-amber-400"></i>
+                                            <p class="text-amber-800 dark:text-amber-300 text-sm">
+                                                <strong>Tip:</strong> Complete or submit your test before leaving.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Footer -->
+                        <div class="p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 rounded-b-2xl">
+                            <div class="flex gap-3">
+                                <button type="button" id="sessionLeaveBtn"
+                                        class="flex-1 px-4 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+                                    <i class="fas fa-sign-out-alt mr-2"></i>
+                                    Leave Anyway
+                                </button>
+                                <button type="button" id="sessionStayBtn"
+                                        class="flex-1 px-4 py-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+                                    <i class="fas fa-play mr-2"></i>
+                                    Continue Test
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Warning Indicator -->
+            <div id="floatingWarning" class="floating-warning hidden">
+                <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3">
+                    <i class="fas fa-exclamation-triangle text-lg"></i>
+                    <div>
+                        <p class="font-semibold">Test in Progress</p>
+                        <p class="text-sm opacity-90">Don't leave this page!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Switch Warning -->
+            <div id="tabWarning" class="tab-warning hidden">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-tv"></i>
+                    <span>Test session active</span>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Structured Data for SEO -->
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "Quiz",
+                "name": "{{ category.name }} - Judge Me Mode",
+                "description": "Timed MCQ test for {{ category.name }} category on JP MCQ Platform",
+                "educationalLevel": "Intermediate",
+                "timeRequired": "PT20M",
+                "numberOfQuestions": {{ question_count }},
+                "assesses": "Knowledge of {{ category.name }}",
+                "educationalUse": "Assessment",
+                "learningResourceType": "Quiz",
+                "typicalAgeRange": "18-40",
+                "url": "{% url 'category_judge_me_mode' slug=category.slug %}",
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "JP MCQ Platform",
+                    "url": "https://chakribidda.com"
+                },
+                "creator": {
+                    "@type": "Organization",
+                    "name": "JP MCQ Platform"
+                }
+            }
+        </script>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {% if not attempts_exhausted %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Prevent re-initialization
+                if (window.judgeMeTestInitialized) return;
+                window.judgeMeTestInitialized = true;
+
+                // ========== STATE MANAGEMENT ==========
+                const state = {
+                    timeLeft: 20 * 60, // 20 minutes in seconds
+                    timeSpent: 0,
+                    testActive: true,
+                    sessionCleared: false,
+                    timerInterval: null,
+                    warningShown: false,
+                    tabSwitchDetected: false
+                };
+
+                // ========== ELEMENT REFERENCES ==========
+                const elements = {
+                    timer: document.getElementById('timer'),
+                    progressBar: document.getElementById('progressBar'),
+                    progressText: document.getElementById('progressText'),
+                    progressPercentage: document.getElementById('progressPercentage'),
+                    answeredCount: document.getElementById('answeredCount'),
+                    totalPoints: document.getElementById('totalPoints'),
+                    timeSpentInput: document.getElementById('timeSpent'),
+                    testForm: document.getElementById('testForm'),
+                    submitBtn: document.getElementById('submitBtn'),
+                    cancelBtn: document.getElementById('cancelBtn'),
+                    confirmationModal: document.getElementById('confirmationModal'),
+                    modalContent: document.getElementById('modalContent'),
+                    modalAnsweredCount: document.getElementById('modalAnsweredCount'),
+                    modalUnansweredCount: document.getElementById('modalUnansweredCount'),
+                    modalTimeSpent: document.getElementById('modalTimeSpent'),
+                    unansweredWarning: document.getElementById('unansweredWarning'),
+                    modalCancelBtn: document.getElementById('modalCancelBtn'),
+                    modalConfirmBtn: document.getElementById('modalConfirmBtn'),
+                    timeoutModal: document.getElementById('timeoutModal'),
+                    timeoutModalContent: document.getElementById('timeoutModalContent'),
+                    countdown: document.getElementById('countdown'),
+                    questions: document.querySelectorAll('.question-card'),
+                    totalQuestions: document.querySelectorAll('.question-card').length,
+                    sessionProtectionModal: document.getElementById('sessionProtectionModal'),
+                    sessionProtectionModalContent: document.getElementById('sessionProtectionModalContent'),
+                    sessionLeaveBtn: document.getElementById('sessionLeaveBtn'),
+                    sessionStayBtn: document.getElementById('sessionStayBtn'),
+                    floatingWarning: document.getElementById('floatingWarning'),
+                    tabWarning: document.getElementById('tabWarning')
+                };
+
+                // ========== TIMER FUNCTIONS ==========
+                function formatTime(seconds) {
+                    const minutes = Math.floor(seconds / 60);
+                    const remainingSeconds = seconds % 60;
+                    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+                }
+
+                function updateTimerDisplay() {
+                    if (elements.timer) {
+                        elements.timer.textContent = formatTime(state.timeLeft);
+                    }
+
+                    // Update modal time spent
+                    if (elements.modalTimeSpent) {
+                        elements.modalTimeSpent.textContent = formatTime(state.timeSpent);
+                    }
+                }
+
+                function startTimer() {
+                    state.timerInterval = setInterval(() => {
+                        state.timeSpent++;
+                        state.timeLeft--;
+
+                        // Update time spent input
+                        if (elements.timeSpentInput) {
+                            elements.timeSpentInput.value = state.timeSpent;
+                        }
+
+                        updateTimerDisplay();
+
+                        // Visual feedback for low time
+                        if (state.timeLeft <= 300 && state.timeLeft > 0) { // 5 minutes
+                            elements.timer?.classList.add('timer-warning', 'text-red-600', 'dark:text-red-400');
+                            elements.timer?.classList.remove('text-accent-600', 'dark:text-accent-400');
+                        } else if (state.timeLeft <= 600 && state.timeLeft > 0) { // 10 minutes
+                            elements.timer?.classList.add('text-yellow-600', 'dark:text-yellow-400');
+                            elements.timer?.classList.remove('text-accent-600', 'dark:text-accent-400');
+                        }
+
+                        // Time's up
+                        if (state.timeLeft <= 0) {
+                            clearInterval(state.timerInterval);
+                            showTimeoutModal();
+                        }
+                    }, 1000);
+                }
+
+                // ========== PROGRESS TRACKING ==========
+                function updateProgress() {
+                    let answeredQuestions = 0;
+                    let totalPoints = 0;
+
+                    elements.questions.forEach(question => {
+                        const inputs = question.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked');
+                        const isAnswered = inputs.length > 0;
+
+                        if (isAnswered) {
+                            answeredQuestions++;
+                            question.classList.add('answered');
+
+                            // Calculate points
+                            const pointsElement = question.querySelector('.bg-accent-100 span');
+                            if (pointsElement) {
+                                const pointsText = pointsElement.textContent;
+                                const pointsMatch = pointsText.match(/(\d+)\s*pts/);
+                                if (pointsMatch) {
+                                    totalPoints += parseInt(pointsMatch[1]);
+                                }
+                            }
+                        } else {
+                            question.classList.remove('answered');
+                        }
+                    });
+
+                    const progress = (answeredQuestions / elements.totalQuestions) * 100;
+
+                    // Update UI
+                    if (elements.progressBar) {
+                        elements.progressBar.style.width = `${progress}%`;
+                    }
+
+                    if (elements.progressText) {
+                        elements.progressText.textContent = `${answeredQuestions} / ${elements.totalQuestions}`;
+                    }
+
+                    if (elements.progressPercentage) {
+                        elements.progressPercentage.textContent = `${Math.round(progress)}%`;
+                    }
+
+                    if (elements.answeredCount) {
+                        elements.answeredCount.textContent = answeredQuestions;
+                    }
+
+                    if (elements.totalPoints) {
+                        elements.totalPoints.textContent = totalPoints;
+                    }
+
+                    if (elements.modalAnsweredCount) {
+                        elements.modalAnsweredCount.textContent = answeredQuestions;
+                    }
+
+                    if (elements.modalUnansweredCount) {
+                        elements.modalUnansweredCount.textContent = elements.totalQuestions - answeredQuestions;
+                    }
+
+                    return answeredQuestions;
+                }
+
+                // ========== OPTION STYLING ==========
+                function updateOptionStyles() {
+                    document.querySelectorAll('.option-label').forEach(label => {
+                        const input = label.querySelector('input');
+                        if (input.checked) {
+                            label.classList.add('border-primary-500', 'dark:border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/30');
+                        } else {
+                            label.classList.remove('border-primary-500', 'dark:border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/30');
+                        }
+                    });
+                }
+
+                // ========== MODAL FUNCTIONS ==========
+                function showConfirmationModal() {
+                    const answeredCount = updateProgress();
+                    const unansweredCount = elements.totalQuestions - answeredCount;
+
+                    // Show/hide warning
+                    if (elements.unansweredWarning) {
+                        if (unansweredCount > 0) {
+                            elements.unansweredWarning.classList.remove('hidden');
+                        } else {
+                            elements.unansweredWarning.classList.add('hidden');
+                        }
+                    }
+
+                    // Show modal
+                    if (elements.confirmationModal) {
+                        elements.confirmationModal.classList.remove('hidden');
+                        setTimeout(() => {
+                            if (elements.modalContent) {
+                                elements.modalContent.classList.remove('scale-95', 'opacity-0');
+                                elements.modalContent.classList.add('scale-100', 'opacity-100');
+                            }
+                        }, 10);
+                    }
+                }
+
+                function hideConfirmationModal() {
+                    if (elements.modalContent) {
+                        elements.modalContent.classList.remove('scale-100', 'opacity-100');
+                        elements.modalContent.classList.add('scale-95', 'opacity-0');
+                        setTimeout(() => {
+                            if (elements.confirmationModal) {
+                                elements.confirmationModal.classList.add('hidden');
+                            }
+                        }, 300);
+                    }
+                }
+
+                function showTimeoutModal() {
+                    let countdown = 3;
+                    if (elements.countdown) {
+                        elements.countdown.textContent = countdown;
+                    }
+
+                    if (elements.timeoutModal) {
+                        elements.timeoutModal.classList.remove('hidden');
+                        setTimeout(() => {
+                            if (elements.timeoutModalContent) {
+                                elements.timeoutModalContent.classList.remove('scale-95', 'opacity-0');
+                                elements.timeoutModalContent.classList.add('scale-100', 'opacity-100');
+                            }
+                        }, 10);
+                    }
+
+                    // Countdown
+                    const countdownInterval = setInterval(() => {
+                        countdown--;
+                        if (elements.countdown) {
+                            elements.countdown.textContent = countdown;
+                        }
+
+                        if (countdown <= 0) {
+                            clearInterval(countdownInterval);
+                            submitTest();
+                        }
+                    }, 1000);
+                }
+
+                // ========== SESSION PROTECTION MODAL ==========
+                function showSessionProtectionModal() {
+                    if (state.warningShown || !state.testActive) return;
+
+                    state.warningShown = true;
+
+                    if (elements.sessionProtectionModal) {
+                        elements.sessionProtectionModal.classList.remove('hidden');
+                        setTimeout(() => {
+                            if (elements.sessionProtectionModalContent) {
+                                elements.sessionProtectionModalContent.classList.remove('modal-enter');
+                                elements.sessionProtectionModalContent.classList.add('modal-enter-active');
+                            }
+                        }, 10);
+                    }
+                }
+
+                function hideSessionProtectionModal() {
+                    if (elements.sessionProtectionModalContent) {
+                        elements.sessionProtectionModalContent.classList.remove('modal-enter-active');
+                        elements.sessionProtectionModalContent.classList.add('modal-exit-active');
+                        setTimeout(() => {
+                            if (elements.sessionProtectionModal) {
+                                elements.sessionProtectionModal.classList.add('hidden');
+                                elements.sessionProtectionModalContent.classList.remove('modal-exit-active');
+                                elements.sessionProtectionModalContent.classList.add('modal-enter');
+                            }
+                            state.warningShown = false;
+                        }, 300);
+                    }
+                }
+
+                // ========== TEST SUBMISSION ==========
+                function submitTest() {
+                    if (!state.testActive) return;
+
+                    state.testActive = false;
+                    clearInterval(state.timerInterval);
+
+                    // Update submit button
+                    if (elements.submitBtn) {
+                        elements.submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Submitting...';
+                        elements.submitBtn.disabled = true;
+                    }
+
+                    // Submit form
+                    if (elements.testForm) {
+                        elements.testForm.submit();
+                    }
+                }
+
+                // ========== SESSION MANAGEMENT ==========
+                function clearSession() {
+                    if (state.sessionCleared || !state.testActive) return;
+
+                    state.sessionCleared = true;
+
+                    // Use sendBeacon for reliable delivery on page unload
+                    try {
+                        const data = new FormData();
+                        data.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+                        if (navigator.sendBeacon) {
+                            navigator.sendBeacon('{% url "clear_test_session" %}', data);
+                        }
+                    } catch (error) {
+                        console.error('Error clearing session:', error);
+                    }
+                }
+
+                function leaveTest() {
+                    clearSession();
+                    window.location.href = "{% url 'category_detail' slug=category.slug %}";
+                }
+
+                // ========== VISUAL WARNINGS ==========
+                function showFloatingWarning() {
+                    if (elements.floatingWarning) {
+                        elements.floatingWarning.classList.remove('hidden');
+                    }
+                }
+
+                function hideFloatingWarning() {
+                    if (elements.floatingWarning) {
+                        elements.floatingWarning.classList.add('hidden');
+                    }
+                }
+
+                function showTabWarning() {
+                    if (elements.tabWarning) {
+                        elements.tabWarning.classList.remove('hidden');
+                        elements.tabWarning.classList.add('session-warning');
+
+                        // Remove animation after it completes
+                        setTimeout(() => {
+                            elements.tabWarning.classList.remove('session-warning');
+                        }, 500);
+                    }
+                }
+
+                function hideTabWarning() {
+                    if (elements.tabWarning) {
+                        elements.tabWarning.classList.add('hidden');
+                    }
+                }
+
+                // ========== EVENT LISTENERS ==========
+                function setupEventListeners() {
+                    // Answer selection
+                    document.addEventListener('change', function(e) {
+                        if (e.target.matches('input[type="radio"], input[type="checkbox"]')) {
+                            // For radio buttons, uncheck other options in same question
+                            if (e.target.type === 'radio') {
+                                const questionCard = e.target.closest('.question-card');
+                                if (questionCard) {
+                                    const radioButtons = questionCard.querySelectorAll('input[type="radio"]');
+                                    radioButtons.forEach(radio => {
+                                        if (radio !== e.target) {
+                                            radio.checked = false;
+                                        }
+                                    });
+                                }
+                            }
+
+                            updateProgress();
+                            updateOptionStyles();
+                        }
+                    });
+
+                    // Submit button
+                    if (elements.submitBtn) {
+                        elements.submitBtn.addEventListener('click', showConfirmationModal);
+                    }
+
+                    // Cancel button
+                    if (elements.cancelBtn) {
+                        elements.cancelBtn.addEventListener('click', function() {
+                            showSessionProtectionModal();
+                        });
+                    }
+
+                    // Modal buttons
+                    if (elements.modalCancelBtn) {
+                        elements.modalCancelBtn.addEventListener('click', hideConfirmationModal);
+                    }
+
+                    if (elements.modalConfirmBtn) {
+                        elements.modalConfirmBtn.addEventListener('click', submitTest);
+                    }
+
+                    // Session protection modal buttons
+                    if (elements.sessionLeaveBtn) {
+                        elements.sessionLeaveBtn.addEventListener('click', leaveTest);
+                    }
+
+                    if (elements.sessionStayBtn) {
+                        elements.sessionStayBtn.addEventListener('click', hideSessionProtectionModal);
+                    }
+
+                    // Modal overlay click
+                    if (elements.confirmationModal) {
+                        elements.confirmationModal.addEventListener('click', function(e) {
+                            if (e.target === elements.confirmationModal) {
+                                hideConfirmationModal();
+                            }
+                        });
+                    }
+
+                    if (elements.sessionProtectionModal) {
+                        elements.sessionProtectionModal.addEventListener('click', function(e) {
+                            if (e.target === elements.sessionProtectionModal) {
+                                hideSessionProtectionModal();
+                            }
+                        });
+                    }
+
+                    // Form submit handler
+                    if (elements.testForm) {
+                        elements.testForm.addEventListener('submit', function() {
+                            state.testActive = false;
+                            clearInterval(state.timerInterval);
+                            hideFloatingWarning();
+                            hideTabWarning();
+                        });
+                    }
+
+                    // Keyboard shortcuts
+                    document.addEventListener('keydown', function(e) {
+                        // Ctrl + Enter to submit
+                        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                            e.preventDefault();
+                            showConfirmationModal();
+                        }
+
+                        // Escape to cancel modal
+                        if (e.key === 'Escape') {
+                            e.preventDefault();
+                            hideConfirmationModal();
+                            hideSessionProtectionModal();
+                        }
+                    });
+
+                    // Page visibility change (tab switch)
+                    document.addEventListener('visibilitychange', function() {
+                        if (document.hidden && state.testActive) {
+                            // User switched tabs
+                            state.tabSwitchDetected = true;
+                            showTabWarning();
+                            showSessionProtectionModal();
+                        } else if (!document.hidden && state.tabSwitchDetected) {
+                            // User came back to tab
+                            hideTabWarning();
+                            state.tabSwitchDetected = false;
+                        }
+                    });
+
+                    // Mouse leaving window
+                    document.addEventListener('mouseleave', function(e) {
+                        if (e.clientY <= 0 && state.testActive) {
+                            // Show floating warning when mouse leaves window
+                            showFloatingWarning();
+                        }
+                    });
+
+                    document.addEventListener('mouseenter', function() {
+                        // Hide floating warning when mouse returns
+                        hideFloatingWarning();
+                    });
+
+                    // Page unload (browser/tab close)
+                    window.addEventListener('beforeunload', function(e) {
+                        if (state.testActive && state.timeLeft > 0) {
+                            // Show browser's native warning
+                            e.preventDefault();
+                            e.returnValue = 'You have an active test session. If you leave, your progress will be lost.';
+
+                            // Also clear session on backend
+                            clearSession();
+
+                            return e.returnValue;
+                        }
+                    });
+
+                    // Prevent drag-and-drop navigation
+                    document.addEventListener('dragover', function(e) {
+                        e.preventDefault();
+                    });
+
+                    document.addEventListener('drop', function(e) {
+                        e.preventDefault();
+                    });
+
+                    // Prevent back button navigation
+                    history.pushState(null, null, location.href);
+                    window.onpopstate = function() {
+                        history.go(1);
+                        showSessionProtectionModal();
+                    };
+
+                    // Prevent keyboard navigation shortcuts
+                    document.addEventListener('keydown', function(e) {
+                        if (state.testActive) {
+                            // Block F5, Ctrl+R, Ctrl+Shift+R, etc.
+                            if (e.key === 'F5' ||
+                                (e.ctrlKey && e.key === 'r') ||
+                                (e.ctrlKey && e.shiftKey && e.key === 'R')) {
+                                e.preventDefault();
+                                showSessionProtectionModal();
+                            }
+
+                            // Block backspace navigation
+                            if (e.key === 'Backspace' && !/input|textarea/i.test(e.target.tagName)) {
+                                e.preventDefault();
+                                showSessionProtectionModal();
+                            }
+                        }
+                    });
+                }
+
+                // ========== INITIALIZATION ==========
+                function initialize() {
+                    // Initial UI updates
+                    updateTimerDisplay();
+                    updateProgress();
+                    updateOptionStyles();
+
+                    // Start timer
+                    startTimer();
+
+                    // Setup event listeners
+                    setupEventListeners();
+
+                    // Show floating warning after 30 seconds of inactivity
+                    setTimeout(() => {
+                        if (state.testActive) {
+                            showFloatingWarning();
+                        }
+                    }, 30000);
+                }
+
+                // Start the test
+                initialize();
+            });
+        </script>
+    {% endif %}
+{% endblock %}

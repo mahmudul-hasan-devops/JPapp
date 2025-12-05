@@ -1,0 +1,625 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}System Settings | Admin Dashboard | JPapp{% endblock %}
+
+{% block description %}Configure system-wide settings and preferences for JPapp{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb Navigation -->
+        <nav class="flex items-center space-x-2 text-sm text-gray-400 mb-8" aria-label="Breadcrumb">
+            <a href="{% url 'home' %}" class="hover:text-primary-400 transition-colors">
+                <i class="fas fa-home" aria-hidden="true"></i>
+            </a>
+            <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
+            <a href="{% url 'admin_dashboard' %}" class="hover:text-primary-400 transition-colors">Admin</a>
+            <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
+            <span class="text-white">System Settings</span>
+        </nav>
+
+        <!-- Header -->
+        <div class="glass-effect rounded-2xl p-6 mb-8 border border-primary-500/20">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-cogs text-white text-xl" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-white">System Settings</h1>
+                    <p class="text-gray-400">Configure global system preferences and limits</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+
+            <!-- General Settings -->
+            <div class="glass-effect rounded-2xl p-6 border border-green-500/20">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-sliders-h text-green-400 mr-3" aria-hidden="true"></i>
+                    General Settings
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="site_name" class="block text-sm font-medium text-gray-300 mb-2">Site Name</label>
+                        <input type="text" id="site_name" name="site_name" value="JPapp"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="site_description" class="block text-sm font-medium text-gray-300 mb-2">Site Description</label>
+                        <input type="text" id="site_description" name="site_description"
+                               value="Advanced MCQ Learning Platform"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="contact_email" class="block text-sm font-medium text-gray-300 mb-2">Contact Email</label>
+                        <input type="email" id="contact_email" name="contact_email" value="support@jpapp.com"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="maintenance_mode" class="block text-sm font-medium text-gray-300 mb-2">Maintenance Mode</label>
+                        <select id="maintenance_mode" name="maintenance_mode"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="false">Disabled</option>
+                            <option value="true">Enabled</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Limits -->
+            <div class="glass-effect rounded-2xl p-6 border border-blue-500/20">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-users text-blue-400 mr-3" aria-hidden="true"></i>
+                    User Limits & Restrictions
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div>
+                        <label for="free_judge_attempts" class="block text-sm font-medium text-gray-300 mb-2">
+                            Free Judge Me Attempts (Daily)
+                        </label>
+                        <input type="number" id="free_judge_attempts" name="free_judge_attempts" value="100" min="1" max="1000"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                        <p class="text-xs text-gray-400 mt-1">Daily limit for free users</p>
+                    </div>
+
+                    <div>
+                        <label for="free_onevsone_attempts" class="block text-sm font-medium text-gray-300 mb-2">
+                            Free 1vs1 Attempts (Daily)
+                        </label>
+                        <input type="number" id="free_onevsone_attempts" name="free_onevsone_attempts" value="1" min="1" max="100"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                        <p class="text-xs text-gray-400 mt-1">Daily limit for free users</p>
+                    </div>
+
+                    <div>
+                        <label for="free_practice_attempts" class="block text-sm font-medium text-gray-300 mb-2">
+                            Free Practice Questions (Daily)
+                        </label>
+                        <input type="number" id="free_practice_attempts" name="free_practice_attempts" value="20" min="1" max="500"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                        <p class="text-xs text-gray-400 mt-1">Daily limit for free users</p>
+                    </div>
+
+                    <div>
+                        <label for="max_upload_size" class="block text-sm font-medium text-gray-300 mb-2">
+                            Max File Upload Size (MB)
+                        </label>
+                        <input type="number" id="max_upload_size" name="max_upload_size" value="10" min="1" max="100"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="session_timeout" class="block text-sm font-medium text-gray-300 mb-2">
+                            Session Timeout (minutes)
+                        </label>
+                        <input type="number" id="session_timeout" name="session_timeout" value="60" min="5" max="480"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="login_attempts" class="block text-sm font-medium text-gray-300 mb-2">
+                            Max Login Attempts
+                        </label>
+                        <input type="number" id="login_attempts" name="login_attempts" value="5" min="3" max="20"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                        <p class="text-xs text-gray-400 mt-1">Before rate limiting</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Settings -->
+            <div class="glass-effect rounded-2xl p-6 border border-accent-500/20">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-file-alt text-accent-400 mr-3" aria-hidden="true"></i>
+                    Content & Question Settings
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="auto_approve_questions" class="block text-sm font-medium text-gray-300 mb-2">
+                            Auto-approve Questions
+                        </label>
+                        <select id="auto_approve_questions" name="auto_approve_questions"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="false">Manual Review Required</option>
+                            <option value="true">Auto-approve All</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="default_question_points" class="block text-sm font-medium text-gray-300 mb-2">
+                            Default Question Points
+                        </label>
+                        <input type="number" id="default_question_points" name="default_question_points" value="1" min="1" max="10"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="max_options_per_question" class="block text-sm font-medium text-gray-300 mb-2">
+                            Max Options per Question
+                        </label>
+                        <input type="number" id="max_options_per_question" name="max_options_per_question" value="6" min="2" max="10"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="allow_image_questions" class="block text-sm font-medium text-gray-300 mb-2">
+                            Allow Image Questions
+                        </label>
+                        <select id="allow_image_questions" name="allow_image_questions"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contest Settings -->
+            <div class="glass-effect rounded-2xl p-6 border border-purple-500/20">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-trophy text-purple-400 mr-3" aria-hidden="true"></i>
+                    Contest Settings
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="min_contest_duration" class="block text-sm font-medium text-gray-300 mb-2">
+                            Minimum Contest Duration (minutes)
+                        </label>
+                        <input type="number" id="min_contest_duration" name="min_contest_duration" value="15" min="5" max="180"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="max_contest_duration" class="block text-sm font-medium text-gray-300 mb-2">
+                            Maximum Contest Duration (minutes)
+                        </label>
+                        <input type="number" id="max_contest_duration" name="max_contest_duration" value="120" min="30" max="480"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="max_contest_participants" class="block text-sm font-medium text-gray-300 mb-2">
+                            Max Participants per Contest
+                        </label>
+                        <input type="number" id="max_contest_participants" name="max_contest_participants" value="1000" min="10" max="10000"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="contest_entry_fee_limit" class="block text-sm font-medium text-gray-300 mb-2">
+                            Max Contest Entry Fee (coins)
+                        </label>
+                        <input type="number" id="contest_entry_fee_limit" name="contest_entry_fee_limit" value="100" min="0" max="1000"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Settings -->
+            <div class="glass-effect rounded-2xl p-6 border border-red-500/20">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-envelope text-red-400 mr-3" aria-hidden="true"></i>
+                    Email & Notification Settings
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="smtp_host" class="block text-sm font-medium text-gray-300 mb-2">SMTP Host</label>
+                        <input type="text" id="smtp_host" name="smtp_host" placeholder="smtp.example.com"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="smtp_port" class="block text-sm font-medium text-gray-300 mb-2">SMTP Port</label>
+                        <input type="number" id="smtp_port" name="smtp_port" value="587" min="25" max="9999"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="smtp_username" class="block text-sm font-medium text-gray-300 mb-2">SMTP Username</label>
+                        <input type="text" id="smtp_username" name="smtp_username" placeholder="your-email@example.com"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="email_notifications" class="block text-sm font-medium text-gray-300 mb-2">
+                            Email Notifications
+                        </label>
+                        <select id="email_notifications" name="email_notifications"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Settings -->
+            <div class="glass-effect rounded-2xl p-6 border border-yellow-500/20">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-credit-card text-yellow-400 mr-3" aria-hidden="true"></i>
+                    Payment & Financial Settings
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="min_withdrawal_amount" class="block text-sm font-medium text-gray-300 mb-2">
+                            Minimum Withdrawal Amount (BDT)
+                        </label>
+                        <input type="number" id="min_withdrawal_amount" name="min_withdrawal_amount" value="50" min="10" max="1000"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="withdrawal_processing_days" class="block text-sm font-medium text-gray-300 mb-2">
+                            Withdrawal Processing Days
+                        </label>
+                        <input type="number" id="withdrawal_processing_days" name="withdrawal_processing_days" value="3" min="1" max="14"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="transaction_fee_percentage" class="block text-sm font-medium text-gray-300 mb-2">
+                            Transaction Fee (%)
+                        </label>
+                        <input type="number" id="transaction_fee_percentage" name="transaction_fee_percentage"
+                               value="2.5" min="0" max="10" step="0.1"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="currency" class="block text-sm font-medium text-gray-300 mb-2">Default Currency</label>
+                        <select id="currency" name="currency"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="BDT" selected>BDT (৳)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="glass-effect rounded-2xl p-6 border border-orange-500/20">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-shield-alt text-orange-400 mr-3" aria-hidden="true"></i>
+                    Security Settings
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="enable_2fa" class="block text-sm font-medium text-gray-300 mb-2">
+                            Two-Factor Authentication
+                        </label>
+                        <select id="enable_2fa" name="enable_2fa"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="optional">Optional for Users</option>
+                            <option value="required">Required for All</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="password_complexity" class="block text-sm font-medium text-gray-300 mb-2">
+                            Password Complexity
+                        </label>
+                        <select id="password_complexity" name="password_complexity"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="low">Low (8+ characters)</option>
+                            <option value="medium" selected>Medium (8+ chars, mixed case)</option>
+                            <option value="high">High (8+ chars, mixed case, numbers, symbols)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="captcha_enabled" class="block text-sm font-medium text-gray-300 mb-2">
+                            Enable CAPTCHA
+                        </label>
+                        <select id="captcha_enabled" name="captcha_enabled"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="login">Login Only</option>
+                            <option value="all">All Forms</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="ip_whitelist" class="block text-sm font-medium text-gray-300 mb-2">
+                            Admin IP Whitelist
+                        </label>
+                        <textarea id="ip_whitelist" name="ip_whitelist" rows="3"
+                                  placeholder="192.168.1.1&#10;10.0.0.1"
+                                  class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring"></textarea>
+                        <p class="text-xs text-gray-400 mt-1">One IP per line (leave empty to disable)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Settings -->
+            <div class="glass-effect rounded-2xl p-6 border border-cyan-500/20">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-code text-cyan-400 mr-3" aria-hidden="true"></i>
+                    API & Integration Settings
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="api_enabled" class="block text-sm font-medium text-gray-300 mb-2">
+                            Public API Access
+                        </label>
+                        <select id="api_enabled" name="api_enabled"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="api_rate_limit" class="block text-sm font-medium text-gray-300 mb-2">
+                            API Rate Limit (requests/hour)
+                        </label>
+                        <input type="number" id="api_rate_limit" name="api_rate_limit" value="100" min="10" max="10000"
+                               class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                    </div>
+
+                    <div>
+                        <label for="webhook_enabled" class="block text-sm font-medium text-gray-300 mb-2">
+                            Webhook Notifications
+                        </label>
+                        <select id="webhook_enabled" name="webhook_enabled"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="analytics_tracking" class="block text-sm font-medium text-gray-300 mb-2">
+                            Analytics Tracking
+                        </label>
+                        <select id="analytics_tracking" name="analytics_tracking"
+                                class="w-full bg-dark-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                            <option value="full">Full Tracking</option>
+                            <option value="basic">Basic Only</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <button type="button" id="resetDefaults"
+                            class="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors">
+                        <i class="fas fa-undo mr-2" aria-hidden="true"></i>
+                        Reset to Defaults
+                    </button>
+
+                    <button type="button" id="testConfig"
+                            class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                        <i class="fas fa-vial mr-2" aria-hidden="true"></i>
+                        Test Configuration
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'admin_dashboard' %}"
+                       class="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors">
+                        <i class="fas fa-times mr-2" aria-hidden="true"></i>
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn-primary text-white px-8 py-3 rounded-lg hover:scale-105 transition-transform">
+                        <i class="fas fa-save mr-2" aria-hidden="true"></i>
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Recent Changes Log -->
+        <div class="mt-12 glass-effect rounded-2xl p-6 border border-gray-500/20">
+            <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                <i class="fas fa-history text-gray-400 mr-3" aria-hidden="true"></i>
+                Recent Configuration Changes
+            </h2>
+
+            <div class="space-y-3">
+                <div class="flex items-center gap-4 p-3 glass-light rounded-lg border border-gray-600/30">
+                    <i class="fas fa-user text-blue-400" aria-hidden="true"></i>
+                    <div class="flex-1">
+                        <div class="text-white text-sm">Free user limits updated</div>
+                        <div class="text-gray-400 text-xs">Modified by admin • 2 hours ago</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 p-3 glass-light rounded-lg border border-gray-600/30">
+                    <i class="fas fa-shield-alt text-green-400" aria-hidden="true"></i>
+                    <div class="flex-1">
+                        <div class="text-white text-sm">Security settings enhanced</div>
+                        <div class="text-gray-400 text-xs">Modified by admin • 1 day ago</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 p-3 glass-light rounded-lg border border-gray-600/30">
+                    <i class="fas fa-envelope text-yellow-400" aria-hidden="true"></i>
+                    <div class="flex-1">
+                        <div class="text-white text-sm">Email configuration updated</div>
+                        <div class="text-gray-400 text-xs">Modified by admin • 3 days ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Form validation
+            const form = document.querySelector('form');
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            form.addEventListener('submit', function(e) {
+                // Basic validation
+                const requiredFields = form.querySelectorAll('[required]');
+                let isValid = true;
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.classList.add('border-red-500');
+                    } else {
+                        field.classList.remove('border-red-500');
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    showToast('Please fill in all required fields', 'error');
+                    return;
+                }
+
+                // Show loading state
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Saving...';
+            });
+
+            // Reset defaults button
+            document.getElementById('resetDefaults').addEventListener('click', function() {
+                if (confirm('Are you sure you want to reset all settings to default values?')) {
+                    // Reset form to defaults
+                    const inputs = form.querySelectorAll('input, select, textarea');
+                    inputs.forEach(input => {
+                        if (input.hasAttribute('data-default')) {
+                            input.value = input.getAttribute('data-default');
+                        }
+                    });
+                    showToast('Settings reset to defaults', 'info');
+                }
+            });
+
+            // Test configuration button
+            document.getElementById('testConfig').addEventListener('click', function() {
+                const btn = this;
+                const originalText = btn.innerHTML;
+
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Testing...';
+
+                // Simulate test (in real app, make AJAX call)
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                    showToast('Configuration test completed successfully', 'success');
+                }, 2000);
+            });
+
+            // Real-time validation for numeric inputs
+            const numericInputs = form.querySelectorAll('input[type="number"]');
+            numericInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const min = parseInt(this.getAttribute('min'));
+                    const max = parseInt(this.getAttribute('max'));
+                    const value = parseInt(this.value);
+
+                    if (value < min || value > max) {
+                        this.classList.add('border-red-500');
+                    } else {
+                        this.classList.remove('border-red-500');
+                    }
+                });
+            });
+
+            // Auto-save indication
+            const inputs = form.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    // Add visual indication that changes need to be saved
+                    if (!document.querySelector('.unsaved-changes')) {
+                        const indicator = document.createElement('div');
+                        indicator.className = 'unsaved-changes fixed top-4 right-4 bg-yellow-500 text-white px-4 py-2 rounded-lg text-sm z-50';
+                        indicator.innerHTML = '<i class="fas fa-exclamation-triangle mr-2"></i>Unsaved changes';
+                        document.body.appendChild(indicator);
+                    }
+                });
+            });
+
+            // Remove unsaved changes indicator on form submit
+            form.addEventListener('submit', function() {
+                const indicator = document.querySelector('.unsaved-changes');
+                if (indicator) {
+                    indicator.remove();
+                }
+            });
+        });
+
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 z-50 p-4 rounded-lg text-white text-sm max-w-sm transition-all duration-300 transform translate-x-full`;
+
+            const bgColor = {
+                'success': 'bg-green-500',
+                'error': 'bg-red-500',
+                'warning': 'bg-yellow-500',
+                'info': 'bg-blue-500'
+            }[type] || 'bg-blue-500';
+
+            toast.classList.add(bgColor);
+            toast.innerHTML = `
+        <div class="flex items-center gap-2">
+            <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : type === 'warning' ? 'exclamation' : 'info'}-circle"></i>
+            <span>${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-2 hover:opacity-70">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+
+            document.body.appendChild(toast);
+
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+
+            // Auto remove
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+    </script>
+{% endblock %}

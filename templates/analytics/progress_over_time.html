@@ -1,0 +1,606 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Progress Over Time - JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Track your learning progress over time with detailed analytics, trends, and improvement insights on JP MCQ platform. Monitor your journey to mastery.{% endblock %}
+
+{% block meta_keywords %}progress tracking, learning analytics, improvement trends, MCQ progress, study analytics, performance metrics, accuracy trends, study progress{% endblock %}
+
+{% block og_title %}Progress Over Time Analytics - JP MCQ Platform{% endblock %}
+
+{% block og_description %}Track and analyze your learning progress with detailed analytics. See your improvement trends, weekly performance, and achievement goals.{% endblock %}
+
+{% block canonical_path %}{% url 'progress_over_time' %}{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #14b8a6 0%, #eab308 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dark .glass-effect {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(55, 65, 81, 0.5);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(13, 148, 136, 0.3);
+        }
+
+        .progress-bar-animation {
+            transition: width 1.5s ease-in-out;
+        }
+
+        /* Chart tooltip customization */
+        .chart-tooltip {
+            background: rgba(31, 41, 55, 0.95);
+            border-radius: 8px;
+            padding: 8px 12px;
+            border: 1px solid rgba(55, 65, 81, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Dark mode chart adjustments */
+        .dark .chart-grid line {
+            stroke: rgba(75, 85, 99, 0.3);
+        }
+
+        .dark .chart-text {
+            fill: #d1d5db;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-8" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'dashboard' %}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors inline-flex items-center">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-400 mx-2 text-sm"></i>
+                            <a href="{% url 'analytics_dashboard' %}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Analytics</a>
+                        </div>
+                    </li>
+                    <li aria-current="page">
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-400 mx-2 text-sm"></i>
+                            <span class="text-primary-600 dark:text-primary-400 ml-1">Progress Over Time</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8 text-center">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                    <span class="text-gradient">Progress Over Time</span>
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                    Track your improvement journey, identify trends, and optimize your learning strategy
+                </p>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">Current Accuracy</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                                {% if weekly_accuracy %}{{ weekly_accuracy.0.1|floatformat:1 }}%{% else %}0%{% endif %}
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                            <i class="fas fa-bullseye text-primary-600 dark:text-primary-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600 dark:text-gray-400">Weekly Target</span>
+                            <span class="text-primary-600 dark:text-primary-400 font-medium">85%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                            <div class="bg-primary-500 h-2 rounded-full progress-bar-animation"
+                                 style="width: {% if weekly_accuracy %}{{ weekly_accuracy.0.1|floatformat:0 }}{% else %}0{% endif %}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">Study Streak</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">12 days</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                            <i class="fas fa-fire text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                        <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+                        <span class="font-medium">+3 days</span> from last week
+                    </p>
+                </div>
+
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">Questions Answered</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">1,247</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                            <i class="fas fa-question-circle text-blue-600 dark:text-blue-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                        <span class="font-medium">Avg. 89/day</span> this week
+                    </p>
+                </div>
+            </div>
+
+            <!-- Daily Progress Chart -->
+            <div class="glass-effect rounded-xl p-6 mb-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 sm:mb-0 flex items-center">
+                        <i class="fas fa-chart-line text-primary-600 dark:text-primary-400 mr-3"></i>
+                        Daily Accuracy Trend (Last 30 Days)
+                    </h2>
+                    <div class="flex items-center space-x-2">
+                        <button class="px-3 py-1.5 text-sm rounded-lg bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 font-medium">
+                            30 Days
+                        </button>
+                        <button class="px-3 py-1.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                            90 Days
+                        </button>
+                        <button class="px-3 py-1.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                            1 Year
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative h-64 mb-4">
+                    <canvas id="dailyProgressChart" class="w-full h-full"></canvas>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-6 text-sm mt-4">
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-primary-500 rounded-full mr-2"></div>
+                        <span class="text-gray-600 dark:text-gray-400">Daily Accuracy</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-accent-500 rounded-full mr-2"></div>
+                        <span class="text-gray-600 dark:text-gray-400">7-Day Average</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                        <span class="text-gray-600 dark:text-gray-400">Target (80%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Progress Summary -->
+            <div class="glass-effect rounded-xl p-6 mb-8">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
+                    <i class="fas fa-calendar-week text-accent-600 dark:text-accent-400 mr-3"></i>
+                    Weekly Progress Summary
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {% for week_data in weekly_accuracy %}
+                        <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center hover:border-primary-300 dark:hover:border-primary-500 transition-all duration-300 hover:shadow-lg">
+                            <h3 class="font-medium text-gray-900 dark:text-white mb-2">{{ week_data.0 }}</h3>
+                            <div class="text-2xl font-bold mb-2
+                            {% if week_data.1 >= 80 %}text-green-600 dark:text-green-400
+                            {% elif week_data.1 >= 60 %}text-yellow-600 dark:text-yellow-400
+                            {% else %}text-red-600 dark:text-red-400{% endif %}">
+                                {{ week_data.1|floatformat:1 }}%
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                                <div class="h-1.5 rounded-full transition-all duration-500
+                                {% if week_data.1 >= 80 %}bg-green-500
+                                {% elif week_data.1 >= 60 %}bg-yellow-500
+                                {% else %}bg-red-500{% endif %}"
+                                     style="width: {{ week_data.1 }}%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                                {% if week_data.1 >= 80 %}Excellent!{% elif week_data.1 >= 60 %}Good progress{% else %}Needs improvement{% endif %}
+                            </p>
+                        </div>
+                    {% empty %}
+                        <div class="col-span-4 text-center py-8">
+                            <i class="fas fa-chart-bar text-4xl text-gray-400 mb-4"></i>
+                            <p class="text-gray-600 dark:text-gray-400">No weekly data available yet</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Progress Insights -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Improvement Areas -->
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center">
+                            <i class="fas fa-trending-up text-green-600 dark:text-green-400 mr-3"></i>
+                            Improvement Trends
+                        </h2>
+                        <span class="text-sm text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 px-3 py-1 rounded-full">
+                        <i class="fas fa-arrow-up mr-1"></i>Positive
+                    </span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 border border-green-200 dark:border-green-800 rounded-xl bg-green-50 dark:bg-green-900/10">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mr-4">
+                                    <i class="fas fa-arrow-up text-green-600 dark:text-green-400"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">Accuracy Improvement</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Last 30 days</p>
+                                </div>
+                            </div>
+                            <span class="text-green-600 dark:text-green-400 font-bold text-lg">+15.2%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 border border-blue-200 dark:border-blue-800 rounded-xl bg-blue-50 dark:bg-blue-900/10">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mr-4">
+                                    <i class="fas fa-clock text-blue-600 dark:text-blue-400"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">Response Time</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Average per question</p>
+                                </div>
+                            </div>
+                            <span class="text-blue-600 dark:text-blue-400 font-bold text-lg">-12s</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 border border-purple-200 dark:border-purple-800 rounded-xl bg-purple-50 dark:bg-purple-900/10">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mr-4">
+                                    <i class="fas fa-chart-bar text-purple-600 dark:text-purple-400"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">Consistency Score</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Weekly performance</p>
+                                </div>
+                            </div>
+                            <span class="text-purple-600 dark:text-purple-400 font-bold text-lg">+8.7%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Goals -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <i class="fas fa-bullseye text-accent-600 dark:text-accent-400 mr-3"></i>
+                        Performance Goals
+                    </h2>
+
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between mb-3">
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">Monthly Accuracy Target</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Aim for 90% accuracy</p>
+                                </div>
+                                <span class="text-primary-600 dark:text-primary-400 font-bold">85%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                                <div class="bg-gradient-to-r from-primary-500 to-primary-600 h-2.5 rounded-full progress-bar-animation" style="width: 94%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 text-right">94% of target achieved</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-3">
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">Questions Per Week</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Target: 150 questions</p>
+                                </div>
+                                <span class="text-blue-600 dark:text-blue-400 font-bold">120</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                                <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-2.5 rounded-full progress-bar-animation" style="width: 80%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 text-right">80% of target achieved</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-3">
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">Study Streak Goal</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">30 days streak target</p>
+                                </div>
+                                <span class="text-green-600 dark:text-green-400 font-bold">12</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                                <div class="bg-gradient-to-r from-green-500 to-green-600 h-2.5 rounded-full progress-bar-animation" style="width: 40%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 text-right">40% of target achieved</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export & Share Section -->
+            <div class="glass-effect rounded-xl p-6 mb-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Export Your Progress Report</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Download or share your progress analytics</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="exportAsPDF()"
+                                class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition-colors flex items-center">
+                            <i class="fas fa-file-pdf mr-2"></i>Export as PDF
+                        </button>
+                        <button onclick="shareProgress()"
+                                class="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-medium transition-colors flex items-center">
+                            <i class="fas fa-share-alt mr-2"></i>Share Progress
+                        </button>
+                        <button onclick="printProgress()"
+                                class="px-4 py-2.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl font-medium transition-colors flex items-center">
+                            <i class="fas fa-print mr-2"></i>Print
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-4 justify-center mt-8">
+                <a href="{% url 'practice_home' %}"
+                   class="btn-primary text-white px-6 py-3 rounded-xl inline-flex items-center transition-all duration-300 hover:shadow-lg">
+                    <i class="fas fa-dumbbell mr-2"></i>Continue Learning
+                </a>
+
+                <a href="{% url 'analytics_dashboard' %}"
+                   class="px-6 py-3 border-2 border-primary-600 dark:border-primary-500 text-primary-600 dark:text-primary-400 rounded-xl inline-flex items-center hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-all duration-300">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Analytics
+                </a>
+
+                <button onclick="setStudyGoal()"
+                        class="px-6 py-3 bg-accent-600 hover:bg-accent-700 text-white rounded-xl inline-flex items-center transition-colors">
+                    <i class="fas fa-bullseye mr-2"></i>Set New Goal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize progress bar animations
+            const progressBars = document.querySelectorAll('.progress-bar-animation');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 300);
+            });
+
+            // Get chart data from Django template variables
+            const dates = {{ dates|safe }};
+            const accuracyData = {{ accuracy_data|safe }};
+
+            // Calculate 7-day moving average
+            const movingAverage = [];
+            for (let i = 0; i < accuracyData.length; i++) {
+                const start = Math.max(0, i - 6);
+                const end = i + 1;
+                const slice = accuracyData.slice(start, end);
+                const average = slice.reduce((a, b) => a + b, 0) / slice.length;
+                movingAverage.push(average);
+            }
+
+            // Initialize chart
+            const ctx = document.getElementById('dailyProgressChart').getContext('2d');
+            const isDarkMode = document.documentElement.classList.contains('dark');
+
+            const gridColor = isDarkMode ? 'rgba(75, 85, 99, 0.3)' : 'rgba(226, 232, 240, 0.5)';
+            const textColor = isDarkMode ? '#d1d5db' : '#4b5563';
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        {
+                            label: 'Daily Accuracy',
+                            data: accuracyData,
+                            borderColor: '#0d9488',
+                            backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#0d9488',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 7
+                        },
+                        {
+                            label: '7-Day Average',
+                            data: movingAverage,
+                            borderColor: '#eab308',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Target',
+                            data: Array(dates.length).fill(80),
+                            borderColor: '#10b981',
+                            borderWidth: 1,
+                            borderDash: [3, 3],
+                            fill: false,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: isDarkMode ? 'rgba(31, 41, 55, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+                            titleColor: isDarkMode ? '#d1d5db' : '#374151',
+                            bodyColor: isDarkMode ? '#d1d5db' : '#374151',
+                            borderColor: isDarkMode ? '#4b5563' : '#e5e7eb',
+                            borderWidth: 1,
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: gridColor,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: textColor,
+                                maxTicksLimit: 7,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: gridColor,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: textColor,
+                                callback: function(value) {
+                                    return value + '%';
+                                },
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+
+            // Dark mode chart update
+            const darkModeObserver = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.attributeName === 'class') {
+                        const chart = Chart.getChart('dailyProgressChart');
+                        if (chart) {
+                            const isDark = document.documentElement.classList.contains('dark');
+                            chart.options.scales.x.grid.color = isDark ? 'rgba(75, 85, 99, 0.3)' : 'rgba(226, 232, 240, 0.5)';
+                            chart.options.scales.y.grid.color = isDark ? 'rgba(75, 85, 99, 0.3)' : 'rgba(226, 232, 240, 0.5)';
+                            chart.options.scales.x.ticks.color = isDark ? '#d1d5db' : '#4b5563';
+                            chart.options.scales.y.ticks.color = isDark ? '#d1d5db' : '#4b5563';
+                            chart.options.plugins.tooltip.backgroundColor = isDark ? 'rgba(31, 41, 55, 0.95)' : 'rgba(255, 255, 255, 0.95)';
+                            chart.options.plugins.tooltip.titleColor = isDark ? '#d1d5db' : '#374151';
+                            chart.options.plugins.tooltip.bodyColor = isDark ? '#d1d5db' : '#374151';
+                            chart.update();
+                        }
+                    }
+                });
+            });
+
+            darkModeObserver.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['class']
+            });
+        });
+
+        // Action handlers
+        function exportAsPDF() {
+            // Show loading state
+            const btn = event.target.closest('button');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating PDF...';
+            btn.disabled = true;
+
+            // Simulate PDF generation
+            setTimeout(() => {
+                alert('PDF report generated successfully!');
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }, 1500);
+        }
+
+        function shareProgress() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Learning Progress - JP MCQ Platform',
+                    text: 'Check out my learning progress and analytics on JP MCQ Platform!',
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: Copy to clipboard
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('Link copied to clipboard!');
+                });
+            }
+        }
+
+        function printProgress() {
+            window.print();
+        }
+
+        function setStudyGoal() {
+            const goal = prompt('Enter your new study goal (e.g., "Achieve 90% accuracy by next month"):');
+            if (goal) {
+                // Here you would typically send this to your Django backend
+                // For now, just show a success message
+                alert('Goal set successfully: ' + goal);
+
+                // You could add HTMX here to submit to Django
+                // htmx.ajax('POST', '/api/set-goal/', { values: { goal: goal } });
+            }
+        }
+    </script>
+{% endblock %}

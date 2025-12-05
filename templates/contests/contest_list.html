@@ -1,0 +1,820 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contests - {{ block.super }}{% endblock %}
+{% block meta_description %}Join exciting MCQ contests on JP MCQ Platform. Compete with others, win prizes, and test your knowledge in timed competitions.{% endblock %}
+{% block meta_keywords %}contests, competitions, MCQ contests, prizes, leaderboard, JP MCQ contests{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .contest-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.05) 0%,
+            rgba(251, 191, 36, 0.05) 50%,
+            rgba(139, 92, 246, 0.05) 100%);
+        }
+
+        .dark .contest-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.1) 0%,
+            rgba(251, 191, 36, 0.1) 50%,
+            rgba(139, 92, 246, 0.1) 100%);
+        }
+
+        .contest-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dark .contest-card {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .contest-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+            transparent,
+            rgba(255, 255, 255, 0.1),
+            transparent);
+            transition: left 0.6s;
+        }
+
+        .contest-card:hover::before {
+            left: 100%;
+        }
+
+        .contest-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .dark .contest-card:hover {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+        }
+
+        .live-badge {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            animation: pulse 2s infinite;
+        }
+
+        .upcoming-badge {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        .completed-badge {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .prize-glow {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .dark .prize-glow {
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.4);
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .dark .stats-card {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .stats-card:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .mobile-contest-grid {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .mobile-stats-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+
+            .mobile-stats-card {
+                padding: 16px 12px;
+            }
+        }
+
+        /* Desktop specific styles */
+        @media (min-width: 769px) {
+            .desktop-contest-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 24px;
+            }
+
+            .desktop-upcoming-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+            }
+
+            .desktop-stats-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+            }
+        }
+
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #14b8a6, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <!-- Mobile Layout -->
+    <div class="lg:hidden min-h-screen bg-gray-50 dark:bg-gray-900 contest-gradient-bg pb-20">
+        <div class="container mx-auto px-4">
+            <!-- Header -->
+            <div class="pt-6 pb-4">
+                <div class="contest-card p-6 mb-4">
+                    <div class="text-center">
+                        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-3">
+                            🏆 <span class="text-gradient">Live Contests</span>
+                        </h1>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">
+                            Challenge yourself in real-time competitions and win amazing prizes
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contest Stats Mobile -->
+            <div class="mobile-stats-grid mb-8">
+                <div class="stats-card mobile-stats-card text-center">
+                    <div class="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-trophy text-blue-500 text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ upcoming_contests|length }}</h3>
+                    <p class="text-gray-500 dark:text-gray-400 text-xs">Upcoming</p>
+                </div>
+
+                <div class="stats-card mobile-stats-card text-center">
+                    <div class="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-fire text-red-500 text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ ongoing_contests|length }}</h3>
+                    <p class="text-gray-500 dark:text-gray-400 text-xs">Live Now</p>
+                </div>
+
+                <div class="stats-card mobile-stats-card text-center">
+                    <div class="w-10 h-10 bg-green-500/20 rounded-xl flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-check-circle text-green-500 text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ completed_contests|length }}</h3>
+                    <p class="text-gray-500 dark:text-gray-400 text-xs">Completed</p>
+                </div>
+            </div>
+
+            <!-- Live Contests Mobile -->
+            {% if ongoing_contests %}
+                <section class="mb-8">
+                    <div class="flex items-center mb-4">
+                        <div class="w-3 h-3 bg-red-500 rounded-full mr-3 animate-pulse"></div>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Live Now</h2>
+                    </div>
+
+                    <div class="mobile-contest-grid">
+                        {% for contest in ongoing_contests %}
+                            <div class="contest-card p-5 border-l-4 border-red-500">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center mb-2">
+                                <span class="live-badge text-white text-xs px-2 py-1 rounded-full mr-2">
+                                    LIVE
+                                </span>
+                                            {% if contest.category %}
+                                                <span class="bg-primary-500/20 text-primary-600 dark:text-primary-400 text-xs px-2 py-1 rounded-full">
+                                    {{ contest.category.name }}
+                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                                            {{ contest.title }}
+                                        </h3>
+                                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">
+                                            {{ contest.description|truncatewords:12 }}
+                                        </p>
+                                    </div>
+                                    {% if contest.image %}
+                                        <img src="{{ contest.image.url }}"
+                                             alt="{{ contest.title }}"
+                                             class="w-12 h-12 rounded-lg object-cover ml-3">
+                                    {% endif %}
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 mb-4">
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 text-center">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Prize Pool</p>
+                                        <p class="text-sm font-bold text-accent-600 dark:text-accent-400">৳{{ contest.total_prize }}</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 text-center">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Participants</p>
+                                        <p class="text-sm font-bold text-gray-900 dark:text-white">{{ contest.get_participant_count }}</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="text-xs text-red-500 font-medium">
+                                        <i class="fas fa-clock mr-1"></i>
+                                        Ends {{ contest.end_time|timeuntil }}
+                                    </div>
+
+                                    {% if contest.id in registered_contests %}
+                                        <a href="{% url 'contest_detail' contest.slug %}"
+                                           class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+                                            Join Now
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'contest_detail' contest.slug %}"
+                                           class="bg-primary-600 hover:bg-primary-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+                                            Register
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            <!-- Upcoming Contests Mobile -->
+            {% if upcoming_contests %}
+                <section class="mb-8">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-calendar-alt text-blue-500 text-xl mr-3"></i>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Upcoming Contests</h2>
+                    </div>
+
+                    <div class="mobile-contest-grid">
+                        {% for contest in upcoming_contests %}
+                            <div class="contest-card p-5">
+                                {% if contest.image %}
+                                    <div class="mb-4">
+                                        <img src="{{ contest.image.url }}"
+                                             alt="{{ contest.title }}"
+                                             class="w-full h-32 object-cover rounded-lg">
+                                    </div>
+                                {% endif %}
+
+                                <div class="mb-4">
+                                    <div class="flex items-center mb-2">
+                            <span class="upcoming-badge text-white text-xs px-2 py-1 rounded-full mr-2">
+                                UPCOMING
+                            </span>
+                                        {% if contest.category %}
+                                            <span class="bg-primary-500/20 text-primary-600 dark:text-primary-400 text-xs px-2 py-1 rounded-full">
+                                {{ contest.category.name }}
+                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                                        {{ contest.title }}
+                                    </h3>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">
+                                        {{ contest.description|truncatewords:10 }}
+                                    </p>
+                                </div>
+
+                                <div class="space-y-2 mb-4">
+                                    <div class="flex items-center justify-between text-sm">
+                                        <span class="text-gray-500 dark:text-gray-400">Starts</span>
+                                        <span class="text-gray-900 dark:text-white font-medium">{{ contest.start_time|date:"M d, H:i" }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-sm">
+                                        <span class="text-gray-500 dark:text-gray-400">Duration</span>
+                                        <span class="text-gray-900 dark:text-white font-medium">{{ contest.duration_minutes }} min</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-sm">
+                                        <span class="text-gray-500 dark:text-gray-400">Prize</span>
+                                        <span class="text-accent-600 dark:text-accent-400 font-bold">৳{{ contest.total_prize }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                                        <i class="fas fa-users mr-1"></i>
+                                        {{ contest.get_participant_count }}
+                                    </div>
+
+                                    {% if contest.id in registered_contests %}
+                                        <span class="bg-green-500/20 text-green-600 dark:text-green-400 px-2 py-1 rounded-full text-xs font-medium">
+                            Registered
+                        </span>
+                                    {% else %}
+                                        <a href="{% url 'contest_detail' contest.slug %}"
+                                           class="bg-primary-600 hover:bg-primary-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+                                            Register
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            <!-- Completed Contests Mobile -->
+            {% if completed_contests %}
+                <section class="mb-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-history text-gray-500 text-xl mr-3"></i>
+                            <h2 class="text-xl font-bold text-gray-900 dark:text-white">Recent Results</h2>
+                        </div>
+                    </div>
+
+                    <div class="mobile-contest-grid">
+                        {% for contest in completed_contests %}
+                            <div class="contest-card p-5">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center mb-2">
+                                <span class="completed-badge text-white text-xs px-2 py-1 rounded-full mr-2">
+                                    COMPLETED
+                                </span>
+                                        </div>
+                                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                                            {{ contest.title }}
+                                        </h3>
+                                        <p class="text-gray-600 dark:text-gray-400 text-sm">
+                                            {{ contest.description|truncatewords:10 }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-2 mb-4">
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-2 text-center">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Prize</p>
+                                        <p class="text-sm font-bold text-accent-600 dark:text-accent-400">৳{{ contest.total_prize }}</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-2 text-center">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Players</p>
+                                        <p class="text-sm font-bold text-gray-900 dark:text-white">{{ contest.get_participant_count }}</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-2 text-center">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Duration</p>
+                                        <p class="text-sm font-bold text-gray-900 dark:text-white">{{ contest.duration_minutes }}m</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                                        {{ contest.end_time|timesince }} ago
+                                    </div>
+                                    <a href="{% url 'contest_leaderboard' contest.slug %}"
+                                       class="text-primary-600 dark:text-primary-400 text-sm font-medium">
+                                        Results
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            <!-- No Contests Message Mobile -->
+            {% if not upcoming_contests and not ongoing_contests and not completed_contests %}
+                <div class="text-center py-12">
+                    <div class="w-20 h-20 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4 floating-element">
+                        <i class="fas fa-trophy text-gray-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">No Contests Available</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-6">
+                        Check back soon for exciting competitions!
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Desktop Layout -->
+    <div class="hidden lg:block min-h-screen bg-gray-50 dark:bg-gray-900 contest-gradient-bg py-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <!-- Header -->
+            <div class="text-center mb-12">
+                <div class="flex justify-center mb-4">
+                    <div class="w-20 h-20 bg-gradient-to-r from-primary-500 to-accent-500 rounded-2xl flex items-center justify-center floating-element">
+                        <i class="fas fa-trophy text-white text-3xl"></i>
+                    </div>
+                </div>
+                <h1 class="text-5xl font-bold text-gray-900 dark:text-white mb-4">
+                    Live <span class="text-gradient">Contests</span>
+                </h1>
+                <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                    Challenge yourself in real-time competitions and win amazing prizes
+                </p>
+            </div>
+
+            <!-- Contest Stats Desktop -->
+            <div class="desktop-stats-grid mb-12">
+                <div class="stats-card p-8 text-center">
+                    <div class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 floating-element">
+                        <i class="fas fa-trophy text-blue-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ upcoming_contests|length }}</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Upcoming Contests</p>
+                </div>
+
+                <div class="stats-card p-8 text-center">
+                    <div class="w-16 h-16 bg-red-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 floating-element">
+                        <i class="fas fa-fire text-red-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ ongoing_contests|length }}</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Live Now</p>
+                </div>
+
+                <div class="stats-card p-8 text-center">
+                    <div class="w-16 h-16 bg-green-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 floating-element">
+                        <i class="fas fa-check-circle text-green-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ completed_contests|length }}</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Completed</p>
+                </div>
+            </div>
+
+            <!-- Live Contests Desktop -->
+            {% if ongoing_contests %}
+                <section class="mb-12">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center">
+                            <span class="w-4 h-4 bg-red-500 rounded-full mr-3 animate-pulse"></span>
+                            Live Contests
+                        </h2>
+                    </div>
+
+                    <div class="desktop-contest-grid">
+                        {% for contest in ongoing_contests %}
+                            <div class="contest-card p-8 border-l-4 border-red-500">
+                                <div class="flex items-start justify-between mb-6">
+                                    <div class="flex-1">
+                                        <div class="flex items-center mb-3">
+                                <span class="live-badge text-white text-sm px-3 py-1 rounded-full mr-3">
+                                    🔥 LIVE NOW
+                                </span>
+                                            {% if contest.category %}
+                                                <span class="bg-primary-500/20 text-primary-600 dark:text-primary-400 text-sm px-3 py-1 rounded-full">
+                                    {{ contest.category.name }}
+                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+                                            {{ contest.title }}
+                                        </h3>
+                                        <p class="text-gray-600 dark:text-gray-400 mb-4">
+                                            {{ contest.description|truncatewords:20 }}
+                                        </p>
+                                    </div>
+                                    {% if contest.image %}
+                                        <img src="{{ contest.image.url }}"
+                                             alt="{{ contest.title }}"
+                                             class="w-20 h-20 rounded-xl object-cover ml-6">
+                                    {% endif %}
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-6 mb-6">
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Prize Pool</p>
+                                        <p class="text-xl font-bold text-accent-600 dark:text-accent-400">৳{{ contest.total_prize }}</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Participants</p>
+                                        <p class="text-xl font-bold text-gray-900 dark:text-white">{{ contest.get_participant_count }}</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="text-red-500 font-semibold">
+                                        <i class="fas fa-clock mr-2"></i>
+                                        Ends {{ contest.end_time|timeuntil }}
+                                    </div>
+
+                                    {% if contest.id in registered_contests %}
+                                        <a href="{% url 'contest_detail' contest.slug %}"
+                                           class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105">
+                                            <i class="fas fa-play mr-2"></i>Join Contest
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'contest_detail' contest.slug %}"
+                                           class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105">
+                                            Register Now
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            <!-- Upcoming Contests Desktop -->
+            {% if upcoming_contests %}
+                <section class="mb-12">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center">
+                            <i class="fas fa-calendar-alt text-blue-500 text-2xl mr-3"></i>
+                            Upcoming Contests
+                        </h2>
+                    </div>
+
+                    <div class="desktop-upcoming-grid">
+                        {% for contest in upcoming_contests %}
+                            <div class="contest-card p-6">
+                                {% if contest.image %}
+                                    <div class="mb-6">
+                                        <img src="{{ contest.image.url }}"
+                                             alt="{{ contest.title }}"
+                                             class="w-full h-40 object-cover rounded-xl">
+                                    </div>
+                                {% endif %}
+
+                                <div class="mb-6">
+                                    <div class="flex items-center mb-3">
+                            <span class="upcoming-badge text-white text-sm px-3 py-1 rounded-full mr-3">
+                                ⏰ UPCOMING
+                            </span>
+                                        {% if contest.category %}
+                                            <span class="bg-primary-500/20 text-primary-600 dark:text-primary-400 text-sm px-3 py-1 rounded-full">
+                                {{ contest.category.name }}
+                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+                                        {{ contest.title }}
+                                    </h3>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">
+                                        {{ contest.description|truncatewords:15 }}
+                                    </p>
+                                </div>
+
+                                <div class="space-y-3 mb-6">
+                                    <div class="flex items-center justify-between text-sm">
+                                        <span class="text-gray-500 dark:text-gray-400">Start Time</span>
+                                        <span class="text-gray-900 dark:text-white font-semibold">{{ contest.start_time|date:"M d, H:i" }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-sm">
+                                        <span class="text-gray-500 dark:text-gray-400">Duration</span>
+                                        <span class="text-gray-900 dark:text-white font-semibold">{{ contest.duration_minutes }} minutes</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-sm">
+                                        <span class="text-gray-500 dark:text-gray-400">Prize Pool</span>
+                                        <span class="text-accent-600 dark:text-accent-400 font-bold text-lg">৳{{ contest.total_prize }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                                        <i class="fas fa-users mr-2"></i>
+                                        {{ contest.get_participant_count }} registered
+                                    </div>
+
+                                    {% if contest.id in registered_contests %}
+                                        <span class="bg-green-500/20 text-green-600 dark:text-green-400 px-4 py-2 rounded-full text-sm font-semibold">
+                            ✅ Registered
+                        </span>
+                                    {% else %}
+                                        <a href="{% url 'contest_detail' contest.slug %}"
+                                           class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 transform hover:scale-105">
+                                            Register
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            <!-- Completed Contests Desktop -->
+            {% if completed_contests %}
+                <section class="mb-12">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center">
+                            <i class="fas fa-history text-gray-500 text-2xl mr-3"></i>
+                            Recent Results
+                        </h2>
+                        <a href="#" class="text-primary-600 dark:text-primary-400 hover:text-primary-500 dark:hover:text-primary-300 font-semibold transition-colors">
+                            View All Results →
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        {% for contest in completed_contests %}
+                            <div class="contest-card p-6">
+                                <div class="flex items-start justify-between mb-6">
+                                    <div class="flex-1">
+                                        <div class="flex items-center mb-3">
+                                <span class="completed-badge text-white text-sm px-3 py-1 rounded-full mr-3">
+                                    ✅ COMPLETED
+                                </span>
+                                        </div>
+                                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+                                            {{ contest.title }}
+                                        </h3>
+                                        <p class="text-gray-600 dark:text-gray-400">
+                                            {{ contest.description|truncatewords:20 }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-4 mb-6">
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Prize Pool</p>
+                                        <p class="text-lg font-bold text-accent-600 dark:text-accent-400">৳{{ contest.total_prize }}</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Participants</p>
+                                        <p class="text-lg font-bold text-gray-900 dark:text-white">{{ contest.get_participant_count }}</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Duration</p>
+                                        <p class="text-lg font-bold text-gray-900 dark:text-white">{{ contest.duration_minutes }}m</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                                        <i class="fas fa-calendar mr-2"></i>
+                                        {{ contest.end_time|timesince }} ago
+                                    </div>
+                                    <a href="{% url 'contest_leaderboard' contest.slug %}"
+                                       class="text-primary-600 dark:text-primary-400 hover:text-primary-500 dark:hover:text-primary-300 font-semibold transition-colors">
+                                        View Leaderboard →
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            <!-- No Contests Message Desktop -->
+            {% if not upcoming_contests and not ongoing_contests and not completed_contests %}
+                <div class="text-center py-20">
+                    <div class="w-32 h-32 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-8 floating-element">
+                        <i class="fas fa-trophy text-gray-500 text-4xl"></i>
+                    </div>
+                    <h3 class="text-3xl font-semibold text-gray-900 dark:text-white mb-4">No Contests Available</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-lg mb-8 max-w-md mx-auto">
+                        There are no contests scheduled at the moment. Check back soon for exciting competitions!
+                    </p>
+                    <a href="{% url 'home' %}"
+                       class="bg-primary-600 hover:bg-primary-700 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-home mr-2"></i>
+                        Back to Home
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Contest Info Banner -->
+    <div class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="contest-card p-8">
+                <div class="flex items-start space-x-6">
+                    <div class="w-16 h-16 bg-primary-500/20 rounded-2xl flex items-center justify-center flex-shrink-0 floating-element">
+                        <i class="fas fa-info-circle text-primary-500 text-2xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">How Contests Work</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="text-center">
+                                <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-user-plus text-blue-500 text-xl"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Register</h4>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">
+                                    Sign up for contests before they start. Some contests may require coins or have subscription benefits.
+                                </p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-12 h-12 bg-accent-500/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-play text-accent-500 text-xl"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Compete</h4>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">
+                                    Answer MCQ questions within the time limit. Every correct answer counts towards your final score.
+                                </p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-12 h-12 bg-yellow-500/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-trophy text-yellow-500 text-xl"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Win Prizes</h4>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">
+                                    Top performers win cash prizes that are directly credited to their wallet for withdrawal.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Auto-refresh contest status every 30 seconds
+        setInterval(function() {
+            if (document.visibilityState === 'visible') {
+                const ongoingContests = document.querySelectorAll('[data-contest-status="ongoing"]');
+                if (ongoingContests.length > 0) {
+                    location.reload();
+                }
+            }
+        }, 30000);
+
+        // Countdown timers for upcoming contests
+        function updateCountdowns() {
+            const countdownElements = document.querySelectorAll('[data-countdown]');
+
+            countdownElements.forEach(element => {
+                const targetTime = new Date(element.dataset.countdown);
+                const now = new Date();
+                const diff = targetTime - now;
+
+                if (diff > 0) {
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+                    let countdownText = '';
+                    if (days > 0) {
+                        countdownText = `${days}d ${hours}h ${minutes}m`;
+                    } else if (hours > 0) {
+                        countdownText = `${hours}h ${minutes}m`;
+                    } else {
+                        countdownText = `${minutes}m`;
+                    }
+
+                    element.textContent = `Starts in ${countdownText}`;
+                } else {
+                    element.textContent = 'Starting soon...';
+                }
+            });
+        }
+
+        // Update countdowns every minute
+        setInterval(updateCountdowns, 60000);
+        updateCountdowns(); // Initial call
+
+        // Add floating animations to elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const floatingElements = document.querySelectorAll('.floating-element');
+            floatingElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.2}s`;
+            });
+        });
+    </script>
+{% endblock %}

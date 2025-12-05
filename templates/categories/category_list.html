@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Categories - JP MCQ Platform | Browse MCQ Question Categories{% endblock %}
+{% block meta_description %}Explore our comprehensive collection of MCQ question categories including BCS preparation, general knowledge, and specialized topics.{% endblock %}
+{% block meta_keywords %}MCQ categories, BCS preparation, question categories, learning topics, exam preparation{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(251, 191, 36, 0.1));
+            border-radius: 20px;
+            padding: 1px;
+        }
+
+        .dark .gradient-border {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(251, 191, 36, 0.2));
+        }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: linear-gradient(135deg, #14b8a6, #fbbf24);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: xor;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+        }
+
+        .gradient-border > div {
+            background: white;
+            border-radius: 19px;
+            height: 100%;
+        }
+
+        .dark .gradient-border > div {
+            background: #1f2937;
+        }
+
+        .category-card {
+            background: white;
+            backdrop-filter: blur(20px);
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .category-card {
+            background: #1f2937;
+            border: 1px solid #374151;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .category-card:hover::before {
+            left: 100%;
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            border-color: #14b8a6;
+            box-shadow: 0 20px 40px rgba(20, 184, 166, 0.2);
+        }
+
+        .dark .category-card:hover {
+            border-color: #0d9488;
+            box-shadow: 0 20px 40px rgba(20, 184, 166, 0.3);
+        }
+
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .mobile-categories-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .mobile-category-card {
+                min-height: 180px;
+            }
+        }
+
+        /* Desktop specific styles */
+        @media (min-width: 769px) {
+            .desktop-categories-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            @media (min-width: 1024px) {
+                .desktop-categories-grid {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+
+            @media (min-width: 1280px) {
+                .desktop-categories-grid {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <!-- Mobile Layout -->
+    <div class="lg:hidden min-h-screen bg-gray-50 dark:bg-slate-900 pb-20">
+        <div class="container mx-auto px-4">
+            <!-- Header -->
+            <div class="pt-6 pb-4">
+                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 mb-4 shadow-sm">
+                    <div class="p-4">
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                            Question <span class="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">Categories</span>
+                        </h1>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">Choose categories to enhance your knowledge</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Grid Mobile -->
+            {% if categories %}
+                <div class="mobile-categories-grid mb-6">
+                    {% for category in categories %}
+                        <a href="{% url 'category_detail' slug=category.slug %}" class="category-card p-4 mobile-category-card block group">
+                            <!-- Category Icon -->
+                            <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                                {% if category.image %}
+                                    <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-8 h-8 object-cover rounded-lg">
+                                {% else %}
+                                    <i class="fas fa-folder-open text-white text-xl"></i>
+                                {% endif %}
+                            </div>
+
+                            <!-- Category Info -->
+                            <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-2 group-hover:text-primary-400 transition-colors line-clamp-2">
+                                {{ category.name }}
+                            </h3>
+
+                            {% if category.description %}
+                                <p class="text-gray-600 dark:text-gray-300 text-xs mb-3 line-clamp-2">{{ category.description }}</p>
+                            {% endif %}
+
+                            <!-- Stats -->
+                            <div class="flex items-center justify-between text-xs">
+
+                                {% if category.children.exists %}
+                                    <span class="flex items-center text-accent-400">
+                                        <i class="fas fa-sitemap mr-1"></i>
+                                        {{ category.children.count }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Access Level -->
+                            <div class="mt-3 flex items-center justify-between">
+                                {% if category.requires_subscription %}
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-accent-500/20 text-accent-400 border border-accent-500/30">
+                                        <i class="fas fa-crown mr-1 text-xs"></i>Premium
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-500/20 text-green-400 border border-green-500/30">
+                                        <i class="fas fa-unlock mr-1 text-xs"></i>Free
+                                    </span>
+                                {% endif %}
+
+                                <div class="text-primary-400 group-hover:translate-x-1 transition-transform">
+                                    <i class="fas fa-arrow-right text-xs"></i>
+                                </div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <!-- Empty State Mobile -->
+                <div class="glass-card p-6 text-center">
+                    <i class="fas fa-folder-open text-3xl text-gray-400 dark:text-slate-400 mb-3"></i>
+                    <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-2">No Categories Available</h3>
+                    <p class="text-gray-600 dark:text-slate-400 text-xs">Categories will appear here once they are added.</p>
+                </div>
+            {% endif %}
+
+            <!-- CTA Section Mobile -->
+            <div class="glass-card p-6 text-center">
+                <h2 class="text-gray-900 dark:text-white font-bold text-lg mb-3">Ready to Start Learning?</h2>
+                <p class="text-gray-600 dark:text-slate-400 text-sm mb-4">
+                    Join thousands of learners improving their skills
+                </p>
+                <div class="flex flex-col gap-3">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'practice_home' %}" class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-4 py-3 rounded-xl font-medium text-sm">
+                            <i class="fas fa-play mr-2"></i>Start Practice
+                        </a>
+                        <a href="{% url 'contest_list' %}" class="bg-gradient-to-r from-accent-500 to-accent-600 text-white px-4 py-3 rounded-xl font-medium text-sm">
+                            <i class="fas fa-trophy mr-2"></i>Join Contests
+                        </a>
+                    {% else %}
+                        <a href="{% url 'account_signup' %}" class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-4 py-3 rounded-xl font-medium text-sm">
+                            <i class="fas fa-user-plus mr-2"></i>Sign Up Free
+                        </a>
+                        <a href="{% url 'demo_test' %}" class="bg-gradient-to-r from-accent-500 to-accent-600 text-white px-4 py-3 rounded-xl font-medium text-sm">
+                            <i class="fas fa-play mr-2"></i>Try Demo
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Desktop Layout -->
+    <div class="hidden lg:block min-h-screen bg-gray-50 dark:bg-slate-900 py-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <!-- Header -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                            Question <span class="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">Categories</span>
+                        </h1>
+                        <p class="text-xl text-gray-600 dark:text-slate-300">Choose from our diverse collection of question categories to enhance your knowledge and skills</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Grid Desktop -->
+            {% if categories %}
+                <div class="desktop-categories-grid mb-12">
+                    {% for category in categories %}
+                        <a href="{% url 'category_detail' slug=category.slug %}" class="category-card p-6 block group">
+                            <!-- Category Image/Icon -->
+                            <div class="mb-4 overflow-hidden rounded-xl">
+                                {% if category.image %}
+                                    <img src="{{ category.image.url }}"
+                                         alt="{{ category.name }}"
+                                         class="w-full h-32 object-cover group-hover:scale-110 transition-transform duration-300 rounded-xl"
+                                         loading="lazy">
+                                {% else %}
+                                    <div class="w-full h-32 bg-gradient-to-br from-primary-500/20 to-accent-500/20 flex items-center justify-center rounded-xl">
+                                        <i class="fas fa-folder-open text-4xl text-primary-400 floating-element"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Category Info -->
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-primary-400 transition-colors">
+                                    {{ category.name }}
+                                </h3>
+
+                                {% if category.description %}
+                                    <p class="text-gray-600 dark:text-slate-400 text-sm mb-4 line-clamp-2">{{ category.description }}</p>
+                                {% endif %}
+
+                                <!-- Stats -->
+                                <div class="flex items-center justify-between text-sm mb-4">
+                                    <span class="flex items-center text-primary-400">
+                                        <i class="fas fa-question-circle mr-2"></i>
+                                        {{ category.questions.count }} Questions
+                                    </span>
+
+                                    {% if category.children.exists %}
+                                        <span class="flex items-center text-accent-400">
+                                            <i class="fas fa-sitemap mr-2"></i>
+                                            {{ category.children.count }} Subcategories
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Access Level -->
+                                <div class="flex items-center justify-between">
+                                    {% if category.requires_subscription %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-accent-500/20 text-accent-400 border border-accent-500/30">
+                                            <i class="fas fa-crown mr-2"></i>Premium
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-green-500/20 text-green-400 border border-green-500/30">
+                                            <i class="fas fa-unlock mr-2"></i>Free
+                                        </span>
+                                    {% endif %}
+
+                                    <div class="text-primary-400 group-hover:translate-x-2 transition-transform">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <!-- Empty State Desktop -->
+                <div class="text-center py-12">
+                    <div class="glass-card p-8 rounded-xl border border-gray-200 dark:border-slate-700 max-w-md mx-auto">
+                        <i class="fas fa-folder-open text-4xl text-gray-400 dark:text-slate-400 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">No Categories Available</h3>
+                        <p class="text-gray-600 dark:text-slate-400">Categories will appear here once they are added by administrators.</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- CTA Section Desktop -->
+            <div class="text-center">
+                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-8 shadow-sm">
+                    <div class="p-6">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Ready to Start Learning?</h2>
+                        <p class="text-gray-600 dark:text-slate-300 mb-6">
+                            Join thousands of learners who are improving their skills with our comprehensive MCQ platform
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'practice_home' %}" class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-xl font-medium transition-all duration-300 hover:shadow-lg hover:shadow-primary-500/25">
+                                    <i class="fas fa-play mr-2"></i>Start Practice
+                                </a>
+                                <a href="{% url 'contest_list' %}" class="bg-gradient-to-r from-accent-500 to-accent-600 text-white px-8 py-4 rounded-xl font-medium transition-all duration-300 hover:shadow-lg hover:shadow-accent-500/25">
+                                    <i class="fas fa-trophy mr-2"></i>Join Contests
+                                </a>
+                            {% else %}
+                                <a href="{% url 'account_signup' %}" class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-xl font-medium transition-all duration-300 hover:shadow-lg hover:shadow-primary-500/25">
+                                    <i class="fas fa-user-plus mr-2"></i>Sign Up Free
+                                </a>
+                                <a href="{% url 'demo_test' %}" class="bg-gradient-to-r from-accent-500 to-accent-600 text-white px-8 py-4 rounded-xl font-medium transition-all duration-300 hover:shadow-lg hover:shadow-accent-500/25">
+                                    <i class="fas fa-play mr-2"></i>Try Demo
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add floating animations to elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const floatingElements = document.querySelectorAll('.floating-element');
+            floatingElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.2}s`;
+            });
+        });
+    </script>
+{% endblock %}

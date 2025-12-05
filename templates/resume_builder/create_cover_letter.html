@@ -1,0 +1,417 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Cover Letter | JPapp Resume Builder{% endblock %}
+{% block description %}Create a professional cover letter with our easy-to-use cover letter builder{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .cover-letter-form {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(251, 191, 36, 0.1) 100%);
+            border: 1px solid rgba(20, 184, 166, 0.2);
+        }
+        .section-header {
+            background: linear-gradient(135deg, #14b8a6, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .field-group {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        .preview-box {
+            background: rgba(255, 255, 255, 0.95);
+            color: #1e293b;
+            min-height: 600px;
+        }
+        .letter-content {
+            line-height: 1.8;
+        }
+        .template-preview {
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .template-preview.selected {
+            border-color: #14b8a6;
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.3);
+        }
+        .character-count {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-dark-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home mr-2"></i>Dashboard
+                    </a>
+                </li>
+                <li><i class="fas fa-chevron-right text-gray-600 mx-2"></i></li>
+                <li class="inline-flex items-center">
+                    <a href="{% url 'resume_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                        Resume Builder
+                    </a>
+                </li>
+                <li><i class="fas fa-chevron-right text-gray-600 mx-2"></i></li>
+                <li class="inline-flex items-center">
+                    <a href="{% url 'template_gallery' 'cover_letter' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                        Cover Letter Templates
+                    </a>
+                </li>
+                <li><i class="fas fa-chevron-right text-gray-600 mx-2"></i></li>
+                <li class="text-primary-400 font-medium" aria-current="page">Create Cover Letter</li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gradient mb-4">Create Cover Letter</h1>
+            <p class="text-gray-300 text-lg">Craft a compelling cover letter using <strong>{{ template.name }}</strong> template</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Form Section -->
+            <div class="cover-letter-form rounded-xl p-6 backdrop-blur-lg">
+                <form id="coverLetterForm" class="space-y-6">
+                    {% csrf_token %}
+
+                    <!-- Template Info -->
+                    <div class="field-group rounded-lg p-4 mb-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold text-white">Selected Template</h3>
+                                <p class="text-gray-300">{{ template.name }}</p>
+                            </div>
+                            {% if template.is_premium %}
+                                <span class="bg-accent-500 text-black px-3 py-1 rounded-full text-sm font-medium">
+                                <i class="fas fa-crown mr-1"></i>Premium
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Basic Information -->
+                    <div>
+                        <h3 class="text-xl font-semibold section-header mb-4">
+                            <i class="fas fa-info-circle mr-2"></i>Basic Information
+                        </h3>
+
+                        <div class="field-group rounded-lg p-4 mb-4">
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Cover Letter Title</label>
+                            <input type="text" name="title" id="title" placeholder="e.g., Software Developer Position - ABC Company"
+                                   class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors"
+                                   required>
+                        </div>
+                    </div>
+
+                    <!-- Recipient Information -->
+                    <div>
+                        <h3 class="text-xl font-semibold section-header mb-4">
+                            <i class="fas fa-user-tie mr-2"></i>Recipient Information
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="field-group rounded-lg p-4">
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Recipient Name</label>
+                                    <input type="text" name="recipient_name" id="recipient_name" placeholder="e.g., John Smith"
+                                           class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors">
+                                </div>
+
+                                <div class="field-group rounded-lg p-4">
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Recipient Title</label>
+                                    <input type="text" name="recipient_title" id="recipient_title" placeholder="e.g., Hiring Manager"
+                                           class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors">
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="field-group rounded-lg p-4">
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Company Name</label>
+                                    <input type="text" name="company_name" id="company_name" placeholder="e.g., ABC Corporation"
+                                           class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors">
+                                </div>
+
+                                <div class="field-group rounded-lg p-4">
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Greeting</label>
+                                    <select name="greeting" id="greeting"
+                                            class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors">
+                                        <option value="Dear Hiring Manager">Dear Hiring Manager</option>
+                                        <option value="Dear Sir/Madam">Dear Sir/Madam</option>
+                                        <option value="To Whom It May Concern">To Whom It May Concern</option>
+                                        <option value="Dear">Dear [Name]</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="field-group rounded-lg p-4">
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Company Address</label>
+                                <textarea name="company_address" id="company_address" rows="3" placeholder="Company address (optional)"
+                                          class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Letter Content -->
+                    <div>
+                        <h3 class="text-xl font-semibold section-header mb-4">
+                            <i class="fas fa-pen mr-2"></i>Letter Content
+                        </h3>
+
+                        <div class="space-y-4">
+                            <div class="field-group rounded-lg p-4">
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Introduction Paragraph</label>
+                                <textarea name="introduction" id="introduction" rows="4" placeholder="Start with why you're writing and how you learned about the position..."
+                                          class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors"
+                                          maxlength="500" required></textarea>
+                                <div class="character-count mt-1 text-right">
+                                    <span id="introCount">0</span>/500 characters
+                                </div>
+                            </div>
+
+                            <div class="field-group rounded-lg p-4">
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Body Paragraph</label>
+                                <textarea name="body" id="body" rows="6" placeholder="Highlight your relevant skills, experiences, and achievements that make you a perfect fit for this role..."
+                                          class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors"
+                                          maxlength="1000" required></textarea>
+                                <div class="character-count mt-1 text-right">
+                                    <span id="bodyCount">0</span>/1000 characters
+                                </div>
+                            </div>
+
+                            <div class="field-group rounded-lg p-4">
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Closing Paragraph</label>
+                                <textarea name="closing" id="closing" rows="3" placeholder="Thank them for their time and express interest in an interview..."
+                                          class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors"
+                                          maxlength="300" required></textarea>
+                                <div class="character-count mt-1 text-right">
+                                    <span id="closingCount">0</span>/300 characters
+                                </div>
+                            </div>
+
+                            <div class="field-group rounded-lg p-4">
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Signature</label>
+                                <select name="signature" id="signature"
+                                        class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:ring-primary-500 transition-colors">
+                                    <option value="Sincerely">Sincerely</option>
+                                    <option value="Best regards">Best regards</option>
+                                    <option value="Kind regards">Kind regards</option>
+                                    <option value="Respectfully">Respectfully</option>
+                                    <option value="Thank you">Thank you</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4 pt-6">
+                        <button type="submit" class="btn-primary text-white px-6 py-3 rounded-lg font-medium flex items-center justify-center">
+                            <i class="fas fa-save mr-2"></i>Create Cover Letter
+                        </button>
+                        <a href="{% url 'template_gallery' 'cover_letter' %}" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium text-center transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i>Back to Templates
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="lg:sticky lg:top-8">
+                <div class="preview-box rounded-xl p-8 shadow-xl">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-300 pb-2">
+                        <i class="fas fa-eye mr-2"></i>Live Preview
+                    </h3>
+
+                    <div id="coverLetterPreview" class="letter-content text-sm">
+                        <!-- Header with date and addresses -->
+                        <div class="mb-6">
+                            <div class="text-right mb-4">
+                                <div id="currentDate" class="text-gray-600"></div>
+                            </div>
+
+                            <div id="companyAddress" class="mb-4">
+                                <!-- Company address will be populated here -->
+                            </div>
+
+                            <div id="greeting" class="font-semibold">Dear Hiring Manager,</div>
+                        </div>
+
+                        <!-- Letter body -->
+                        <div class="space-y-4">
+                            <div id="previewIntroduction" class="text-gray-700">
+                                <!-- Introduction paragraph -->
+                            </div>
+
+                            <div id="previewBody" class="text-gray-700">
+                                <!-- Body paragraph -->
+                            </div>
+
+                            <div id="previewClosing" class="text-gray-700">
+                                <!-- Closing paragraph -->
+                            </div>
+                        </div>
+
+                        <!-- Signature -->
+                        <div class="mt-6">
+                            <div id="previewSignature" class="font-semibold">Sincerely,</div>
+                            <div class="mt-4">
+                                <div class="font-semibold">{{ initial_data.name|default:"Your Name" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set current date
+        const today = new Date();
+        const dateStr = today.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        document.getElementById('currentDate').textContent = dateStr;
+
+        // Add event listeners for live preview
+        document.getElementById('coverLetterForm').addEventListener('input', updatePreview);
+        document.getElementById('coverLetterForm').addEventListener('change', updatePreview);
+
+        // Character count listeners
+        setupCharacterCounter('introduction', 'introCount');
+        setupCharacterCounter('body', 'bodyCount');
+        setupCharacterCounter('closing', 'closingCount');
+
+        // Initial preview update
+        updatePreview();
+    });
+
+    function setupCharacterCounter(textareaId, counterId) {
+        const textarea = document.getElementById(textareaId);
+        const counter = document.getElementById(counterId);
+
+        textarea.addEventListener('input', function() {
+            counter.textContent = this.value.length;
+
+            // Change color based on usage
+            const maxLength = parseInt(this.getAttribute('maxlength'));
+            const usage = this.value.length / maxLength;
+
+            if (usage > 0.9) {
+                counter.style.color = '#ef4444'; // Red
+            } else if (usage > 0.7) {
+                counter.style.color = '#f59e0b'; // Yellow
+            } else {
+                counter.style.color = '#6b7280'; // Gray
+            }
+        });
+    }
+
+    function updatePreview() {
+        // Update company address
+        const recipientName = document.getElementById('recipient_name').value;
+        const recipientTitle = document.getElementById('recipient_title').value;
+        const companyName = document.getElementById('company_name').value;
+        const companyAddress = document.getElementById('company_address').value;
+
+        let addressHtml = '';
+        if (recipientName || recipientTitle || companyName) {
+            addressHtml += '<div class="text-gray-700">';
+            if (recipientName) addressHtml += `${recipientName}<br>`;
+            if (recipientTitle) addressHtml += `${recipientTitle}<br>`;
+            if (companyName) addressHtml += `${companyName}<br>`;
+            if (companyAddress) addressHtml += `${companyAddress.replace(/\n/g, '<br>')}`;
+            addressHtml += '</div>';
+        }
+        document.getElementById('companyAddress').innerHTML = addressHtml;
+
+        // Update greeting
+        let greeting = document.getElementById('greeting').value;
+        if (greeting === 'Dear' && recipientName) {
+            greeting = `Dear ${recipientName},`;
+        } else if (greeting !== 'Dear') {
+            greeting += ',';
+        }
+        document.querySelector('#greeting').textContent = greeting;
+
+        // Update content
+        const introduction = document.getElementById('introduction').value;
+        const body = document.getElementById('body').value;
+        const closing = document.getElementById('closing').value;
+        const signature = document.getElementById('signature').value;
+
+        document.getElementById('previewIntroduction').innerHTML = introduction ?
+            introduction.replace(/\n/g, '<br>') :
+            '<span class="text-gray-400 italic">Your introduction paragraph will appear here...</span>';
+
+        document.getElementById('previewBody').innerHTML = body ?
+            body.replace(/\n/g, '<br>') :
+            '<span class="text-gray-400 italic">Your body paragraph will appear here...</span>';
+
+        document.getElementById('previewClosing').innerHTML = closing ?
+            closing.replace(/\n/g, '<br>') :
+            '<span class="text-gray-400 italic">Your closing paragraph will appear here...</span>';
+
+        document.getElementById('previewSignature').textContent = signature + ',';
+    }
+
+    // Form submission
+    document.getElementById('coverLetterForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const data = {};
+
+        // Collect all form data
+        for (let [key, value] of formData.entries()) {
+            data[key] = value;
+        }
+
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating...';
+        submitBtn.disabled = true;
+
+        // Submit data
+        fetch('', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify(data)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Cover letter created successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.href = '{% url "resume_dashboard" %}';
+                    }, 1500);
+                } else {
+                    showToast('Failed to create cover letter. Please try again.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('An error occurred. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Restore button state
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            });
+    });
+</script>
+{% endblock %}

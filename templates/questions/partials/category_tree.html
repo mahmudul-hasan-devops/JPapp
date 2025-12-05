@@ -1,0 +1,49 @@
+{# questions/partials/category_tree.html #}
+{% load static %}
+
+{% for category in categories %}
+    <div class="category-item {% if not category.has_questions and not category.has_questionable_children %}disabled{% endif %}"
+         data-category-id="{{ category.id }}"
+         data-category-name="{{ category.name }}"
+         data-has-questions="{{ category.has_questions|yesno:'true,false' }}"
+         data-question-count="{{ category.question_count }}"
+         data-level="{{ category.level }}">
+
+        <div class="category-header">
+            <div class="category-content">
+                {% if category.children %}
+                    <div class="category-toggle">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                {% else %}
+                    <div class="category-toggle" style="visibility: hidden;">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                {% endif %}
+
+                <div class="category-icon {% if category.has_questions %}has-questions{% else %}no-questions{% endif %}">
+                    <i class="fas fa-{% if category.has_questions %}book{% else %}folder{% endif %}"></i>
+                </div>
+
+                <div class="category-info">
+                    <div class="category-name">{{ category.name }}</div>
+                    <div class="category-stats">
+                        {% if category.has_questions %}
+                            {{ category.question_count }} question{{ category.question_count|pluralize }}
+                        {% else %}
+                            No questions
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-checkbox"></div>
+        </div>
+    </div>
+
+    {% if category.children %}
+        <div class="category-children category-level-{{ category.level|add:1 }}">
+            {% include 'questions/partials/category_tree.html' with categories=category.children %}
+        </div>
+    {% endif %}
+{% endfor %}

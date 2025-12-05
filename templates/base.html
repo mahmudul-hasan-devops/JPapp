@@ -1,0 +1,965 @@
+{#base.html#}
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="{% block meta_description %}Professional MCQ-based learning platform for BCS, job preparation, and skill assessment in Bangladesh{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}MCQ, BCS preparation, job exam, Bangladesh, online learning, quiz platform{% endblock %}">
+    <meta name="author" content="JP MCQ Platform">
+    <meta name="robots" content="index, follow">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://chakribidda.com{% block canonical_path %}{{ request.path }}{% endblock %}">
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="{% block og_title %}JP MCQ Platform - Master Your Skills{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Professional MCQ-based learning platform{% endblock %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://chakribidda.com{% block og_url_path %}{{ request.path }}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}https://chakribidda.com/static/img/og-image.jpg{% endblock %}">
+    <meta property="og:site_name" content="JP MCQ Platform">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}JP MCQ Platform{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Professional MCQ-based learning platform{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}https://chakribidda.com/static/img/twitter-card.jpg{% endblock %}">
+
+    <!-- Structured Data / Schema.org -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "JP MCQ Platform",
+            "url": "https://chakribidda.com",
+            "description": "Professional MCQ-based learning platform for BCS, job preparation, and skill assessment in Bangladesh",
+            "publisher": {
+                "@type": "Organization",
+                "name": "JP MCQ Platform",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://chakribidda.com/static/img/logo.png"
+                }
+            }
+        }
+    </script>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/img/apple-touch-icon.png">
+    <link rel="manifest" href="/static/manifest.json">
+
+    <title>{% block title %}JP MCQ Platform - Master Your Skills{% endblock %}</title>
+
+    <!-- Preconnect to external resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        accent: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                            200: '#fef08a',
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                            700: '#a16207',
+                            800: '#854d0e',
+                            900: '#713f12',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10" defer></script>
+
+    <!-- Alpine.js for interactivity -->
+    <script src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js" defer></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        * {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #0d9488;
+            border-radius: 10px;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #14b8a6;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0f766e;
+        }
+
+        /* Loading animation */
+        .htmx-request .htmx-indicator {
+            display: inline-block;
+        }
+
+        .htmx-indicator {
+            display: none;
+        }
+
+        /* Card hover effect */
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .dark .card-hover:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Mobile bottom features bar */
+        .mobile-features-bar {
+            position: fixed;
+            bottom: 60px;
+            left: 0;
+            right: 0;
+            z-index: 45;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+            transform: translateY(100%);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .mobile-features-bar.active {
+            transform: translateY(0);
+        }
+
+        .dark .mobile-features-bar {
+            background: #1f2937;
+            border-top-color: #374151;
+        }
+
+        /* Mobile bottom nav */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: none;
+            height: 60px;
+        }
+
+        .dark .mobile-nav {
+            background: #1f2937;
+            border-top-color: #374151;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-nav {
+                display: flex;
+            }
+
+            main {
+                padding-bottom: 70px;
+            }
+        }
+
+        /* PWA install prompt */
+        .pwa-install {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            max-width: 90%;
+            width: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .pwa-install {
+                bottom: 80px;
+                width: calc(100% - 2rem);
+            }
+        }
+
+        /* Glass effect */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .dark .glass-effect {
+            background: rgba(31, 41, 55, 0.95);
+        }
+
+        /* Notification badge */
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            background: #ef4444;
+            color: white;
+            border-radius: 9px;
+            padding: 0 4px;
+            border: 2px solid white;
+        }
+
+        .dark .notification-badge {
+            border-color: #1f2937;
+        }
+
+        /* Features grid scroll */
+        .features-scroll {
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .features-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .feature-item {
+            scroll-snap-align: start;
+            flex-shrink: 0;
+        }
+
+        /* PC Sidebar */
+        .pc-sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            bottom: 0;
+            width: 280px;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            overflow-y: auto;
+            z-index: 30;
+        }
+
+        .pc-sidebar.collapsed {
+            width: 80px;
+        }
+
+        .pc-sidebar.hidden {
+            transform: translateX(-100%);
+            width: 0;
+        }
+
+        .dark .pc-sidebar {
+            background: #1f2937;
+            border-right-color: #374151;
+        }
+
+        .sidebar-content {
+            opacity: 1;
+        }
+
+        .pc-sidebar.collapsed .sidebar-content {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pc-sidebar.hidden .sidebar-content {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Main content layout based on authentication */
+        body.logged-in main {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+        }
+
+        body.logged-in main.sidebar-collapsed {
+            margin-left: 80px;
+            width: calc(100% - 80px);
+        }
+
+        body.logged-in main.sidebar-hidden {
+            margin-left: 0;
+            width: 100%;
+        }
+
+        body.not-logged-in main {
+            margin-left: 0;
+            width: 100%;
+        }
+
+        /* Desktop sidebar behavior */
+        @media (min-width: 1024px) {
+            .pc-sidebar {
+                transform: translateX(0);
+            }
+            .pc-sidebar.hidden {
+                transform: translateX(-100%);
+                width: 0;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 {% if user.is_authenticated %}logged-in{% else %}not-logged-in{% endif %}"
+      x-data="{
+    darkMode: localStorage.getItem('darkMode') === 'true',
+    mobileMenuOpen: false,
+    featuresBarOpen: false,
+    showInstallPrompt: false,
+    deferredPrompt: null,
+    sidebarCollapsed: localStorage.getItem('sidebarCollapsed') === 'true',
+    sidebarHidden: localStorage.getItem('sidebarHidden') === 'true'
+}" x-init="
+    $watch('darkMode', val => {
+        localStorage.setItem('darkMode', val);
+        if(val) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    });
+
+    $watch('sidebarCollapsed', val => {
+        localStorage.setItem('sidebarCollapsed', val);
+        updateSidebarState();
+    });
+
+    $watch('sidebarHidden', val => {
+        localStorage.setItem('sidebarHidden', val);
+        updateSidebarState();
+    });
+
+    function updateSidebarState() {
+        const main = document.querySelector('main');
+        const sidebar = document.querySelector('.pc-sidebar');
+
+        if(!sidebar) return;
+
+        if(sidebarHidden) {
+            main.classList.add('sidebar-hidden');
+            main.classList.remove('sidebar-collapsed');
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('collapsed');
+        } else if(sidebarCollapsed) {
+            main.classList.add('sidebar-collapsed');
+            main.classList.remove('sidebar-hidden');
+            sidebar.classList.add('collapsed');
+            sidebar.classList.remove('hidden');
+        } else {
+            main.classList.remove('sidebar-hidden', 'sidebar-collapsed');
+            sidebar.classList.remove('hidden', 'collapsed');
+        }
+    }
+
+    if(darkMode) {
+        document.documentElement.classList.add('dark');
+    }
+
+    // Initialize sidebar state
+    updateSidebarState();
+
+    // PWA install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if(!localStorage.getItem('pwaInstallDismissed')) {
+            showInstallPrompt = true;
+        }
+    });
+" @click.away="mobileMenuOpen = false">
+
+<!-- Header/Navbar -->
+<header class="sticky top-0 z-40 glass-effect border-b border-gray-200 dark:border-gray-700">
+    <nav class="container mx-auto px-4 h-16">
+        <div class="flex items-center justify-between h-full">
+            <!-- Left Side - Logo and Desktop Sidebar Controls -->
+            <div class="flex items-center gap-3">
+                <!-- Desktop Sidebar Controls - Only for authenticated users -->
+                {% if user.is_authenticated %}
+                    <div class="hidden lg:flex items-center gap-1">
+                        <button @click="sidebarHidden = !sidebarHidden"
+                                class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700"
+                                :title="sidebarHidden ? 'Show Sidebar' : 'Hide Sidebar'">
+                            <i class="fas fa-outdent text-gray-600 dark:text-gray-400 text-sm"></i>
+                        </button>
+                        <button x-show="!sidebarHidden"
+                                @click="sidebarCollapsed = !sidebarCollapsed"
+                                class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 sidebar-toggle-btn"
+                                :title="sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'">
+                            <i class="fas fa-chevron-left text-gray-600 dark:text-gray-400 text-sm"></i>
+                        </button>
+                    </div>
+                {% endif %}
+
+                <!-- Logo -->
+                <a href="{% url 'home' %}" class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary-600/30">
+                        <span class="text-white font-bold text-lg">JP</span>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900 dark:text-white hidden sm:inline">MCQ Platform</span>
+                </a>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden lg:flex items-center gap-1">
+                <a href="{% url 'category_list' %}" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg font-medium">
+                    Categories
+                </a>
+                <a href="{% url 'contest_list' %}" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg font-medium">
+                    Contests
+                </a>
+                <a href="{% url 'model_test_list' %}" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg font-medium">
+                    Model Tests
+                </a>
+                <a href="{% url 'practice_home' %}" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg font-medium">
+                    Practice
+                </a>
+                <a href="{% url 'pricing' %}" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg font-medium">
+                    Pricing
+                </a>
+            </div>
+
+            <!-- Right Side Actions -->
+            <div class="flex items-center gap-2">
+                <!-- Dark Mode Toggle -->
+                <button @click="darkMode = !darkMode"
+                        class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <i :class="darkMode ? 'fas fa-sun text-accent-400' : 'fas fa-moon text-gray-600 dark:text-gray-400'" class="text-lg"></i>
+                </button>
+
+                {% if user.is_authenticated %}
+                    <!-- Notifications -->
+                    <button class="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <i class="fas fa-bell text-lg text-gray-600 dark:text-gray-400"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+
+                    <!-- User Menu -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
+                            {% if user.profile_picture and user.profile_picture.url %}
+                                <img src="{{ user.profile_picture.url }}"
+                                     alt="{{ user.username }}"
+                                     class="w-8 h-8 rounded-lg object-cover ring-2 ring-gray-200 dark:ring-gray-700">
+                            {% else %}
+                                <div class="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center ring-2 ring-gray-200 dark:ring-gray-700">
+                                    <span class="text-white font-semibold text-sm">{{ user.username|first|upper }}</span>
+                                </div>
+                            {% endif %}
+                        </button>
+
+                        <!-- Dropdown -->
+                        <div x-show="open"
+                             @click.away="open = false"
+                             class="absolute right-0 mt-2 w-72 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 py-2 z-50">
+                            <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+                                <p class="text-sm font-bold text-gray-900 dark:text-white">{{ user.get_full_name|default:user.username }}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ user.email }}</p>
+                            </div>
+
+                            <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <div class="w-9 h-9 flex items-center justify-center bg-primary-50 dark:bg-primary-900/30 rounded-lg">
+                                    <i class="fas fa-home text-primary-600 dark:text-primary-400"></i>
+                                </div>
+                                <span class="text-sm font-medium">Dashboard</span>
+                            </a>
+                            <a href="{% url 'profile' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <div class="w-9 h-9 flex items-center justify-center bg-blue-50 dark:bg-blue-900/30 rounded-lg">
+                                    <i class="fas fa-user text-blue-600 dark:text-blue-400"></i>
+                                </div>
+                                <span class="text-sm font-medium">Profile</span>
+                            </a>
+                            <a href="{% url 'wallet' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <div class="w-9 h-9 flex items-center justify-center bg-accent-50 dark:bg-accent-900/30 rounded-lg">
+                                    <i class="fas fa-wallet text-accent-600 dark:text-accent-400"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <span class="text-sm font-medium">Wallet</span>
+                                </div>
+                                <span class="text-xs bg-accent-100 dark:bg-accent-900/50 text-accent-700 dark:text-accent-300 px-2 py-1 rounded-lg font-bold">
+                                        {{ user.wallet }}
+                                    </span>
+                            </a>
+                            <a href="{% url 'subscription_plans' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <div class="w-9 h-9 flex items-center justify-center bg-purple-50 dark:bg-purple-900/30 rounded-lg">
+                                    <i class="fas fa-crown text-purple-600 dark:text-purple-400"></i>
+                                </div>
+                                <span class="text-sm font-medium">Subscription</span>
+                            </a>
+
+                            <div class="border-t border-gray-200 dark:border-gray-700 my-2"></div>
+
+                            <form method="POST" action="{% url 'account_logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full flex items-center gap-3 px-4 py-2.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20">
+                                    <div class="w-9 h-9 flex items-center justify-center bg-red-50 dark:bg-red-900/30 rounded-lg">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">Logout</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'account_login' %}" class="px-5 py-2.5 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-xl font-semibold text-sm">
+                        Login
+                    </a>
+                    <a href="{% url 'account_signup' %}" class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold shadow-lg shadow-primary-600/30 text-sm">
+                        Sign Up
+                    </a>
+                {% endif %}
+
+                <!-- Mobile Menu Toggle -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <i :class="mobileMenuOpen ? 'fas fa-times' : 'fas fa-bars'" class="text-lg text-gray-600 dark:text-gray-400"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div x-show="mobileMenuOpen"
+             @click.away="mobileMenuOpen = false"
+             class="lg:hidden absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 py-2 mx-4 z-50">
+            <!-- Mobile Menu Header -->
+            <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+                <p class="text-sm font-bold text-gray-900 dark:text-white">Navigation Menu</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Quick access to all sections</p>
+            </div>
+
+            <!-- Mobile Menu Items -->
+            <a href="{% url 'category_list' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <div class="w-9 h-9 flex items-center justify-center bg-primary-50 dark:bg-primary-900/30 rounded-lg">
+                    <i class="fas fa-th-large text-primary-600 dark:text-primary-400"></i>
+                </div>
+                <span class="text-sm font-medium">Categories</span>
+            </a>
+            <a href="{% url 'contest_list' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <div class="w-9 h-9 flex items-center justify-center bg-accent-50 dark:bg-accent-900/30 rounded-lg">
+                    <i class="fas fa-trophy text-accent-600 dark:text-accent-400"></i>
+                </div>
+                <span class="text-sm font-medium">Contests</span>
+            </a>
+            <a href="{% url 'model_test_list' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <div class="w-9 h-9 flex items-center justify-center bg-blue-50 dark:bg-blue-900/30 rounded-lg">
+                    <i class="fas fa-file-alt text-blue-600 dark:text-blue-400"></i>
+                </div>
+                <span class="text-sm font-medium">Model Tests</span>
+            </a>
+            <a href="{% url 'practice_home' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <div class="w-9 h-9 flex items-center justify-center bg-green-50 dark:bg-green-900/30 rounded-lg">
+                    <i class="fas fa-pencil-alt text-green-600 dark:text-green-400"></i>
+                </div>
+                <span class="text-sm font-medium">Practice</span>
+            </a>
+            <a href="{% url 'pricing' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <div class="w-9 h-9 flex items-center justify-center bg-purple-50 dark:bg-purple-900/30 rounded-lg">
+                    <i class="fas fa-tag text-purple-600 dark:text-purple-400"></i>
+                </div>
+                <span class="text-sm font-medium">Pricing</span>
+            </a>
+
+            <div class="border-t border-gray-200 dark:border-gray-700 my-2"></div>
+
+            <!-- Additional Links -->
+            <a href="{% url 'about_us' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <div class="w-9 h-9 flex items-center justify-center bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                    <i class="fas fa-info-circle text-gray-600 dark:text-gray-400"></i>
+                </div>
+                <span class="text-sm font-medium">About Us</span>
+            </a>
+            <a href="{% url 'contact_us' %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <div class="w-9 h-9 flex items-center justify-center bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                    <i class="fas fa-envelope text-gray-600 dark:text-gray-400"></i>
+                </div>
+                <span class="text-sm font-medium">Contact</span>
+            </a>
+        </div>
+    </nav>
+</header>
+
+<!-- PC Sidebar - Only for authenticated users on desktop -->
+{% if user.is_authenticated %}
+    <div class="pc-sidebar hidden lg:block" :class="{ 'collapsed': sidebarCollapsed, 'hidden': sidebarHidden }">
+        <div class="p-6">
+            <!-- Sidebar Header -->
+            <div class="flex items-center gap-3 mb-8" :class="{ 'justify-center': sidebarCollapsed }">
+                <div x-show="!sidebarCollapsed">
+                    <h3 class="font-bold text-gray-900 dark:text-white text-sm">MCQ Platform</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">All Features</p>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="space-y-6">
+                <!-- Practice Section -->
+                <div x-show="!sidebarCollapsed">
+                    <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Practice & Learning</h4>
+                </div>
+                <div class="space-y-1">
+                    <a href="{% url 'practice_home' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-primary-100 dark:bg-primary-900/30 rounded-lg group-hover:bg-primary-200 dark:group-hover:bg-primary-800/30">
+                            <i class="fas fa-pencil-alt text-primary-600 dark:text-primary-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">Practice Mode</span>
+                    </a>
+                    <a href="{% url 'category_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 rounded-lg group-hover:bg-blue-200 dark:group-hover:bg-blue-800/30">
+                            <i class="fas fa-th-large text-blue-600 dark:text-blue-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">Categories</span>
+                    </a>
+                    <a href="{% url 'model_test_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-green-100 dark:bg-green-900/30 rounded-lg group-hover:bg-green-200 dark:group-hover:bg-green-800/30">
+                            <i class="fas fa-file-alt text-green-600 dark:text-green-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">Model Tests</span>
+                    </a>
+                </div>
+
+                <!-- Competition Section -->
+                <div x-show="!sidebarCollapsed">
+                    <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Competition</h4>
+                </div>
+                <div class="space-y-1">
+                    <a href="{% url 'contest_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-accent-100 dark:bg-accent-900/30 rounded-lg group-hover:bg-accent-200 dark:group-hover:bg-accent-800/30">
+                            <i class="fas fa-trophy text-accent-600 dark:text-accent-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">Contests</span>
+                    </a>
+                    <a href="{% url 'one_vs_one_home' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-900/30 rounded-lg group-hover:bg-purple-200 dark:group-hover:bg-purple-800/30">
+                            <i class="fas fa-users text-purple-600 dark:text-purple-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">1 vs 1 Battle</span>
+                    </a>
+                    <a href="{% url 'leaderboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-pink-100 dark:bg-pink-900/30 rounded-lg group-hover:bg-pink-200 dark:group-hover:bg-pink-800/30">
+                            <i class="fas fa-medal text-pink-600 dark:text-pink-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">Leaderboard</span>
+                    </a>
+                </div>
+
+                <!-- Analytics & Tools -->
+                <div x-show="!sidebarCollapsed">
+                    <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Analytics & Tools</h4>
+                </div>
+                <div class="space-y-1">
+                    <a href="{% url 'analytics_dashboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-indigo-100 dark:bg-indigo-900/30 rounded-lg group-hover:bg-indigo-200 dark:group-hover:bg-indigo-800/30">
+                            <i class="fas fa-chart-bar text-indigo-600 dark:text-indigo-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">Analytics</span>
+                    </a>
+                    <a href="{% url 'resume_dashboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-orange-100 dark:bg-orange-900/30 rounded-lg group-hover:bg-orange-200 dark:group-hover:bg-orange-800/30">
+                            <i class="fas fa-file-pdf text-orange-600 dark:text-orange-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">Resume Builder</span>
+                    </a>
+                </div>
+
+                <!-- Account Section -->
+                <div x-show="!sidebarCollapsed">
+                    <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Account</h4>
+                </div>
+                <div class="space-y-1">
+                    <a href="{% url 'wallet' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-emerald-100 dark:bg-emerald-900/30 rounded-lg group-hover:bg-emerald-200 dark:group-hover:bg-emerald-800/30">
+                            <i class="fas fa-wallet text-emerald-600 dark:text-emerald-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">Wallet</span>
+                        <span class="text-xs bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded-lg font-bold ml-auto" x-show="!sidebarCollapsed">
+                        {{ user.wallet }}
+                    </span>
+                    </a>
+                    <a href="{% url 'subscription_plans' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 group" :class="{ 'justify-center': sidebarCollapsed }">
+                        <div class="w-8 h-8 flex items-center justify-center bg-yellow-100 dark:bg-yellow-900/30 rounded-lg group-hover:bg-yellow-200 dark:group-hover:bg-yellow-800/30">
+                            <i class="fas fa-crown text-yellow-600 dark:text-yellow-400" :class="{ 'text-lg': sidebarCollapsed, 'text-sm': !sidebarCollapsed }"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300" x-show="!sidebarCollapsed">Subscription</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Messages/Alerts -->
+{% if messages %}
+    <div class="container mx-auto px-4 mt-4 space-y-2" x-data="{ alerts: [] }" x-init="
+            alerts = {{ messages|length }};
+            setTimeout(() => {
+                alerts.forEach((_, index) => {
+                    setTimeout(() => {
+                        if(document.querySelectorAll('.alert-item')[index]) {
+                            document.querySelectorAll('.alert-item')[index].style.display = 'none';
+                        }
+                    }, 5000 + (index * 500));
+                });
+            }, 100);
+        ">
+        {% for message in messages %}
+            <div class="alert-item flex items-center gap-3 p-4 rounded-2xl shadow-lg border {% if message.tags == 'error' %}bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800{% elif message.tags == 'success' %}bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800{% elif message.tags == 'warning' %}bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800{% else %}bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800{% endif %}" x-data="{ show: true }" x-show="show">
+                <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-xl {% if message.tags == 'error' %}bg-red-100 dark:bg-red-900/30{% elif message.tags == 'success' %}bg-green-100 dark:bg-green-900/30{% elif message.tags == 'warning' %}bg-yellow-100 dark:bg-yellow-900/30{% else %}bg-blue-100 dark:bg-blue-900/30{% endif %}">
+                    <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle text-red-600 dark:text-red-400{% elif message.tags == 'success' %}fa-check-circle text-green-600 dark:text-green-400{% elif message.tags == 'warning' %}fa-exclamation-triangle text-yellow-600 dark:text-yellow-400{% else %}fa-info-circle text-blue-600 dark:text-blue-400{% endif %}"></i>
+                </div>
+                <p class="flex-1 text-sm font-medium {% if message.tags == 'error' %}text-red-800 dark:text-red-200{% elif message.tags == 'success' %}text-green-800 dark:text-green-200{% elif message.tags == 'warning' %}text-yellow-800 dark:text-yellow-200{% else %}text-blue-800 dark:text-blue-200{% endif %}">
+                    {{ message }}
+                </p>
+                <button @click="show = false" class="flex-shrink-0 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-black/20 rounded-lg">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Main Content -->
+<main class="min-h-screen">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Mobile Bottom Navigation - Only show on mobile for authenticated users -->
+{% if user.is_authenticated %}
+    <div class="mobile-nav lg:hidden items-center justify-around px-2">
+        <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 py-2 px-3 rounded-xl {% if request.resolver_match.url_name == 'dashboard' %}text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30{% else %}text-gray-600 dark:text-gray-400{% endif %}">
+            <i class="fas fa-home text-xl"></i>
+            <span class="text-xs font-semibold">Home</span>
+        </a>
+        <a href="{% url 'category_list' %}" class="flex flex-col items-center justify-center gap-1 py-2 px-3 rounded-xl {% if 'category' in request.path %}text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30{% else %}text-gray-600 dark:text-gray-400{% endif %}">
+            <i class="fas fa-th-large text-xl"></i>
+            <span class="text-xs font-semibold">Categories</span>
+        </a>
+        <button @click="featuresBarOpen = !featuresBarOpen"
+                class="flex flex-col items-center justify-center gap-1 relative"
+                :class="featuresBarOpen ?
+                       'text-primary-600 dark:text-primary-400' :
+                       'text-gray-600 dark:text-gray-400'">
+            <!-- iPhone-style circular button -->
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-600/30 mb-1"
+                 :class="featuresBarOpen ? 'ring-4 ring-primary-200 dark:ring-primary-800 scale-110' : ''">
+                <i class="fas text-white text-lg" :class="featuresBarOpen ? 'fa-times' : 'fa-plus'"></i>
+            </div>
+            <span class="text-xs font-semibold">Features</span>
+        </button>
+        <a href="{% url 'contest_list' %}" class="flex flex-col items-center justify-center gap-1 py-2 px-3 rounded-xl {% if 'contest' in request.path %}text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30{% else %}text-gray-600 dark:text-gray-400{% endif %}">
+            <i class="fas fa-trophy text-xl"></i>
+            <span class="text-xs font-semibold">Contests</span>
+        </a>
+        <a href="{% url 'profile' %}" class="flex flex-col items-center justify-center gap-1 py-2 px-3 rounded-xl {% if 'profile' in request.path %}text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30{% else %}text-gray-600 dark:text-gray-400{% endif %}">
+            <i class="fas fa-user text-xl"></i>
+            <span class="text-xs font-semibold">Profile</span>
+        </a>
+    </div>
+{% endif %}
+
+<!-- Mobile Features Bar - Only show on mobile for authenticated users -->
+{% if user.is_authenticated %}
+    <div class="mobile-features-bar lg:hidden" :class="{ 'active': featuresBarOpen }">
+        <div class="p-3">
+
+            <div class="features-scroll gap-3 pb-2">
+                <a href="{% url 'practice_home' %}" class="feature-item flex flex-col items-center gap-2 p-3 bg-primary-50 dark:bg-primary-900/30 rounded-xl min-w-[90px]">
+                    <div class="w-12 h-12 flex items-center justify-center bg-primary-600 rounded-xl">
+                        <i class="fas fa-pencil-alt text-white"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-900 dark:text-white text-center">Practice</span>
+                </a>
+                <a href="{% url 'one_vs_one_home' %}" class="feature-item flex flex-col items-center gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl min-w-[90px]">
+                    <div class="w-12 h-12 flex items-center justify-center bg-blue-600 rounded-xl">
+                        <i class="fas fa-users text-white"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-900 dark:text-white text-center">1 vs 1</span>
+                </a>
+                <a href="{% url 'model_test_list' %}" class="feature-item flex flex-col items-center gap-2 p-3 bg-purple-50 dark:bg-purple-900/30 rounded-xl min-w-[90px]">
+                    <div class="w-12 h-12 flex items-center justify-center bg-purple-600 rounded-xl">
+                        <i class="fas fa-file-alt text-white"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-900 dark:text-white text-center">Tests</span>
+                </a>
+                <a href="{% url 'analytics_dashboard' %}" class="feature-item flex flex-col items-center gap-2 p-3 bg-green-50 dark:bg-green-900/30 rounded-xl min-w-[90px]">
+                    <div class="w-12 h-12 flex items-center justify-center bg-green-600 rounded-xl">
+                        <i class="fas fa-chart-bar text-white"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-900 dark:text-white text-center">Analytics</span>
+                </a>
+                <a href="{% url 'resume_dashboard' %}" class="feature-item flex flex-col items-center gap-2 p-3 bg-orange-50 dark:bg-orange-900/30 rounded-xl min-w-[90px]">
+                    <div class="w-12 h-12 flex items-center justify-center bg-orange-600 rounded-xl">
+                        <i class="fas fa-file-pdf text-white"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-900 dark:text-white text-center">Resume</span>
+                </a>
+                <a href="{% url 'leaderboard' %}" class="feature-item flex flex-col items-center gap-2 p-3 bg-pink-50 dark:bg-pink-900/30 rounded-xl min-w-[90px]">
+                    <div class="w-12 h-12 flex items-center justify-center bg-pink-600 rounded-xl">
+                        <i class="fas fa-medal text-white"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-900 dark:text-white text-center">Ranks</span>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Footer -->
+<footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-20">
+    <div class="container mx-auto px-4 py-12">
+        <div class="grid md:grid-cols-4 gap-8 mb-8">
+            <!-- Brand -->
+            <div>
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-primary-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary-600/30">
+                        <span class="text-white font-bold text-xl">JP</span>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900 dark:text-white">MCQ Platform</span>
+                </div>
+                <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">
+                    Master your skills with our comprehensive MCQ-based learning platform.
+                </p>
+                <div class="flex gap-2">
+                    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-primary-600 hover:text-white dark:hover:bg-primary-600">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-primary-600 hover:text-white dark:hover:bg-primary-600">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-primary-600 hover:text-white dark:hover:bg-primary-600">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-primary-600 hover:text-white dark:hover:bg-primary-600">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div>
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4">Quick Links</h3>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="{% url 'about_us' %}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">About Us</a></li>
+                    <li><a href="{% url 'contact_us' %}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Contact</a></li>
+                    <li><a href="{% url 'faq' %}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">FAQ</a></li>
+                    <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Blog</a></li>
+                </ul>
+            </div>
+
+            <!-- Features -->
+            <div>
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4">Features</h3>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="{% url 'category_list' %}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Categories</a></li>
+                    <li><a href="{% url 'contest_list' %}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Contests</a></li>
+                    <li><a href="{% url 'model_test_list' %}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Model Tests</a></li>
+                    <li><a href="{% url 'resume_dashboard' %}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Resume Builder</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact Info -->
+            <div>
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4">Contact Info</h3>
+                <ul class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+                    <li class="flex items-start gap-3">
+                        <i class="fas fa-map-marker-alt mt-1 text-primary-600 dark:text-primary-400"></i>
+                        <span>123 Learning Street, Dhaka, Bangladesh</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <i class="fas fa-phone text-primary-600 dark:text-primary-400"></i>
+                        <span>+880 1234-567890</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <i class="fas fa-envelope text-primary-600 dark:text-primary-400"></i>
+                        <span>support@jpmcq.com</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-200 dark:border-gray-700 pt-8 text-center text-sm text-gray-600 dark:text-gray-400">
+            <p>&copy; 2024 JP MCQ Platform. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Back to Top Button -->
+<button x-data="{ show: false }"
+        @scroll.window="show = window.pageYOffset > 500"
+        x-show="show"
+        @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
+        class="fixed bottom-24 right-4 md:bottom-8 w-12 h-12 bg-primary-600 hover:bg-primary-700 text-white rounded-xl shadow-lg shadow-primary-600/30 flex items-center justify-center z-50">
+    <i class="fas fa-arrow-up"></i>
+</button>
+
+{% block extra_js %}{% endblock %}
+
+<!-- Service Worker Registration -->
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/static/sw.js')
+            .then(reg => console.log('Service Worker registered'))
+            .catch(err => console.log('Service Worker registration failed'));
+    }
+</script>
+</body>
+</html>

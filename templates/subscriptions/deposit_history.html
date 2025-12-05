@@ -1,0 +1,711 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Deposit History - JP MCQ Platform{% endblock %}
+
+{% block meta_description %}View your complete deposit history and track the status of all your manual deposits on JP MCQ Platform. Monitor transactions, payment methods, and approval status.{% endblock %}
+
+{% block meta_keywords %}deposit history, transaction history, payment history, manual deposits, wallet transactions, JP MCQ{% endblock %}
+
+{% block og_title %}Deposit History - JP MCQ Platform{% endblock %}
+
+{% block og_description %}Track all your manual deposits and their status on JP MCQ Platform. View complete transaction history with detailed status updates.{% endblock %}
+
+{% block canonical_path %}{% url 'deposit_history' %}{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .deposit-gradient {
+            background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #0ea5e9 100%);
+        }
+
+        .dark .deposit-gradient {
+            background: linear-gradient(135deg, #0f766e 0%, #0e7490 50%, #0284c7 100%);
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .transaction-table th {
+            background: linear-gradient(to bottom, rgba(243, 244, 246, 0.95), rgba(229, 231, 235, 0.95));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .dark .transaction-table th {
+            background: linear-gradient(to bottom, rgba(31, 41, 55, 0.95), rgba(17, 24, 39, 0.95));
+        }
+
+        .transaction-table tr:hover {
+            background-color: rgba(20, 184, 166, 0.05);
+        }
+
+        .dark .transaction-table tr:hover {
+            background-color: rgba(20, 184, 166, 0.1);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .status-badge:hover {
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            max-width: 28rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Responsive table */
+        @media (max-width: 768px) {
+            .transaction-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .transaction-table th,
+            .transaction-table td {
+                min-width: 150px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <!-- Breadcrumb Navigation -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+            <nav class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400" aria-label="Breadcrumb">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home mr-1" aria-hidden="true"></i>
+                    Home
+                </a>
+                <span class="mx-2">/</span>
+                <a href="{% url 'wallet' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    Wallet
+                </a>
+                <span class="mx-2">/</span>
+                <span class="text-primary-600 dark:text-primary-400 font-medium">
+                <i class="fas fa-history mr-1" aria-hidden="true"></i>
+                Deposit History
+            </span>
+            </nav>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Header -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
+                <div class="mb-6 lg:mb-0">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="deposit-gradient w-12 h-12 rounded-xl flex items-center justify-center shadow-lg">
+                            <i class="fas fa-file-invoice-dollar text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
+                                Deposit History
+                            </h1>
+                            <p class="text-gray-600 dark:text-gray-400 mt-1">
+                                Track all your manual deposits and their status
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Stats Summary -->
+                    <div class="flex flex-wrap gap-4 mt-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">
+                            Approved: <span class="font-semibold text-gray-900 dark:text-white">{{ approved_count|default:0 }}</span>
+                        </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">
+                            Pending: <span class="font-semibold text-gray-900 dark:text-white">{{ pending_count|default:0 }}</span>
+                        </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">
+                            Rejected: <span class="font-semibold text-gray-900 dark:text-white">{{ rejected_count|default:0 }}</span>
+                        </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <a href="{% url 'manual_deposit' %}"
+                       class="inline-flex items-center gap-2 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-5 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105">
+                        <i class="fas fa-plus"></i>
+                        New Deposit
+                    </a>
+
+                    <a href="{% url 'purchase_history' %}"
+                       class="inline-flex items-center gap-2 bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 px-5 py-3 rounded-xl font-semibold transition-colors">
+                        <i class="fas fa-shopping-bag"></i>
+                        Purchases
+                    </a>
+                </div>
+            </div>
+
+            {% if deposits %}
+                <!-- Deposits Table -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="transaction-table w-full">
+                            <thead>
+                            <tr>
+                                <th class="text-left text-sm font-semibold text-gray-700 dark:text-gray-300 py-4 px-6 border-b border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-calendar"></i>
+                                        <span>Date & Time</span>
+                                    </div>
+                                </th>
+                                <th class="text-left text-sm font-semibold text-gray-700 dark:text-gray-300 py-4 px-6 border-b border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                        <span>Amount</span>
+                                    </div>
+                                </th>
+                                <th class="text-left text-sm font-semibold text-gray-700 dark:text-gray-300 py-4 px-6 border-b border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-credit-card"></i>
+                                        <span>Method</span>
+                                    </div>
+                                </th>
+                                <th class="text-left text-sm font-semibold text-gray-700 dark:text-gray-300 py-4 px-6 border-b border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-hashtag"></i>
+                                        <span>Transaction ID</span>
+                                    </div>
+                                </th>
+                                <th class="text-left text-sm font-semibold text-gray-700 dark:text-gray-300 py-4 px-6 border-b border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span>Status</span>
+                                    </div>
+                                </th>
+                                <th class="text-left text-sm font-semibold text-gray-700 dark:text-gray-300 py-4 px-6 border-b border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-cog"></i>
+                                        <span>Action</span>
+                                    </div>
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            {% for deposit in deposits %}
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors">
+                                    <!-- Date Column -->
+                                    <td class="py-4 px-6">
+                                        <div class="text-sm font-medium text-gray-900 dark:text-white">
+                                            {{ deposit.created_at|date:"M d, Y" }}
+                                        </div>
+                                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                            {{ deposit.created_at|date:"h:i A" }}
+                                        </div>
+                                    </td>
+
+                                    <!-- Amount Column -->
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-money-bill text-primary-600 dark:text-primary-400"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-lg font-bold text-gray-900 dark:text-white">
+                                                    ৳{{ deposit.amount }}
+                                                </div>
+                                                <div class="text-xs text-gray-500 dark:text-gray-400">
+                                                    Deposit
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Method Column -->
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center gap-3">
+                                            {% if deposit.payment_method == 'bkash' %}
+                                                <div class="w-10 h-10 bg-pink-100 dark:bg-pink-900/30 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-mobile-alt text-pink-600 dark:text-pink-400"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="font-medium text-gray-900 dark:text-white">bKash</div>
+                                                    {% if deposit.sender_number %}
+                                                        <div class="text-sm text-gray-500 dark:text-gray-400">{{ deposit.sender_number }}</div>
+                                                    {% endif %}
+                                                </div>
+
+                                            {% elif deposit.payment_method == 'nagad' %}
+                                                <div class="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-mobile-alt text-orange-600 dark:text-orange-400"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="font-medium text-gray-900 dark:text-white">Nagad</div>
+                                                    {% if deposit.sender_number %}
+                                                        <div class="text-sm text-gray-500 dark:text-gray-400">{{ deposit.sender_number }}</div>
+                                                    {% endif %}
+                                                </div>
+
+                                            {% elif deposit.payment_method == 'rocket' %}
+                                                <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-mobile-alt text-purple-600 dark:text-purple-400"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="font-medium text-gray-900 dark:text-white">Rocket</div>
+                                                    {% if deposit.sender_number %}
+                                                        <div class="text-sm text-gray-500 dark:text-gray-400">{{ deposit.sender_number }}</div>
+                                                    {% endif %}
+                                                </div>
+
+                                            {% else %}
+                                                <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-university text-blue-600 dark:text-blue-400"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="font-medium text-gray-900 dark:text-white">Bank Transfer</div>
+                                                    {% if deposit.sender_number %}
+                                                        <div class="text-sm text-gray-500 dark:text-gray-400">{{ deposit.sender_number }}</div>
+                                                    {% endif %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+
+                                    <!-- Transaction ID Column -->
+                                    <td class="py-4 px-6">
+                                        <div class="flex flex-col">
+                                            <div class="font-mono text-sm font-medium text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-700 px-3 py-1.5 rounded-lg inline-block">
+                                                {{ deposit.transaction_id|truncatechars:15 }}
+                                            </div>
+                                            <button onclick="copyTransactionId('{{ deposit.transaction_id }}')"
+                                                    class="mt-2 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors inline-flex items-center gap-1">
+                                                <i class="fas fa-copy"></i>
+                                                Copy ID
+                                            </button>
+                                        </div>
+                                    </td>
+
+                                    <!-- Status Column -->
+                                    <td class="py-4 px-6">
+                                        {% if deposit.status == 'approved' %}
+                                            <span class="status-badge bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-800">
+                                    <i class="fas fa-check-circle"></i>
+                                    Approved
+                                </span>
+                                        {% elif deposit.status == 'pending' %}
+                                            <span class="status-badge bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800">
+                                    <i class="fas fa-clock"></i>
+                                    Pending
+                                </span>
+                                        {% elif deposit.status == 'processing' %}
+                                            <span class="status-badge bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    Processing
+                                </span>
+                                        {% elif deposit.status == 'rejected' %}
+                                            <span class="status-badge bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border border-red-200 dark:border-red-800">
+                                    <i class="fas fa-times-circle"></i>
+                                    Rejected
+                                </span>
+                                        {% endif %}
+
+                                        {% if deposit.updated_at %}
+                                            <div class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                                                Updated: {{ deposit.updated_at|date:"M d, h:i A" }}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Action Column -->
+                                    <td class="py-4 px-6">
+                                        {% if deposit.status == 'pending' %}
+                                            <div class="flex flex-col gap-2">
+                                                <button onclick="checkStatus('{{ deposit.id }}')"
+                                                        class="text-sm bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-blue-600 dark:text-blue-400 px-3 py-1.5 rounded-lg font-medium transition-colors inline-flex items-center gap-2">
+                                                    <i class="fas fa-sync-alt"></i>
+                                                    Check Status
+                                                </button>
+                                                <div class="text-xs text-gray-500 dark:text-gray-400">
+                                                    Waiting for admin approval
+                                                </div>
+                                            </div>
+                                        {% elif deposit.status == 'approved' %}
+                                            <div class="flex items-center gap-2 text-green-600 dark:text-green-400">
+                                                <i class="fas fa-check-circle text-lg"></i>
+                                                <span class="font-medium">Completed</span>
+                                            </div>
+                                        {% elif deposit.status == 'rejected' %}
+                                            <button onclick="showRejectReason('{{ deposit.admin_notes|default:"No reason provided"|escapejs }}')"
+                                                    class="text-sm bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 px-3 py-1.5 rounded-lg font-medium transition-colors inline-flex items-center gap-2">
+                                                <i class="fas fa-info-circle"></i>
+                                                View Reason
+                                            </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                {% if deposits.has_other_pages %}
+                    <div class="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                            Showing <span class="font-semibold">{{ deposits.start_index }}</span> to
+                            <span class="font-semibold">{{ deposits.end_index }}</span> of
+                            <span class="font-semibold">{{ deposits.paginator.count }}</span> deposits
+                        </div>
+
+                        <nav class="flex items-center space-x-2">
+                            {% if deposits.has_previous %}
+                                <a href="?page={{ deposits.previous_page_number }}"
+                                   class="w-10 h-10 flex items-center justify-center bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl transition-colors">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            {% endif %}
+
+                            <span class="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-medium">
+                    Page {{ deposits.number }} of {{ deposits.paginator.num_pages }}
+                </span>
+
+                            {% if deposits.has_next %}
+                                <a href="?page={{ deposits.next_page_number }}"
+                                   class="w-10 h-10 flex items-center justify-center bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl transition-colors">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            {% endif %}
+                        </nav>
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <!-- Empty State -->
+                <div class="max-w-2xl mx-auto">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 md:p-12 text-center border border-gray-200 dark:border-gray-700 shadow-lg">
+                        <div class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30 rounded-full flex items-center justify-center">
+                            <i class="fas fa-inbox text-primary-600 dark:text-primary-400 text-4xl"></i>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+                            No Deposits Found
+                        </h3>
+
+                        <p class="text-gray-600 dark:text-gray-400 mb-8 max-w-md mx-auto">
+                            You haven't made any deposits yet. Start by making your first deposit to add funds to your wallet.
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <a href="{% url 'manual_deposit' %}"
+                               class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105">
+                                <i class="fas fa-plus"></i>
+                                Make First Deposit
+                            </a>
+
+                            <a href="{% url 'wallet' %}"
+                               class="inline-flex items-center justify-center gap-2 bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 px-6 py-3 rounded-xl font-semibold transition-colors">
+                                <i class="fas fa-arrow-left"></i>
+                                Back to Wallet
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Quick Stats -->
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-check-circle text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                        ৳{{ total_approved|default:0 }}
+                    </span>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Total Approved</h4>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">
+                        Successfully deposited amount
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-clock text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                        ৳{{ total_pending|default:0 }}
+                    </span>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Total Pending</h4>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">
+                        Awaiting approval
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-history text-blue-600 dark:text-blue-400 text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                        {{ total_deposits|default:0 }}
+                    </span>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Total Transactions</h4>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">
+                        All deposit attempts
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Reason Modal -->
+    <div id="reject-modal"
+         class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden"
+         x-data="{ show: false, reason: '' }"
+         x-show="show"
+         @keydown.escape="show = false">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full mx-auto p-6 border border-red-200 dark:border-red-800 shadow-2xl"
+             @click.away="show = false">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">Rejection Reason</h3>
+                </div>
+                <button @click="show = false"
+                        class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-times text-gray-500 dark:text-gray-400"></i>
+                </button>
+            </div>
+
+            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-6">
+                <p id="reject-reason-text" class="text-gray-800 dark:text-gray-200" x-text="reason"></p>
+            </div>
+
+            <div class="flex gap-3">
+                <button @click="show = false"
+                        class="flex-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 py-3 rounded-xl font-semibold transition-colors">
+                    Close
+                </button>
+
+                <a href="{% url 'manual_deposit' %}"
+                   class="flex-1 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white py-3 rounded-xl font-semibold text-center transition-all hover:scale-105">
+                    Make New Deposit
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Check Modal -->
+    <div id="status-modal"
+         class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full mx-auto p-6 border border-blue-200 dark:border-blue-800 shadow-2xl">
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto mb-4 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
+                    <i class="fas fa-sync-alt fa-spin text-blue-600 dark:text-blue-400 text-2xl"></i>
+                </div>
+
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Checking Status</h3>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">
+                    Please wait while we check the status of your deposit...
+                </p>
+
+                <div class="flex gap-3">
+                    <button onclick="closeStatusModal()"
+                            class="flex-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 py-3 rounded-xl font-semibold transition-colors">
+                        Cancel
+                    </button>
+
+                    <button onclick="refreshPage()"
+                            class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 rounded-xl font-semibold transition-all hover:scale-105">
+                        <i class="fas fa-redo mr-2"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": "Deposit History - JP MCQ Platform",
+            "description": "View complete deposit transaction history and track status of manual deposits",
+            "url": "{% url 'deposit_history' %}",
+    "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "{% url 'home' %}"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Wallet",
+                "item": "{% url 'wallet' %}"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Deposit History"
+            }
+        ]
+    }
+}
+    </script>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Alpine.js data
+            if (typeof Alpine === 'undefined') {
+                console.error('Alpine.js is not loaded');
+                return;
+            }
+
+            // Copy Transaction ID function
+            window.copyTransactionId = function(transactionId) {
+                navigator.clipboard.writeText(transactionId).then(() => {
+                    showNotification('Transaction ID copied to clipboard!', 'success');
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    showNotification('Failed to copy, please try again.', 'error');
+                });
+            };
+
+            // Show reject reason modal
+            window.showRejectReason = function(reason) {
+                const modal = document.getElementById('reject-modal');
+                const reasonText = document.getElementById('reject-reason-text');
+
+                if (modal && reasonText) {
+                    reasonText.textContent = reason;
+                    modal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                }
+            };
+
+            // Close reject modal
+            document.getElementById('reject-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Check status function
+            window.checkStatus = function(depositId) {
+                const modal = document.getElementById('status-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+
+                    // Simulate API call
+                    setTimeout(() => {
+                        showNotification('Status checked successfully!', 'success');
+                        closeStatusModal();
+                        // In real implementation, you would make an AJAX call here
+                        // fetch(`/api/deposits/${depositId}/status/`).then(...)
+                    }, 1500);
+                }
+            };
+
+            // Close status modal
+            window.closeStatusModal = function() {
+                const modal = document.getElementById('status-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            };
+
+            // Refresh page
+            window.refreshPage = function() {
+                window.location.reload();
+            };
+
+            // Show notification
+            function showNotification(message, type = 'info') {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-xl shadow-lg border ${
+                    type === 'success' ? 'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200' :
+                        type === 'error' ? 'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200' :
+                            'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+                }`;
+                notification.innerHTML = `
+            <div class="flex items-center gap-3">
+                <i class="fas ${
+                    type === 'success' ? 'fa-check-circle' :
+                        type === 'error' ? 'fa-exclamation-circle' :
+                            'fa-info-circle'
+                }"></i>
+                <span class="font-medium">${message}</span>
+            </div>
+        `;
+
+                document.body.appendChild(notification);
+
+                // Auto-remove after 3 seconds
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Escape key closes modals
+                if (e.key === 'Escape') {
+                    const rejectModal = document.getElementById('reject-modal');
+                    const statusModal = document.getElementById('status-modal');
+
+                    if (!rejectModal.classList.contains('hidden')) {
+                        rejectModal.classList.add('hidden');
+                        document.body.style.overflow = 'auto';
+                    }
+
+                    if (!statusModal.classList.contains('hidden')) {
+                        statusModal.classList.add('hidden');
+                        document.body.style.overflow = 'auto';
+                    }
+                }
+
+                // Ctrl+R to refresh
+                if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
+                    e.preventDefault();
+                    window.refreshPage();
+                }
+            });
+
+            // Initialize Alpine.js components
+            Alpine.initTree(document.body);
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Weak Areas Report - JPapp{% endblock %}
+
+{% block description %}Identify and improve your weak areas with detailed performance analysis on JPapp MCQ learning platform.{% endblock %}
+
+{% block keywords %}weak areas, performance analysis, improvement, MCQ analytics, learning insights{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-8" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                            <a href="{% url 'analytics_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Analytics</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                            <span class="text-primary-400">Weak Areas</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8 text-center">
+                <h1 class="text-3xl font-bold text-gradient mb-2">Weak Areas Report</h1>
+                <p class="text-gray-400">Areas that need your attention for improvement</p>
+            </div>
+
+            {% if weak_areas %}
+                <!-- Weak Areas Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    {% for area in weak_areas %}
+                        <div class="glass-effect rounded-xl p-6 border border-red-500/20 hover:border-red-400/40 transition-all duration-300">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-white mb-2">{{ area.category.name }}</h3>
+                                    <div class="flex items-center mb-2">
+                                        <div class="w-full bg-gray-700 rounded-full h-2 mr-3">
+                                            <div class="bg-gradient-to-r from-red-500 to-orange-500 h-2 rounded-full"
+                                                 style="width: {{ area.accuracy }}%"></div>
+                                        </div>
+                                        <span class="text-red-400 font-medium">{{ area.accuracy|floatformat:1 }}%</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm">{{ area.questions_attempted }} questions attempted</p>
+                                </div>
+                                <div class="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center ml-4">
+                                    <i class="fas fa-exclamation-triangle text-red-400"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <a href="{% url 'category_judge_me_mode' area.category.slug %}"
+                                   class="flex-1 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm text-center transition-colors">
+                                    <i class="fas fa-dumbbell mr-1"></i>Practice
+                                </a>
+                                <a href="{% url 'category_detail' area.category.id %}"
+                                   class="flex-1 glass-light border border-gray-600 hover:border-red-400 text-white px-4 py-2 rounded-lg text-sm text-center transition-all">
+                                    <i class="fas fa-info-circle mr-1"></i>Details
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Improvement Recommendations -->
+                <div class="glass-effect rounded-xl p-6 mb-8">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-lightbulb text-accent-400 mr-3"></i>
+                        Improvement Recommendations
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="border-l-4 border-primary-500 pl-4">
+                            <h3 class="font-semibold text-white mb-2">Focus on Practice</h3>
+                            <p class="text-gray-400 text-sm">Dedicate more time to practicing questions in your weak categories. Consistent practice improves retention.</p>
+                        </div>
+
+                        <div class="border-l-4 border-accent-500 pl-4">
+                            <h3 class="font-semibold text-white mb-2">Review Explanations</h3>
+                            <p class="text-gray-400 text-sm">Always read explanations for incorrect answers to understand the concepts better.</p>
+                        </div>
+
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h3 class="font-semibold text-white mb-2">Use Read Mode</h3>
+                            <p class="text-gray-400 text-sm">Study questions in read mode first before attempting timed tests to build confidence.</p>
+                        </div>
+
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <h3 class="font-semibold text-white mb-2">Set Goals</h3>
+                            <p class="text-gray-400 text-sm">Set weekly accuracy targets for each weak area and track your progress.</p>
+                        </div>
+                    </div>
+                </div>
+
+            {% else %}
+                <!-- No Weak Areas -->
+                <div class="text-center py-16">
+                    <div class="w-24 h-24 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-trophy text-green-400 text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-4">Great Performance!</h2>
+                    <p class="text-gray-400 mb-8">No weak areas identified. You're performing well across all categories.</p>
+                    <a href="{% url 'practice_home' %}"
+                       class="btn-primary text-white px-6 py-3 rounded-lg inline-flex items-center">
+                        <i class="fas fa-plus mr-2"></i>Continue Learning
+                    </a>
+                </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-4 justify-center">
+                <a href="{% url 'analytics_dashboard' %}"
+                   class="glass-effect border border-gray-600 text-white px-6 py-3 rounded-lg inline-flex items-center hover:border-primary-500 transition-all duration-300">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Analytics
+                </a>
+
+                <button onclick="location.reload()"
+                        class="btn-accent text-white px-6 py-3 rounded-lg inline-flex items-center transition-all duration-300">
+                    <i class="fas fa-sync-alt mr-2"></i>Refresh Report
+                </button>
+            </div>
+        </div>
+    </div>
+{% endblock %}

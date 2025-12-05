@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Page Not Found (404) - {{ block.super }}{% endblock %}
+
+{% block description %}The page you are looking for could not be found. Explore other sections of JPapp or return to homepage.{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-black text-white flex items-center justify-center px-4">
+        <div class="max-w-lg w-full text-center">
+            <div class="glass-effect rounded-xl p-8">
+                <!-- Error Icon -->
+                <div class="mb-6">
+                    <div class="w-24 h-24 mx-auto bg-gradient-to-r from-primary-500 to-accent-400 rounded-full flex items-center justify-center">
+                        <i class="fas fa-search text-white text-4xl"></i>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <h1 class="text-4xl md:text-5xl font-bold text-gradient mb-4">404</h1>
+                <h2 class="text-2xl font-bold text-white mb-4">Page Not Found</h2>
+                <p class="text-gray-300 mb-8">
+                    Sorry, the page you are looking for doesn't exist or has been moved.
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="space-y-4">
+                    <a href="{% url 'home' %}" class="btn-primary w-full py-3 rounded-lg font-semibold flex items-center justify-center">
+                        <i class="fas fa-home mr-2"></i>Go to Homepage
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="btn-accent text-black w-full py-3 rounded-lg font-semibold flex items-center justify-center">
+                            <i class="fas fa-dashboard mr-2"></i>Go to Dashboard
+                        </a>
+                    {% endif %}
+
+                    <button onclick="history.back()" class="glass-light w-full py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Go Back
+                    </button>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="mt-8 pt-6 border-t border-gray-700">
+                    <p class="text-sm text-gray-400 mb-4">You might be looking for:</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <a href="{% url 'category_list' %}" class="text-primary-400 hover:text-primary-300 text-sm transition-colors">
+                            <i class="fas fa-list mr-2"></i>Browse Categories
+                        </a>
+                        <a href="{% url 'contest_list' %}" class="text-primary-400 hover:text-primary-300 text-sm transition-colors">
+                            <i class="fas fa-trophy mr-2"></i>View Contests
+                        </a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'subscription_plans' %}" class="text-primary-400 hover:text-primary-300 text-sm transition-colors">
+                                <i class="fas fa-crown mr-2"></i>Premium Plans
+                            </a>
+                        {% else %}
+                            <a href="{% url 'account_login' %}" class="text-primary-400 hover:text-primary-300 text-sm transition-colors">
+                                <i class="fas fa-sign-in-alt mr-2"></i>Login
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #14b8a6, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+{% endblock %}

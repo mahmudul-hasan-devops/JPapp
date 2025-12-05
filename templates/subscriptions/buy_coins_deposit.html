@@ -1,0 +1,973 @@
+{% extends 'base.html' %}
+
+{% block title %}Buy Coins with Deposit - JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Purchase coins using manual deposit methods like bKash, Nagad, Rocket, and Bank Transfer for JP MCQ Platform.{% endblock %}
+
+{% block meta_keywords %}buy coins, deposit, bKash, Nagad, Rocket, bank transfer, MCQ platform, Bangladesh, online payment{% endblock %}
+
+{% block og_title %}Buy Coins with Deposit - JP MCQ Platform{% endblock %}
+
+{% block og_description %}Purchase coins securely using manual deposit methods for your MCQ learning needs{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .payment-method-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .payment-method-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.1);
+        }
+
+        .payment-method-card.selected {
+            border-color: #0d9488;
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.05) 0%, rgba(13, 148, 136, 0.02) 100%);
+        }
+
+        .dark .payment-method-card.selected {
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.1) 0%, rgba(13, 148, 136, 0.05) 100%);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .copy-btn {
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .copy-btn.copied {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .form-submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .alert-toast {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .alert-toast.show {
+            transform: translateX(0);
+        }
+
+        .confirmation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .confirmation-modal.active {
+            display: flex;
+        }
+
+        .confirmation-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .dark .confirmation-content {
+            background: #1f2937;
+        }
+
+        @media (max-width: 640px) {
+            .alert-toast {
+                top: 80px;
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+
+            .confirmation-content {
+                max-width: 100%;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen py-6 sm:py-8 lg:py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- Header Section -->
+            <div class="text-center mb-8 sm:mb-12">
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                    <span class="gradient-text">Buy Coins with Manual Deposit</span>
+                </h1>
+                <p class="text-gray-600 dark:text-gray-300 text-sm sm:text-base max-w-2xl mx-auto">
+                    Purchase coins securely using manual deposit methods. Your coins will be added after verification.
+                </p>
+            </div>
+
+            <!-- Package Summary -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 sm:p-8 border border-gray-200 dark:border-gray-700 mb-8 sm:mb-12">
+                <div class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center shadow-lg shadow-primary-500/20">
+                        <i class="fas fa-coins text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ package.name }}</h2>
+                    <div class="text-3xl sm:text-4xl font-bold text-primary-600 dark:text-primary-400 mb-2">
+                        {{ package.coins }}
+                        <span class="text-lg text-gray-500 dark:text-gray-400">Coins</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+                        ৳{{ package.price }}
+                        <span class="text-base text-gray-500 dark:text-gray-400">BDT</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Methods Grid -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 sm:p-8 border border-gray-200 dark:border-gray-700 mb-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-university text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Payment Account Information</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm mt-1">
+                            Send exactly <span class="font-bold text-primary-600 dark:text-primary-400">৳{{ package.price }}</span> to any account below
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- bKash -->
+                    <div class="payment-method-card bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-gray-200 dark:border-gray-600">
+                        <div class="flex items-center mb-3">
+                            <div class="w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-mobile-alt text-white text-xs"></i>
+                            </div>
+                            <span class="font-medium text-gray-900 dark:text-white">bKash</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm">Account:</span>
+                                <div class="flex items-center">
+                                    <code class="text-gray-900 dark:text-white font-mono text-sm">01712345678</code>
+                                    <button onclick="copyText('01712345678', this)"
+                                            class="copy-btn ml-2 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 p-1 rounded-lg">
+                                        <i class="fas fa-copy text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm">Type:</span>
+                                <span class="text-gray-900 dark:text-white text-sm">Personal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nagad -->
+                    <div class="payment-method-card bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-gray-200 dark:border-gray-600">
+                        <div class="flex items-center mb-3">
+                            <div class="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-mobile-alt text-white text-xs"></i>
+                            </div>
+                            <span class="font-medium text-gray-900 dark:text-white">Nagad</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm">Account:</span>
+                                <div class="flex items-center">
+                                    <code class="text-gray-900 dark:text-white font-mono text-sm">01787654321</code>
+                                    <button onclick="copyText('01787654321', this)"
+                                            class="copy-btn ml-2 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 p-1 rounded-lg">
+                                        <i class="fas fa-copy text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm">Type:</span>
+                                <span class="text-gray-900 dark:text-white text-sm">Personal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rocket -->
+                    <div class="payment-method-card bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-gray-200 dark:border-gray-600">
+                        <div class="flex items-center mb-3">
+                            <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-rocket text-white text-xs"></i>
+                            </div>
+                            <span class="font-medium text-gray-900 dark:text-white">Rocket</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm">Account:</span>
+                                <div class="flex items-center">
+                                    <code class="text-gray-900 dark:text-white font-mono text-sm">01823456789</code>
+                                    <button onclick="copyText('01823456789', this)"
+                                            class="copy-btn ml-2 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 p-1 rounded-lg">
+                                        <i class="fas fa-copy text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm">Type:</span>
+                                <span class="text-gray-900 dark:text-white text-sm">Personal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Transfer -->
+                    <div class="payment-method-card bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-gray-200 dark:border-gray-600">
+                        <div class="flex items-center mb-3">
+                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-university text-white text-xs"></i>
+                            </div>
+                            <span class="font-medium text-gray-900 dark:text-white">Bank Transfer</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm">Bank:</span>
+                                <span class="text-gray-900 dark:text-white text-sm">Dutch-Bangla Bank</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm">Account:</span>
+                                <div class="flex items-center">
+                                    <code class="text-gray-900 dark:text-white font-mono text-sm">1234567890123</code>
+                                    <button onclick="copyText('1234567890123', this)"
+                                            class="copy-btn ml-2 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 p-1 rounded-lg">
+                                        <i class="fas fa-copy text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400 text-sm">Name:</span>
+                                <span class="text-gray-900 dark:text-white text-sm">JPapp Limited</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 sm:p-8 border border-gray-200 dark:border-gray-700 mb-8">
+                <h3 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white mb-6">
+                    <i class="fas fa-file-invoice-dollar text-primary-600 dark:text-primary-400 mr-2"></i>
+                    Payment Confirmation Form
+                </h3>
+
+                <form method="post" id="paymentForm" class="space-y-6"
+                      x-data="paymentForm()"
+                      @submit.prevent="submitForm($el)">
+                    {% csrf_token %}
+
+                    <!-- Payment Method Selection -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-900 dark:text-white mb-3">
+                            Payment Method Used <span class="text-red-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="payment-method-card cursor-pointer"
+                                   :class="{ 'selected': paymentMethod === 'bkash' }">
+                                <div class="p-4">
+                                    <div class="flex items-center">
+                                        <input type="radio" name="payment_method" value="bkash" required
+                                               class="mr-3 w-4 h-4 text-primary-600 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-primary-500 focus:ring-2"
+                                               x-model="paymentMethod">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center mr-3">
+                                                <i class="fas fa-mobile-alt text-white text-xs"></i>
+                                            </div>
+                                            <span class="font-medium text-gray-900 dark:text-white">bKash</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label class="payment-method-card cursor-pointer"
+                                   :class="{ 'selected': paymentMethod === 'nagad' }">
+                                <div class="p-4">
+                                    <div class="flex items-center">
+                                        <input type="radio" name="payment_method" value="nagad" required
+                                               class="mr-3 w-4 h-4 text-primary-600 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-primary-500 focus:ring-2"
+                                               x-model="paymentMethod">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center mr-3">
+                                                <i class="fas fa-mobile-alt text-white text-xs"></i>
+                                            </div>
+                                            <span class="font-medium text-gray-900 dark:text-white">Nagad</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label class="payment-method-card cursor-pointer"
+                                   :class="{ 'selected': paymentMethod === 'rocket' }">
+                                <div class="p-4">
+                                    <div class="flex items-center">
+                                        <input type="radio" name="payment_method" value="rocket" required
+                                               class="mr-3 w-4 h-4 text-primary-600 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-primary-500 focus:ring-2"
+                                               x-model="paymentMethod">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center mr-3">
+                                                <i class="fas fa-rocket text-white text-xs"></i>
+                                            </div>
+                                            <span class="font-medium text-gray-900 dark:text-white">Rocket</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label class="payment-method-card cursor-pointer"
+                                   :class="{ 'selected': paymentMethod === 'bank_transfer' }">
+                                <div class="p-4">
+                                    <div class="flex items-center">
+                                        <input type="radio" name="payment_method" value="bank_transfer" required
+                                               class="mr-3 w-4 h-4 text-primary-600 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-primary-500 focus:ring-2"
+                                               x-model="paymentMethod">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                                                <i class="fas fa-university text-white text-xs"></i>
+                                            </div>
+                                            <span class="font-medium text-gray-900 dark:text-white">Bank Transfer</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Transaction ID -->
+                    <div>
+                        <label for="transaction_id" class="block text-sm font-medium text-gray-900 dark:text-white mb-2">
+                            Transaction ID <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text"
+                               id="transaction_id"
+                               name="transaction_id"
+                               required
+                               minlength="8"
+                               maxlength="50"
+                               x-model="transactionId"
+                               @input="transactionId = $event.target.value"
+                               class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-600 transition-all duration-200"
+                               placeholder="Enter transaction ID (e.g., 8MJ7N1MBZ2)">
+                        <p class="text-gray-500 dark:text-gray-400 text-xs mt-1">
+                            You'll receive this ID after completing your payment (8-50 characters)
+                        </p>
+                    </div>
+
+                    <!-- Sender Number -->
+                    <div>
+                        <label for="sender_number" class="block text-sm font-medium text-gray-900 dark:text-white mb-2">
+                            Your Phone Number <span class="text-red-500">*</span>
+                        </label>
+                        <input type="tel"
+                               id="sender_number"
+                               name="sender_number"
+                               required
+                               pattern="[0-9]{11}"
+                               maxlength="11"
+                               x-model="senderNumber"
+                               @input="senderNumber = $event.target.value"
+                               class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-600 transition-all duration-200"
+                               placeholder="Enter your 11-digit phone number">
+                        <p class="text-gray-500 dark:text-gray-400 text-xs mt-1">
+                            The number you sent money from (11 digits)
+                        </p>
+                    </div>
+
+                    <!-- Amount Confirmation -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-900 dark:text-white mb-2">Amount Sent</label>
+                        <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600 dark:text-gray-400">Amount:</span>
+                                <span class="text-primary-600 dark:text-primary-400 font-bold text-lg">৳{{ package.price }}</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs mt-1">
+                            Please ensure you sent exactly this amount
+                        </p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit"
+                            :disabled="submitting || !validateForm()"
+                            class="form-submit-btn w-full bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-6 py-4 rounded-lg text-base font-semibold inline-flex items-center justify-center transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none">
+                        <template x-if="!submitting">
+                        <span class="flex items-center">
+                            <i class="fas fa-paper-plane mr-2"></i>
+                            Submit Payment Confirmation
+                        </span>
+                        </template>
+                        <template x-if="submitting">
+                        <span class="flex items-center">
+                            <div class="loading-spinner mr-2"></div>
+                            Processing...
+                        </span>
+                        </template>
+                    </button>
+                </form>
+
+                <!-- Alternative Actions -->
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        {% if 'buy_coins_with_wallet' in view_names %}
+                            <a href="{% url 'buy_coins_with_wallet' package.id %}"
+                               class="flex-1 bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 px-4 py-3 rounded-lg text-sm font-medium inline-flex items-center justify-center transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-600 border border-gray-300 dark:border-gray-600">
+                                <i class="fas fa-wallet mr-2"></i>
+                                <span>Pay with Wallet</span>
+                            </a>
+                        {% endif %}
+
+                        {% if 'coin_packages' in view_names %}
+                            <a href="{% url 'coin_packages' %}"
+                               class="flex-1 bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 px-4 py-3 rounded-lg text-sm font-medium inline-flex items-center justify-center transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-600 border border-gray-300 dark:border-gray-600">
+                                <i class="fas fa-arrow-left mr-2"></i>
+                                <span>Back to Packages</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Steps and Information -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Step by Step Instructions -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-primary-200 dark:border-primary-900">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center">
+                            <i class="fas fa-list-ol text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Step-by-Step Guide</h3>
+                            <p class="text-gray-600 dark:text-gray-300 text-sm">Follow these steps carefully</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="step-number bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400">
+                                1
+                            </div>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm flex-1">Choose payment method from the options above</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="step-number bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400">
+                                2
+                            </div>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm flex-1">Send exactly <strong class="text-primary-600 dark:text-primary-400">৳{{ package.price }}</strong> to the selected account</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="step-number bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400">
+                                3
+                            </div>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm flex-1">Copy the transaction ID you receive after payment</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="step-number bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400">
+                                4
+                            </div>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm flex-1">Fill the confirmation form with your payment details</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="step-number bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400">
+                                5
+                            </div>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm flex-1">Wait for manual verification (usually 1-24 hours)</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="step-number bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400">
+                                6
+                            </div>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm flex-1">Coins will be added to your account after verification</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Important Notes -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-yellow-200 dark:border-yellow-900">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Important Notes</h3>
+                            <p class="text-gray-600 dark:text-gray-300 text-sm">Please read carefully</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-start gap-2">
+                            <i class="fas fa-check-circle text-green-500 mt-1 text-sm"></i>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                Send exactly <strong class="text-primary-600 dark:text-primary-400">৳{{ package.price }}</strong>
+                            </p>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <i class="fas fa-check-circle text-green-500 mt-1 text-sm"></i>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                Verification takes 1-24 hours on business days
+                            </p>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <i class="fas fa-check-circle text-green-500 mt-1 text-sm"></i>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                Keep transaction ID for reference
+                            </p>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <i class="fas fa-check-circle text-green-500 mt-1 text-sm"></i>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                Contact support if facing issues
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-blue-200 dark:border-blue-900">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
+                        <i class="fas fa-headset text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Need Help?</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">Our support team is ready to assist you</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4">
+                    {% if 'contact_us' in view_names %}
+                        <a href="{% url 'contact_us' %}"
+                           class="flex-1 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-4 py-3 rounded-lg text-sm font-medium inline-flex items-center justify-center transition-all duration-200 border border-blue-200 dark:border-blue-800">
+                            <i class="fas fa-envelope mr-2"></i>
+                            Contact Support
+                        </a>
+                    {% endif %}
+                    <a href="tel:+8801712345678"
+                       class="flex-1 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 text-green-700 dark:text-green-300 px-4 py-3 rounded-lg text-sm font-medium inline-flex items-center justify-center transition-all duration-200 border border-green-200 dark:border-green-800">
+                        <i class="fas fa-phone mr-2"></i>
+                        Call: 01712345678
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="confirmation-modal" x-data="confirmationModal()">
+        <div class="confirmation-content" @click.away="closeModal">
+            <div class="p-6">
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center">
+                            <i class="fas fa-check-circle text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Confirm Payment</h3>
+                            <p class="text-gray-600 dark:text-gray-300 text-sm">Please verify your details</p>
+                        </div>
+                    </div>
+                    <button @click="closeModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Confirmation Details -->
+                <div class="space-y-4 mb-6" x-html="confirmationDetails"></div>
+
+                <!-- Actions -->
+                <div class="flex gap-3">
+                    <button @click="closeModal"
+                            class="flex-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 px-4 py-3 rounded-lg font-medium transition-all duration-200">
+                        Edit Details
+                    </button>
+                    <button @click="confirmPayment"
+                            :disabled="confirming"
+                            class="flex-1 bg-primary-600 hover:bg-primary-700 text-white px-4 py-3 rounded-lg font-medium inline-flex items-center justify-center transition-all duration-200 disabled:opacity-70">
+                        <template x-if="!confirming">
+                            <span>Confirm & Submit</span>
+                        </template>
+                        <template x-if="confirming">
+                        <span class="flex items-center">
+                            <div class="loading-spinner mr-2"></div>
+                            Processing...
+                        </span>
+                        </template>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="alert-toast" x-data="toast()" x-show="show" @toast.window="
+    showMessage($event.detail.message, $event.detail.type);
+">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 p-4"
+             :class="{
+             'border-primary-200 dark:border-primary-900': type === 'success',
+             'border-red-200 dark:border-red-900': type === 'error',
+             'border-yellow-200 dark:border-yellow-900': type === 'warning'
+         }">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                     :class="{
+                     'bg-green-100 dark:bg-green-900/30': type === 'success',
+                     'bg-red-100 dark:bg-red-900/30': type === 'error',
+                     'bg-yellow-100 dark:bg-yellow-900/30': type === 'warning'
+                 }">
+                    <i class="fas" :class="{
+                    'fa-check-circle text-green-600 dark:text-green-400': type === 'success',
+                    'fa-exclamation-circle text-red-600 dark:text-red-400': type === 'error',
+                    'fa-exclamation-triangle text-yellow-600 dark:text-yellow-400': type === 'warning'
+                }"></i>
+                </div>
+                <p class="text-sm font-medium text-gray-900 dark:text-white" x-text="message"></p>
+                <button @click="show = false" class="ml-auto text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+        <script>
+            // Copy text to clipboard
+            function copyText(text, button) {
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalHTML = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-check text-xs"></i>';
+                    button.classList.add('copied');
+
+                    // Show toast
+                    window.dispatchEvent(new CustomEvent('toast', {
+                        detail: {
+                            message: 'Copied to clipboard!',
+                            type: 'success'
+                        }
+                    }));
+
+                    // Reset button after 2 seconds
+                    setTimeout(() => {
+                        button.innerHTML = originalHTML;
+                        button.classList.remove('copied');
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    window.dispatchEvent(new CustomEvent('toast', {
+                        detail: {
+                            message: 'Failed to copy to clipboard',
+                            type: 'error'
+                        }
+                    }));
+                });
+            }
+
+            // Toast notification system
+            function toast() {
+                return {
+                    show: false,
+                    message: '',
+                    type: 'success',
+                    timer: null,
+
+                    showMessage(message, type = 'success') {
+                        this.message = message;
+                        this.type = type;
+                        this.show = true;
+
+                        // Auto hide after 5 seconds
+                        clearTimeout(this.timer);
+                        this.timer = setTimeout(() => {
+                            this.show = false;
+                        }, 5000);
+                    }
+                };
+            }
+
+            // Payment form handler
+            function paymentForm() {
+                return {
+                    paymentMethod: '',
+                    transactionId: '',
+                    senderNumber: '',
+                    submitting: false,
+
+                    validateForm() {
+                        return this.paymentMethod &&
+                            this.transactionId.length >= 8 &&
+                            this.senderNumber.length === 11 &&
+                            /^\d{11}$/.test(this.senderNumber);
+                    },
+
+                    async submitForm(formElement) {
+                        if (!this.validateForm()) {
+                            window.dispatchEvent(new CustomEvent('toast', {
+                                detail: {
+                                    message: 'Please fill all required fields correctly',
+                                    type: 'error'
+                                }
+                            }));
+                            return;
+                        }
+
+                        // Show confirmation modal
+                        this.showConfirmationModal();
+                    },
+
+                    showConfirmationModal() {
+                        const modal = document.querySelector('#confirmationModal');
+                        const detailsDiv = modal.querySelector('[x-html="confirmationDetails"]');
+
+                        // Format payment method name
+                        const methodNames = {
+                            'bkash': 'bKash',
+                            'nagad': 'Nagad',
+                            'rocket': 'Rocket',
+                            'bank_transfer': 'Bank Transfer'
+                        };
+
+                        detailsDiv.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 dark:text-gray-400">Package:</span>
+                            <span class="font-medium text-gray-900 dark:text-white">{{ package.name }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 dark:text-gray-400">Coins:</span>
+                            <span class="font-bold text-primary-600 dark:text-primary-400">{{ package.coins }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 dark:text-gray-400">Amount:</span>
+                            <span class="font-bold text-gray-900 dark:text-white">৳{{ package.price }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 dark:text-gray-400">Payment Method:</span>
+                            <span class="font-medium text-gray-900 dark:text-white">${methodNames[this.paymentMethod] || 'Not selected'}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 dark:text-gray-400">Transaction ID:</span>
+                            <code class="font-mono text-gray-900 dark:text-white">${this.transactionId}</code>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 dark:text-gray-400">Sender Number:</span>
+                            <span class="font-medium text-gray-900 dark:text-white">${this.senderNumber}</span>
+                        </div>
+                    </div>
+                `;
+
+                        modal.classList.add('active');
+                    }
+                };
+            }
+
+            // Confirmation modal
+            function confirmationModal() {
+                return {
+                    confirmationDetails: '',
+                    confirming: false,
+
+                    closeModal() {
+                        document.getElementById('confirmationModal').classList.remove('active');
+                        this.confirming = false;
+                    },
+
+                    confirmPayment() {
+                        this.confirming = true;
+
+                        // Get the original form
+                        const form = document.getElementById('paymentForm');
+                        const formData = new FormData(form);
+
+                        // Get the submit button
+                        const submitBtn = form.querySelector('[type="submit"]');
+                        const originalHTML = submitBtn.innerHTML;
+
+                        // Show loading state
+                        submitBtn.innerHTML = `
+                    <span class="flex items-center">
+                        <div class="loading-spinner mr-2"></div>
+                        Processing...
+                    </span>`;
+                        submitBtn.disabled = true;
+
+                        // Submit the form via fetch
+                        fetch(form.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}'
+                            },
+                            credentials: 'same-origin'
+                        })
+                            .then(response => {
+                                // Check if response is a redirect
+                                if (response.redirected) {
+                                    // Follow the redirect
+                                    window.location.href = response.url;
+                                    return;
+                                }
+
+                                if (response.ok) {
+                                    return response.json();
+                                } else {
+                                    throw new Error(`HTTP error! status: ${response.status}`);
+                                }
+                            })
+                            .then(data => {
+                                if (data) {
+                                    if (data.success) {
+                                        window.dispatchEvent(new CustomEvent('toast', {
+                                            detail: {
+                                                message: data.message || 'Payment submitted successfully!',
+                                                type: 'success'
+                                            }
+                                        }));
+
+                                        // Redirect after 2 seconds if redirect_url is provided
+                                        setTimeout(() => {
+                                            if (data.redirect_url) {
+                                                window.location.href = data.redirect_url;
+                                            } else {
+                                                // Default redirect to wallet page
+                                                window.location.href = "{% url 'wallet' %}";
+                                            }
+                                        }, 2000);
+                                    } else {
+                                        throw new Error(data.error || 'An error occurred');
+                                    }
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                window.dispatchEvent(new CustomEvent('toast', {
+                                    detail: {
+                                        message: error.message || 'An error occurred. Please try again.',
+                                        type: 'error'
+                                    }
+                                }));
+                            })
+                            .finally(() => {
+                                // Reset button and close modal
+                                submitBtn.innerHTML = originalHTML;
+                                submitBtn.disabled = false;
+                                this.closeModal();
+                            });
+                    }
+                };
+            }
+
+            // Initialize when page loads
+            document.addEventListener('DOMContentLoaded', function() {
+                // Add input validation
+                const transactionIdInput = document.getElementById('transaction_id');
+                const senderNumberInput = document.getElementById('sender_number');
+
+                if (transactionIdInput) {
+                    transactionIdInput.addEventListener('input', function(e) {
+                        this.value = this.value.toUpperCase();
+                    });
+                }
+
+                if (senderNumberInput) {
+                    senderNumberInput.addEventListener('input', function(e) {
+                        this.value = this.value.replace(/\D/g, '');
+                    });
+                }
+
+                // Handle traditional form submission (fallback)
+                const form = document.getElementById('paymentForm');
+                if (form && !form.hasAttribute('x-data')) {
+                    // If Alpine.js is not loaded, use traditional form submission
+                    form.addEventListener('submit', function(e) {
+                        const paymentMethod = form.querySelector('input[name="payment_method"]:checked');
+                        const transactionId = form.querySelector('#transaction_id').value.trim();
+                        const senderNumber = form.querySelector('#sender_number').value.trim();
+
+                        if (!paymentMethod) {
+                            e.preventDefault();
+                            alert('Please select a payment method');
+                            return false;
+                        }
+
+                        if (transactionId.length < 8) {
+                            e.preventDefault();
+                            alert('Transaction ID must be at least 8 characters');
+                            return false;
+                        }
+
+                        if (!/^\d{11}$/.test(senderNumber)) {
+                            e.preventDefault();
+                            alert('Phone number must be 11 digits');
+                            return false;
+                        }
+
+                        // Show loading state
+                        const submitBtn = form.querySelector('[type="submit"]');
+                        const originalHTML = submitBtn.innerHTML;
+                        submitBtn.innerHTML = `
+                    <span class="flex items-center">
+                        <div class="loading-spinner mr-2"></div>
+                        Processing...
+                    </span>`;
+                        submitBtn.disabled = true;
+                    });
+                }
+            });
+        </script>
+    {% endblock %}

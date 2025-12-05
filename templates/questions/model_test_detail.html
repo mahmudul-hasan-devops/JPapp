@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ model_test.title }} - Model Test Detail - JPapp{% endblock %}
+{% block description %}Take the {{ model_test.title }} model test to assess your knowledge and improve your skills.{% endblock %}
+{% block keywords %}model test, {{ model_test.title }}, assessment, evaluation, practice test{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-8" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <a href="{% url 'model_test_list' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Model Tests</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <span class="text-white">{{ model_test.title }}</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Content -->
+                <div class="lg:col-span-2">
+                    <!-- Test Info -->
+                    <div class="glass-effect rounded-xl p-8 mb-8">
+                        <h1 class="text-3xl font-bold text-gradient mb-4">{{ model_test.title }}</h1>
+
+                        {% if model_test.description %}
+                            <p class="text-gray-300 text-lg leading-relaxed mb-6">{{ model_test.description }}</p>
+                        {% endif %}
+
+                        <!-- Test Stats -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-primary-400 mb-1">{{ question_count }}</div>
+                                <p class="text-gray-400 text-sm">Questions</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-accent-400 mb-1">{{ model_test.time_limit }}</div>
+                                <p class="text-gray-400 text-sm">Minutes</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-green-400 mb-1">{{ model_test.total_marks }}</div>
+                                <p class="text-gray-400 text-sm">Total Marks</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-blue-400 mb-1">{{ model_test.attempt_limit }}</div>
+                                <p class="text-gray-400 text-sm">Max Attempts</p>
+                            </div>
+                        </div>
+
+                        <!-- Categories Covered -->
+                        {% if categories %}
+                            <div class="mb-8">
+                                <h3 class="text-lg font-semibold text-white mb-4">Categories Covered</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    {% for category in categories %}
+                                        <span class="px-3 py-1 bg-primary-500/20 text-primary-300 rounded-full text-sm border border-primary-500/30">
+                                        {{ category.name }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Attempt Status -->
+                        <div class="glass-light rounded-lg p-6 mb-8">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-white">Your Progress</h3>
+                                <div class="text-sm text-gray-400">
+                                    {{ attempts }}/{{ model_test.attempt_limit }} attempts used
+                                </div>
+                            </div>
+
+                            <div class="w-full bg-gray-700 rounded-full h-2 mb-4">
+                                <div class="bg-gradient-to-r from-primary-500 to-accent-400 h-2 rounded-full transition-all duration-300"
+                                     style="width: {% if model_test.attempt_limit > 0 %}{% widthratio attempts model_test.attempt_limit 100 %}{% else %}0{% endif %}%"></div>
+                            </div>
+
+                            {% if can_attempt %}
+                                <div class="flex items-center text-green-400">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    <span class="font-medium">You can attempt this test</span>
+                                </div>
+                            {% else %}
+                                <div class="flex items-center text-red-400">
+                                    <i class="fas fa-times-circle mr-2"></i>
+                                    <span class="font-medium">Maximum attempts reached</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Start Test Button -->
+                        {% if can_attempt %}
+                            <div class="text-center">
+                                <a href="{% url 'start_model_test' model_test.id %}"
+                                   class="btn-primary px-8 py-4 rounded-xl text-white font-semibold text-lg inline-flex items-center transition-all duration-300 hover:scale-105">
+                                    <i class="fas fa-play mr-3"></i>Start Test
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="text-center">
+                                <button disabled
+                                        class="bg-gray-600 text-gray-400 px-8 py-4 rounded-xl font-semibold text-lg cursor-not-allowed">
+                                    <i class="fas fa-lock mr-3"></i>Test Limit Reached
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="glass-effect rounded-xl p-8">
+                        <h2 class="text-xl font-bold text-white mb-6">Test Instructions</h2>
+
+                        <div class="space-y-4 text-gray-300">
+                            <div class="flex items-start">
+                                <i class="fas fa-clock text-primary-400 mt-1 mr-3 flex-shrink-0"></i>
+                                <div>
+                                    <strong>Time Limit:</strong> You have {{ model_test.time_limit }} minutes to complete this test.
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <i class="fas fa-list-ol text-primary-400 mt-1 mr-3 flex-shrink-0"></i>
+                                <div>
+                                    <strong>Questions:</strong> This test contains {{ question_count }} questions covering multiple topics.
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <i class="fas fa-redo text-primary-400 mt-1 mr-3 flex-shrink-0"></i>
+                                <div>
+                                    <strong>Navigation:</strong> You can move between questions and change your answers before submitting.
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <i class="fas fa-save text-primary-400 mt-1 mr-3 flex-shrink-0"></i>
+                                <div>
+                                    <strong>Auto-save:</strong> Your answers are automatically saved as you progress.
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <i class="fas fa-exclamation-triangle text-accent-400 mt-1 mr-3 flex-shrink-0"></i>
+                                <div>
+                                    <strong>Warning:</strong> Once you start, the timer cannot be paused. Make sure you're ready!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="lg:col-span-1">
+                    <!-- Previous Attempts -->
+                    {% if previous_attempts %}
+                        <div class="glass-effect rounded-xl p-6 mb-8">
+                            <h3 class="text-lg font-bold text-white mb-6">Previous Attempts</h3>
+
+                            <div class="space-y-4">
+                                {% for attempt in previous_attempts %}
+                                    <div class="glass-light rounded-lg p-4">
+                                        <div class="flex justify-between items-start mb-2">
+                                        <span class="text-sm text-gray-400">
+                                            {{ attempt.start_time|date:"M j, Y g:i A" }}
+                                        </span>
+                                            <span class="px-2 py-1 text-xs rounded-full
+                                               {% if attempt.status == 'completed' %}bg-green-500/20 text-green-400
+                                               {% elif attempt.status == 'timed_out' %}bg-red-500/20 text-red-400
+                                               {% else %}bg-yellow-500/20 text-yellow-400{% endif %}">
+                                            {{ attempt.get_status_display }}
+                                        </span>
+                                        </div>
+
+                                        {% if attempt.status == 'completed' %}
+                                            <div class="flex justify-between items-center">
+                                                <span class="font-semibold text-white">Score: {{ attempt.score }}</span>
+                                                <a href="{% url 'model_test_results' attempt.id %}"
+                                                   class="text-primary-400 hover:text-primary-300 text-sm">
+                                                    View Results
+                                                </a>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Quick Stats -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-6">Quick Info</h3>
+
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Created by:</span>
+                                <span class="text-white">{{ model_test.created_by.username }}</span>
+                            </div>
+
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Created:</span>
+                                <span class="text-white">{{ model_test.created_at|date:"M j, Y" }}</span>
+                            </div>
+
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Last Updated:</span>
+                                <span class="text-white">{{ model_test.updated_at|date:"M j, Y" }}</span>
+                            </div>
+
+                            {% if model_test.requires_subscription %}
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Access:</span>
+                                    <span class="text-accent-400 flex items-center">
+                                    <i class="fas fa-crown mr-1"></i>Premium
+                                </span>
+                                </div>
+                            {% else %}
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Access:</span>
+                                    <span class="text-green-400">Free</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

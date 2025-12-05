@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Activity History - JPapp{% endblock %}
+
+{% block description %}View your detailed learning activity history and progress on JPapp's MCQ platform.{% endblock %}
+
+{% block keywords %}activity history, learning progress, MCQ history, study analytics, performance tracking{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black py-8">
+        <!-- Breadcrumbs -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-4 text-sm">
+                <li>
+                    <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home mr-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="text-gray-500">/</li>
+                <li class="text-primary-400 font-medium">Activity History</li>
+            </ol>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold text-white mb-2">Activity History</h1>
+                    <p class="text-gray-400">Track your learning progress over time</p>
+                </div>
+
+                <!-- Time Range Filter -->
+                <div class="mt-4 sm:mt-0">
+                    <label>
+                        <select onchange="window.location.href='?days='+this.value" class="px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:border-primary-500">
+                            <option value="7" {% if days == 7 %}selected{% endif %}>Last 7 days</option>
+                            <option value="30" {% if days == 30 %}selected{% endif %}>Last 30 days</option>
+                            <option value="90" {% if days == 90 %}selected{% endif %}>Last 3 months</option>
+                            <option value="365" {% if days == 365 %}selected{% endif %}>Last year</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Daily Activity Timeline -->
+                <div class="lg:col-span-2">
+                    <div class="glass-effect rounded-xl p-6 border border-gray-700">
+                        <h2 class="text-xl font-semibold text-white mb-6">
+                            <i class="fas fa-chart-line text-primary-400 mr-2"></i>
+                            Daily Activity
+                        </h2>
+
+                        {% if daily_activity %}
+                            <div class="space-y-6">
+                                {% for day in daily_activity %}
+                                    <div class="border-l-4 border-primary-500 pl-6 pb-6 relative">
+                                        <!-- Date -->
+                                        <div class="absolute -left-3 top-0 w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center">
+                                            <div class="w-2 h-2 bg-white rounded-full"></div>
+                                        </div>
+
+                                        <div class="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+                                            <div class="flex items-center justify-between mb-3">
+                                                <h3 class="text-white font-medium">{{ day.date }}</h3>
+                                                <div class="flex items-center space-x-4 text-sm">
+                                                    <span class="text-primary-400">{{ day.total }} questions</span>
+                                                    <span class="text-green-400">{{ day.accuracy }}% accuracy</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Progress Bar -->
+                                            <div class="mb-4">
+                                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                                    <div class="h-2 rounded-full bg-gradient-to-r from-primary-500 to-green-400 transition-all duration-300"
+                                                         style="width: {{ day.accuracy }}%"></div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Categories -->
+                                            {% if day.by_category %}
+                                                <div class="mb-4">
+                                                    <h4 class="text-gray-300 text-sm font-medium mb-2">Categories practiced:</h4>
+                                                    <div class="flex flex-wrap gap-2">
+                                                        {% for cat_id, cat_data in day.by_category.items %}
+                                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs bg-primary-500/20 text-primary-400 border border-primary-500/30">
+                                            {{ cat_data.name }} ({{ cat_data.total }})
+                                        </span>
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+
+                                            <!-- Modes -->
+                                            {% if day.by_mode %}
+                                                <div>
+                                                    <h4 class="text-gray-300 text-sm font-medium mb-2">Practice modes:</h4>
+                                                    <div class="grid grid-cols-2 gap-2">
+                                                        {% for mode, mode_data in day.by_mode.items %}
+                                                            <div class="flex items-center justify-between p-2 bg-gray-700/50 rounded text-sm">
+                                                                <span class="text-gray-300 capitalize">{{ mode|title }}</span>
+                                                                <span class="text-white">{{ mode_data.total }} ({{ mode_data.accuracy }}%)</span>
+                                                            </div>
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-12">
+                                <i class="fas fa-chart-line text-gray-600 text-6xl mb-4"></i>
+                                <h3 class="text-xl font-medium text-gray-400 mb-2">No Activity Found</h3>
+                                <p class="text-gray-500 mb-4">You haven't practiced any questions in the selected time period.</p>
+                                <a href="{% url 'practice_home' %}" class="btn-primary text-white px-6 py-2 rounded-lg inline-flex items-center">
+                                    <i class="fas fa-play mr-2"></i>Start Practicing
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Side Panel -->
+                <div class="space-y-6">
+                    <!-- Contest History -->
+                    {% if contests %}
+                        <div class="glass-effect rounded-xl p-6 border border-gray-700">
+                            <h2 class="text-xl font-semibold text-white mb-4">
+                                <i class="fas fa-trophy text-accent-400 mr-2"></i>
+                                Contest Activity
+                            </h2>
+
+                            <div class="space-y-3">
+                                {% for contest in contests %}
+                                    <div class="p-3 bg-gray-800/50 rounded-lg border border-gray-700">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <h3 class="text-white font-medium text-sm">{{ contest.contest.title }}</h3>
+                                            {% if contest.status == 'completed' %}
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-500/20 text-green-400">
+                                    Completed
+                                </span>
+                                            {% else %}
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-yellow-500/20 text-yellow-400">
+                                    {{ contest.status|title }}
+                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="flex items-center justify-between text-sm">
+                                            <span class="text-gray-400">{{ contest.registration_time|date:"M d, Y" }}</span>
+                                            {% if contest.score %}
+                                                <span class="text-primary-400 font-medium">{{ contest.score }} pts</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Quick Stats -->
+                    <div class="glass-effect rounded-xl p-6 border border-gray-700">
+                        <h2 class="text-xl font-semibold text-white mb-4">
+                            <i class="fas fa-chart-pie text-primary-400 mr-2"></i>
+                            Quick Stats
+                        </h2>
+
+                        <div class="space-y-4">
+                            {% if daily_activity %}
+                                {% with total_days=daily_activity|length total_questions=0 total_correct=0 %}
+                                    {% for day in daily_activity %}
+                                        {% with total_questions=total_questions|add:day.total total_correct=total_correct|add:day.correct %}{% endwith %}
+                                    {% endfor %}
+
+                                    <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-lg">
+                                        <span class="text-gray-300">Active Days</span>
+                                        <span class="text-white font-medium">{{ total_days }}</span>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-lg">
+                                        <span class="text-gray-300">Total Questions</span>
+                                        <span class="text-white font-medium">{{ total_questions }}</span>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-lg">
+                                        <span class="text-gray-300">Correct Answers</span>
+                                        <span class="text-green-400 font-medium">{{ total_correct }}</span>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-lg">
+                                        <span class="text-gray-300">Average Accuracy</span>
+                                        <span class="text-primary-400 font-medium">
+                                {% if total_questions > 0 %}
+                                    {% widthratio total_correct total_questions 100 %}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </span>
+                                    </div>
+                                {% endwith %}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Period Summary -->
+                    <div class="glass-effect rounded-xl p-6 border border-gray-700">
+                        <h2 class="text-xl font-semibold text-white mb-4">
+                            <i class="fas fa-calendar text-accent-400 mr-2"></i>
+                            Period Summary
+                        </h2>
+
+                        <div class="text-center">
+                            <div class="text-sm text-gray-400 mb-2">
+                                {{ start_date }} to {{ end_date }}
+                            </div>
+                            <div class="text-2xl font-bold text-primary-400 mb-1">{{ days }} Days</div>
+                            <div class="text-gray-300">Analysis Period</div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-gray-700">
+                            <a href="{% url 'performance_report' %}" class="w-full btn-primary text-white py-2 rounded-lg text-sm inline-flex items-center justify-center">
+                                <i class="fas fa-chart-bar mr-2"></i>
+                                View Full Report
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate progress bars
+            const progressBars = document.querySelectorAll('.h-2.rounded-full[style*="width"]');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 300);
+            });
+
+            // Add intersection observer for timeline animations
+            const timelineItems = document.querySelectorAll('.border-l-4');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-fade-in');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            timelineItems.forEach(item => {
+                observer.observe(item);
+            });
+        });
+    </script>
+{% endblock %}

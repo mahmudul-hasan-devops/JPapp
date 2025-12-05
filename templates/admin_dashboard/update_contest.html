@@ -1,0 +1,521 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if contest %}Update Contest: {{ contest.title }}{% else %}Create New Contest{% endif %} | JP MCQ Learning Platform{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .form-section {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .form-section:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.25);
+        }
+
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .required-field::after {
+            content: "*";
+            color: #ef4444;
+            margin-left: 4px;
+        }
+
+        .datetime-wrapper {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .datetime-wrapper .form-control {
+            flex: 1;
+        }
+
+        .preview-image {
+            max-height: 150px;
+            border-radius: 0.5rem;
+            object-fit: cover;
+        }
+
+        .image-upload {
+            position: relative;
+        }
+
+        .image-upload input[type="file"] {
+            opacity: 0;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .image-upload-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-label:hover {
+            border-color: var(--primary-color);
+        }
+
+        /* Prize distribution slider styling */
+        .prize-sliders input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .prize-sliders input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .prize-sliders input[type=range]:focus {
+            outline: none;
+        }
+
+        .prize-distribution {
+            position: relative;
+            height: 30px;
+            margin: 1rem 0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prize-bar {
+            height: 100%;
+            float: left;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            line-height: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .first-prize {
+            background-color: #4f46e5;
+        }
+
+        .second-prize {
+            background-color: #10b981;
+        }
+
+        .third-prize {
+            background-color: #f59e0b;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .section-title {
+            position: relative;
+            padding-left: 15px;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container py-4 animate-fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">{% if contest %}Update Contest: <span class="text-primary">{{ contest.title }}</span>{% else %}Create New Contest{% endif %}</h1>
+            <a href="{% url 'contest_management' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Back to Contests
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <form method="post" enctype="multipart/form-data" id="contestForm" class="needs-validation" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-section p-4 mb-4">
+                        <h2 class="h5 section-title">Basic Information</h2>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="title" class="form-label required-field">Contest Title</label>
+                                <input type="text" class="form-control" id="title" name="title" value="{{ contest.title|default:'' }}" required>
+                                <div class="invalid-feedback">Please enter a title for the contest.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category" name="category">
+                                    <option value="">-- Select Category (Optional) --</option>
+                                    {% for category in categories %}
+                                        <option value="{{ category.id }}" {% if contest.category_id == category.id %}selected{% endif %}>
+                                            {{ category.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="description" class="form-label required-field">Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="4" required>{{ contest.description|default:'' }}</textarea>
+                                <div class="invalid-feedback">Please enter a description for the contest.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section p-4 mb-4">
+                        <h2 class="h5 section-title">Contest Timing</h2>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required-field">Start Date and Time</label>
+                                <div class="datetime-wrapper">
+                                    <input type="date" class="form-control" name="start_date"
+                                           value="{% if contest.start_time %}{{ contest.start_time|date:'Y-m-d' }}{% endif %}" required>
+                                    <input type="time" class="form-control" name="start_time"
+                                           value="{% if contest.start_time %}{{ contest.start_time|date:'H:i' }}{% endif %}" required>
+                                </div>
+                                <div class="invalid-feedback">Please select start date and time.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required-field">End Date and Time</label>
+                                <div class="datetime-wrapper">
+                                    <input type="date" class="form-control" name="end_date"
+                                           value="{% if contest.end_time %}{{ contest.end_time|date:'Y-m-d' }}{% endif %}" required>
+                                    <input type="time" class="form-control" name="end_time"
+                                           value="{% if contest.end_time %}{{ contest.end_time|date:'H:i' }}{% endif %}" required>
+                                </div>
+                                <div class="invalid-feedback">Please select end date and time.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="duration_minutes" class="form-label required-field">Contest Duration (minutes)</label>
+                                <input type="number" class="form-control" id="duration_minutes" name="duration_minutes"
+                                       value="{{ contest.duration_minutes|default:'30' }}" min="5" max="180" required>
+                                <div class="text-muted small mt-1">Maximum time allowed for each participant</div>
+                                <div class="invalid-feedback">Please enter a valid duration (5-180 minutes).</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section p-4 mb-4">
+                        <h2 class="h5 section-title">Entry Requirements</h2>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="entry_fee_coins" class="form-label">Entry Fee (coins)</label>
+                                <input type="number" class="form-control" id="entry_fee_coins" name="entry_fee_coins"
+                                       value="{{ contest.entry_fee_coins|default:'0' }}" min="0">
+                                <div class="text-muted small mt-1">0 means free entry</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" id="free_for_subscribers" name="free_for_subscribers"
+                                           {% if contest.free_for_subscribers|default:True %}checked{% endif %}>
+                                    <label class="form-check-label" for="free_for_subscribers">
+                                        Free entry for premium subscribers
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section p-4 mb-4">
+                        <h2 class="h5 section-title">Prize Distribution</h2>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="total_prize" class="form-label">Total Prize (BDT)</label>
+                                <input type="number" class="form-control" id="total_prize" name="total_prize"
+                                       value="{{ contest.total_prize|default:'0' }}" min="0" step="0.01">
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="prize-distribution">
+                                    <div class="prize-bar first-prize" id="firstPrizeBar" style="width: 60%">60%</div>
+                                    <div class="prize-bar second-prize" id="secondPrizeBar" style="width: 30%">30%</div>
+                                    <div class="prize-bar third-prize" id="thirdPrizeBar" style="width: 10%">10%</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 prize-sliders">
+                                <label for="first_place_percentage" class="form-label">First Place (%)</label>
+                                <input type="range" class="form-range" id="first_place_percentage" name="first_place_percentage"
+                                       min="40" max="80" value="{{ contest.first_place_percentage|default:'60' }}"
+                                       oninput="updatePrizeDistribution()">
+                                <output id="first_place_output">{{ contest.first_place_percentage|default:'60' }}%</output>
+                            </div>
+
+                            <div class="col-md-4 prize-sliders">
+                                <label for="second_place_percentage" class="form-label">Second Place (%)</label>
+                                <input type="range" class="form-range" id="second_place_percentage" name="second_place_percentage"
+                                       min="10" max="40" value="{{ contest.second_place_percentage|default:'30' }}"
+                                       oninput="updatePrizeDistribution()">
+                                <output id="second_place_output">{{ contest.second_place_percentage|default:'30' }}%</output>
+                            </div>
+
+                            <div class="col-md-4 prize-sliders">
+                                <label for="third_place_percentage" class="form-label">Third Place (%)</label>
+                                <input type="range" class="form-range" id="third_place_percentage" name="third_place_percentage"
+                                       min="5" max="30" value="{{ contest.third_place_percentage|default:'10' }}"
+                                       oninput="updatePrizeDistribution()">
+                                <output id="third_place_output">{{ contest.third_place_percentage|default:'10' }}%</output>
+                            </div>
+
+                            <div class="col-12">
+                                <div id="prize-error" class="text-danger" style="display: none;">
+                                    <i class="fas fa-exclamation-triangle me-1"></i> Prize percentages must add up to 100%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section p-4 mb-4">
+                        <h2 class="h5 section-title">Image & Status</h2>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Contest Image</label>
+                                <div class="image-upload">
+                                    {% if contest.image %}
+                                        <div class="text-center mb-3">
+                                            <img src="{{ contest.image.url }}" alt="Current contest image" class="preview-image">
+                                            <p class="mt-2 mb-0 text-muted">Current image</p>
+                                        </div>
+                                    {% endif %}
+                                    <div class="image-upload-label" id="image-upload-container">
+                                        <input type="file" name="image" id="image" accept="image/*" onchange="previewImage(this)">
+                                        <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                        <span>Click to upload image</span>
+                                        <span class="text-muted small">(Optional)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-check form-switch mt-4">
+                                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
+                                           {% if contest.is_active|default:True %}checked{% endif %}>
+                                    <label class="form-check-label" for="is_active">
+                                        Active
+                                    </label>
+                                </div>
+                                <div class="text-muted small mt-2">
+                                    Inactive contests are not visible to users and cannot be accessed
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'contest_management' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>
+                            {% if contest %}Update Contest{% else %}Create Contest{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Form validation
+        (function() {
+            'use strict';
+
+            // Fetch all forms we want to apply validation styles to
+            var forms = document.querySelectorAll('.needs-validation');
+
+            // Loop over them and prevent submission
+            Array.prototype.slice.call(forms)
+                .forEach(function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+
+                        // Check if prize percentages add up to 100%
+                        var first = parseInt(document.getElementById('first_place_percentage').value);
+                        var second = parseInt(document.getElementById('second_place_percentage').value);
+                        var third = parseInt(document.getElementById('third_place_percentage').value);
+
+                        if (first + second + third !== 100) {
+                            event.preventDefault();
+                            document.getElementById('prize-error').style.display = 'block';
+                        } else {
+                            document.getElementById('prize-error').style.display = 'none';
+                        }
+
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+        })();
+
+        // Function to update prize distribution
+        function updatePrizeDistribution() {
+            var first = parseInt(document.getElementById('first_place_percentage').value);
+            var second = parseInt(document.getElementById('second_place_percentage').value);
+            var third = parseInt(document.getElementById('third_place_percentage').value);
+
+            // Update output displays
+            document.getElementById('first_place_output').textContent = first + '%';
+            document.getElementById('second_place_output').textContent = second + '%';
+            document.getElementById('third_place_output').textContent = third + '%';
+
+            // Update progress bars
+            document.getElementById('firstPrizeBar').style.width = first + '%';
+            document.getElementById('firstPrizeBar').textContent = first + '%';
+
+            document.getElementById('secondPrizeBar').style.width = second + '%';
+            document.getElementById('secondPrizeBar').textContent = second + '%';
+
+            document.getElementById('thirdPrizeBar').style.width = third + '%';
+            document.getElementById('thirdPrizeBar').textContent = third + '%';
+
+            // Check total
+            var total = first + second + third;
+            if (total !== 100) {
+                document.getElementById('prize-error').style.display = 'block';
+            } else {
+                document.getElementById('prize-error').style.display = 'none';
+            }
+        }
+
+        // Function to preview uploaded image
+        function previewImage(input) {
+            var container = document.getElementById('image-upload-container');
+
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+
+                reader.onload = function(e) {
+                    // Remove existing preview if any
+                    var existingPreview = container.querySelector('.preview-container');
+                    if (existingPreview) {
+                        existingPreview.remove();
+                    }
+
+                    // Create preview elements
+                    var previewContainer = document.createElement('div');
+                    previewContainer.className = 'preview-container text-center p-2';
+
+                    var img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'preview-image mb-2';
+                    img.style.maxHeight = '150px';
+
+                    var caption = document.createElement('p');
+                    caption.textContent = 'New image selected';
+                    caption.className = 'mb-0 text-muted small';
+
+                    // Append elements
+                    previewContainer.appendChild(img);
+                    previewContainer.appendChild(caption);
+                    container.innerHTML = '';
+                    container.appendChild(previewContainer);
+
+                    // Re-add file input
+                    container.appendChild(input);
+                }
+
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Initialize prize distribution on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePrizeDistribution();
+
+            // Link sliders together to maintain 100% total
+            document.getElementById('first_place_percentage').addEventListener('input', function() {
+                var first = parseInt(this.value);
+                var second = parseInt(document.getElementById('second_place_percentage').value);
+                var third = 100 - first - second;
+
+                if (third < 5) {
+                    third = 5;
+                    second = 100 - first - third;
+                }
+
+                document.getElementById('third_place_percentage').value = third;
+                document.getElementById('second_place_percentage').value = second;
+                updatePrizeDistribution();
+            });
+
+            document.getElementById('second_place_percentage').addEventListener('input', function() {
+                var first = parseInt(document.getElementById('first_place_percentage').value);
+                var second = parseInt(this.value);
+                var third = 100 - first - second;
+
+                if (third < 5) {
+                    third = 5;
+                    first = 100 - second - third;
+                }
+
+                document.getElementById('third_place_percentage').value = third;
+                document.getElementById('first_place_percentage').value = first;
+                updatePrizeDistribution();
+            });
+
+            document.getElementById('third_place_percentage').addEventListener('input', function() {
+                var first = parseInt(document.getElementById('first_place_percentage').value);
+                var third = parseInt(this.value);
+                var second = 100 - first - third;
+
+                if (second < 10) {
+                    second = 10;
+                    first = 100 - second - third;
+                }
+
+                document.getElementById('second_place_percentage').value = second;
+                document.getElementById('first_place_percentage').value = first;
+                updatePrizeDistribution();
+            });
+        });
+    </script>
+{% endblock %}

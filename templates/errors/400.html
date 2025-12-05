@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Bad Request (400) - {{ block.super }}{% endblock %}
+
+{% block description %}The request could not be understood by the server. Please check your input and try again.{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-black text-white flex items-center justify-center px-4">
+        <div class="max-w-lg w-full text-center">
+            <div class="glass-effect rounded-xl p-8">
+                <!-- Error Icon -->
+                <div class="mb-6">
+                    <div class="w-24 h-24 mx-auto bg-gradient-to-r from-yellow-500 to-orange-400 rounded-full flex items-center justify-center">
+                        <i class="fas fa-exclamation-circle text-white text-4xl"></i>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <h1 class="text-4xl md:text-5xl font-bold text-yellow-400 mb-4">400</h1>
+                <h2 class="text-2xl font-bold text-white mb-4">Bad Request</h2>
+                <p class="text-gray-300 mb-8">
+                    The request could not be understood by the server. Please check your input and try again.
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="space-y-4">
+                    <button onclick="history.back()" class="btn-primary w-full py-3 rounded-lg font-semibold flex items-center justify-center">
+                        <i class="fas fa-arrow-left mr-2"></i>Go Back & Retry
+                    </button>
+
+                    <a href="{% url 'home' %}" class="btn-accent text-black w-full py-3 rounded-lg font-semibold flex items-center justify-center">
+                        <i class="fas fa-home mr-2"></i>Go to Homepage
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="glass-light w-full py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors">
+                            <i class="fas fa-dashboard mr-2"></i>Go to Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Help Info -->
+                <div class="mt-8 pt-6 border-t border-gray-700">
+                    <p class="text-sm text-gray-400 mb-2">Common causes:</p>
+                    <ul class="text-xs text-gray-400 space-y-1">
+                        <li>• Invalid form data</li>
+                        <li>• Missing required fields</li>
+                        <li>• Malformed request</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

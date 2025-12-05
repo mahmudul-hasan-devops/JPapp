@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Taking Contest: {{ contest.title }} | JPapp{% endblock %}
+{% block description %}Participate in {{ contest.title }} contest. Question {{ question_index }} of {{ total_questions }}.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .contest-timer {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            animation: pulse 2s infinite;
+        }
+        .contest-timer.warning {
+            animation: pulse 1s infinite;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 py-4">
+    <!-- Contest Header -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div class="glass-effect rounded-xl p-4 border border-primary-500/20">
+            <div class="flex items-center justify-between">
+                <!-- Contest Info -->
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-trophy text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white">{{ contest.title }}</h1>
+                        <p class="text-gray-400 text-sm">Question {{ question_index }} of {{ total_questions }}</p>
+                    </div>
+                </div>
+
+                <!-- Timer -->
+                <div id="timer" class="contest-timer text-white px-4 py-2 rounded-lg font-mono text-lg font-bold">
+                    <i class="fas fa-clock mr-2"></i>
+                    <span id="time-display">{{ time_remaining_seconds }}</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-4">
+                <div class="flex justify-between text-sm text-gray-400 mb-2">
+                    <span>Progress</span>
+                    <span>{{ question_index }}/{{ total_questions }}</span>
+                </div>
+                <div class="w-full bg-dark-700 rounded-full h-2">
+                    <div class="bg-gradient-to-r from-primary-500 to-accent-400 h-2 rounded-full transition-all duration-300"
+                         style="width: {{ question_index|mul:100|div:total_questions }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <form method="post" action="{% url 'submit_contest_answer' contest.slug %}" id="contestForm">
+            {% csrf_token %}
+            <input type="hidden" name="question_id" value="{{ question.id }}">
+
+            <!-- Question Card -->
+            <div class="glass-effect rounded-xl p-8 mb-6 border border-dark-700">
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-accent-400 font-semibold">Question {{ question_index }}</span>
+                        <span class="text-primary-400 font-semibold">{{ question_points }} points</span>
+                    </div>
+
+                    {% if question.image %}
+                        <div class="mb-6">
+                            <img src="{{ question.image.url }}" alt="Question Image" class="max-w-full h-auto rounded-lg">
+                        </div>
+                    {% endif %}
+
+                    <h2 class="text-xl text-white leading-relaxed">{{ question.question_text }}</h2>
+                </div>
+
+                <!-- Options -->
+                <div class="space-y-3">
+                    {% for option in question.options.all %}
+                        <label class="block cursor-pointer group">
+                            <div class="flex items-center p-4 rounded-lg bg-dark-800/50 border border-dark-600 group-hover:border-primary-500/50 transition-all duration-300">
+                                {% if question.question_type == 'single' %}
+                                    <input type="radio" name="option" value="{{ option.id }}"
+                                           class="w-5 h-5 text-primary-500 border-dark-500 focus:ring-primary-500 focus:ring-2 mr-4"
+                                           {% if previous_answer and option.id|stringformat:"s" in previous_answer %}checked{% endif %}>
+                                {% else %}
+                                    <input type="checkbox" name="option" value="{{ option.id }}"
+                                           class="w-5 h-5 text-primary-500 border-dark-500 focus:ring-primary-500 focus:ring-2 mr-4"
+                                           {% if previous_answer and option.id|stringformat:"s" in previous_answer %}checked{% endif %}>
+                                {% endif %}
+                                <span class="text-white flex-1">{{ option.option_text }}</span>
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex flex-col sm:flex-row justify-between gap-4 mb-6">
+                <!-- Previous Button -->
+                <div>
+                    {% if has_previous %}
+                        <button type="submit" name="next_q" value="{{ prev_index }}"
+                                class="glass-light text-white px-6 py-3 rounded-lg font-medium inline-flex items-center transition-all duration-300 hover:scale-105 border border-dark-600">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Previous
+                        </button>
+                    {% endif %}
+                </div>
+
+                <!-- Center Actions -->
+                <div class="flex gap-3">
+                    <button type="submit" name="save_answer"
+                            class="btn-primary text-white px-6 py-3 rounded-lg font-medium inline-flex items-center transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-save mr-2"></i>
+                        Save Answer
+                    </button>
+                </div>
+
+                <!-- Next/Submit Button -->
+                <div>
+                    {% if has_next %}
+                        <button type="submit" name="next_q" value="{{ next_index }}"
+                                class="btn-accent text-white px-6 py-3 rounded-lg font-medium inline-flex items-center transition-all duration-300 hover:scale-105">
+                            Next
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    {% else %}
+                        <button type="submit" name="submit_contest"
+                                class="bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-3 rounded-lg font-bold inline-flex items-center transition-all duration-300 hover:scale-105"
+                                onclick="return confirm('Are you sure you want to submit the contest? This action cannot be undone.')">
+                            <i class="fas fa-flag-checkered mr-2"></i>
+                            Submit Contest
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+
+        <!-- Quick Navigation -->
+        <div class="glass-effect rounded-xl p-6 border border-dark-700">
+            <h3 class="text-lg font-semibold text-white mb-4">Question Navigation</h3>
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                {% for i in "x"|rjust:total_questions %}
+                    <a href="?q={{ forloop.counter }}"
+                       class="w-10 h-10 rounded-lg flex items-center justify-center text-sm font-medium transition-all duration-300
+                          {% if forloop.counter == question_index %}
+                          bg-primary-500 text-white
+                          {% else %}
+                          bg-dark-700 text-gray-400 hover:bg-dark-600
+                          {% endif %}">
+                        {{ forloop.counter }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Auto-submit warning modal -->
+    <div id="timeWarningModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="glass-effect rounded-xl p-8 max-w-md w-full border border-red-500/30">
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle text-red-400 text-4xl mb-4"></i>
+                    <h3 class="text-xl font-bold text-white mb-4">Time Warning!</h3>
+                    <p class="text-gray-300 mb-6">Only <span id="warningTime"></span> minutes remaining. The contest will auto-submit when time expires.</p>
+                    <button onclick="closeTimeWarning()" class="btn-primary text-white px-6 py-3 rounded-lg font-medium">
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timeRemaining = {{ time_remaining_seconds }};
+        let warningShown = false;
+
+        function updateTimer() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+
+            const timeDisplay = document.getElementById('time-display');
+            const timer = document.getElementById('timer');
+
+            timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            // Warning states
+            if (timeRemaining <= 300 && timeRemaining > 60) { // 5 minutes
+                timer.classList.add('warning');
+                if (!warningShown && timeRemaining <= 300) {
+                    showTimeWarning(Math.floor(timeRemaining / 60));
+                    warningShown = true;
+                }
+            }
+
+            if (timeRemaining <= 60) { // 1 minute
+                timer.style.background = 'linear-gradient(135deg, #dc2626, #b91c1c)';
+                timer.style.animation = 'pulse 0.5s infinite';
+            }
+
+            if (timeRemaining <= 0) {
+                // Auto-submit the contest
+                document.getElementById('contestForm').submit();
+                return;
+            }
+
+            timeRemaining--;
+        }
+
+        function showTimeWarning(minutes) {
+            document.getElementById('warningTime').textContent = minutes;
+            document.getElementById('timeWarningModal').classList.remove('hidden');
+        }
+
+        function closeTimeWarning() {
+            document.getElementById('timeWarningModal').classList.add('hidden');
+        }
+
+        // Start timer
+        setInterval(updateTimer, 1000);
+
+        // Prevent accidental page refresh/navigation
+        window.addEventListener('beforeunload', function(e) {
+            if (timeRemaining > 0) {
+                e.preventDefault();
+                e.returnValue = 'Your contest progress will be lost if you leave this page. Are you sure?';
+            }
+        });
+
+        // Auto-save every 30 seconds
+        setInterval(function() {
+            const form = document.getElementById('contestForm');
+            const formData = new FormData(form);
+            formData.append('auto_save', 'true');
+
+            fetch('{% url "submit_contest_answer" contest.slug %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+        }, 30000);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                    {% if has_previous %}
+                        document.querySelector('[name="next_q"][value="{{ prev_index }}"]').click();
+                    {% endif %}
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                    {% if has_next %}
+                        document.querySelector('[name="next_q"][value="{{ next_index }}"]').click();
+                    {% endif %}
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        document.querySelector('[name="save_answer"]').click();
+                        break;
+                }
+            }
+
+            // Number keys for option selection (1-9)
+            if (e.key >= '1' && e.key <= '9') {
+                const optionIndex = parseInt(e.key) - 1;
+                const options = document.querySelectorAll('input[name="option"]');
+                if (options[optionIndex]) {
+                    if (options[optionIndex].type === 'radio') {
+                        options[optionIndex].checked = true;
+                    } else {
+                        options[optionIndex].checked = !options[optionIndex].checked;
+                    }
+                }
+            }
+        });
+    </script>
+{% endblock %}

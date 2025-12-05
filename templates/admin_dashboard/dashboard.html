@@ -1,0 +1,753 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - JP MCQ Platform{% endblock %}
+{% block meta_description %}Comprehensive admin dashboard for managing JP MCQ platform including users, content, finances, and system analytics.{% endblock %}
+{% block meta_keywords %}admin dashboard, platform management, analytics, user management, content management{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(209, 213, 219, 0.8);
+            border-radius: 20px;
+        }
+
+        .dark .glass-card {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(251, 191, 36, 0.1));
+            border-radius: 20px;
+            padding: 1px;
+        }
+
+        .dark .gradient-border {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(251, 191, 36, 0.2));
+        }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: linear-gradient(135deg, #14b8a6, #fbbf24);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: xor;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+        }
+
+        .gradient-border > div {
+            background: white;
+            border-radius: 19px;
+            height: 100%;
+        }
+
+        .dark .gradient-border > div {
+            background: #1f2937;
+        }
+
+        .admin-stat-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .admin-stat-card {
+            background: #1f2937;
+            border: 1px solid #374151;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .admin-stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .admin-stat-card:hover::before {
+            left: 100%;
+        }
+
+        .admin-stat-card:hover {
+            transform: translateY(-8px);
+            border-color: #14b8a6;
+            box-shadow: 0 20px 40px rgba(20, 184, 166, 0.2);
+        }
+
+        .dark .admin-stat-card:hover {
+            border-color: #0d9488;
+            box-shadow: 0 20px 40px rgba(20, 184, 166, 0.3);
+        }
+
+        .admin-action-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .admin-action-card {
+            background: #1f2937;
+            border: 1px solid #374151;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .admin-action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .admin-action-card:hover::before {
+            left: 100%;
+        }
+
+        .admin-action-card:hover {
+            transform: translateY(-8px);
+            border-color: #fbbf24;
+            box-shadow: 0 20px 40px rgba(251, 191, 36, 0.2);
+        }
+
+        .dark .admin-action-card:hover {
+            border-color: #f59e0b;
+            box-shadow: 0 20px 40px rgba(251, 191, 36, 0.3);
+        }
+
+        .priority-high { border-left-color: #ef4444; }
+        .priority-medium { border-left-color: #f59e0b; }
+        .priority-low { border-left-color: #10b981; }
+
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .mobile-admin-stats-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .mobile-admin-actions {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .mobile-admin-card {
+                min-height: 120px;
+            }
+        }
+
+        /* Desktop specific styles */
+        @media (min-width: 769px) {
+            .desktop-admin-layout {
+                display: grid;
+                grid-template-columns: 2fr 1fr;
+                gap: 24px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <!-- Mobile Layout -->
+    <div class="lg:hidden min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
+        <div class="container mx-auto px-4">
+            <!-- Welcome Header -->
+            <div class="pt-6 pb-4">
+                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 mb-4 shadow-sm">
+                    <div class="p-4">
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                            Admin <span class="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">Dashboard</span>
+                        </h1>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">Monitor and manage your platform</p>
+
+                        <!-- Mobile Stats Summary -->
+                        <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-green-600 dark:text-green-400">{{ active_users_today }}</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Active Today</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-primary-600 dark:text-primary-400">{{ new_users_today }}</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">New Users</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-accent-600 dark:text-accent-400">৳{{ total_revenue_this_month|floatformat:0 }}</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Urgent Notifications Mobile -->
+            {% if notifications %}
+                <div class="glass-card p-4 mb-4 border-l-4 border-red-400">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm flex items-center">
+                            <i class="fas fa-bell text-red-400 mr-2"></i>
+                            Urgent Notifications
+                        </h3>
+                        <a href="{% url 'admin_notifications' %}" class="text-primary-400 text-xs">
+                            View All
+                        </a>
+                    </div>
+                    <div class="space-y-2">
+                        {% for notification in notifications|slice:":2" %}
+                            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 border-l-2 priority-{{ notification.priority }}">
+                                <h4 class="text-gray-900 dark:text-white font-medium text-sm">{{ notification.title }}</h4>
+                                <p class="text-gray-600 dark:text-gray-400 text-xs mt-1">{{ notification.message|truncatechars:80 }}</p>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-xs text-gray-500 dark:text-gray-500">{{ notification.created_at|timesince }} ago</span>
+                                    <span class="text-xs px-2 py-1 rounded-full
+                            {% if notification.priority == 'high' %}bg-red-500/20 text-red-400
+                            {% elif notification.priority == 'medium' %}bg-yellow-500/20 text-yellow-400
+                            {% else %}bg-green-500/20 text-green-400{% endif %}">
+                            {{ notification.get_priority_display }}
+                        </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Pending Actions Mobile -->
+            {% if pending_withdrawals or uploaded_questions_to_review %}
+                <div class="glass-card p-4 mb-4 border-l-4 border-accent-400">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-circle text-accent-400 text-xl mr-3"></i>
+                        <div class="flex-1">
+                            <h3 class="text-gray-900 dark:text-white font-semibold text-sm">Pending Actions</h3>
+                            <div class="flex items-center space-x-4 mt-1">
+                                {% if pending_withdrawals %}
+                                    <span class="text-red-400 text-xs">{{ pending_withdrawals }} withdrawals</span>
+                                {% endif %}
+                                {% if uploaded_questions_to_review %}
+                                    <span class="text-yellow-400 text-xs">{{ uploaded_questions_to_review }} questions</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Stats Overview Mobile -->
+            <div class="mobile-admin-stats-grid mb-6">
+                <div class="admin-stat-card p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-xs">Total Users</p>
+                            <p class="text-xl font-bold text-gray-900 dark:text-white">{{ total_users|floatformat:0 }}</p>
+                            <p class="text-green-400 text-xs">+{{ new_users_today }} today</p>
+                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-users text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-xs">Active Users</p>
+                            <p class="text-xl font-bold text-gray-900 dark:text-white">{{ active_users_today }}</p>
+                            <p class="text-green-400 text-xs">{{ active_subscribers }} subscribers</p>
+                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-user-check text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-xs">Total Questions</p>
+                            <p class="text-xl font-bold text-gray-900 dark:text-white">{{ total_questions }}</p>
+                            <p class="text-primary-400 text-xs">{{ total_categories }} categories</p>
+                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-question-circle text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-xs">Monthly Revenue</p>
+                            <p class="text-lg font-bold text-gray-900 dark:text-white">৳{{ total_revenue_this_month|floatformat:0 }}</p>
+                            <p class="text-accent-400 text-xs">{{ new_subscriptions }} new subs</p>
+                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-accent-500 to-accent-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Management Mobile -->
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                <i class="fas fa-cogs mr-2 text-accent-400"></i>
+                Quick Management
+            </h2>
+
+            <div class="mobile-admin-actions mb-6">
+                <a href="{% url 'user_management' %}" class="admin-action-card p-4 mobile-admin-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-users text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Users</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-xs">Manage users</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'question_management' %}" class="admin-action-card p-4 mobile-admin-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-question-circle text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Questions</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-xs">Manage content</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'financial_management' %}" class="admin-action-card p-4 mobile-admin-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-money-bill-wave text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Finances</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-xs">Revenue & subs</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'analytics_dashboard' %}" class="admin-action-card p-4 mobile-admin-card block group">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-red-500 to-red-600 rounded-xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-chart-bar text-white"></i>
+                        </div>
+                        <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-1">Analytics</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-xs">Platform insights</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Today's Summary Mobile -->
+            <div class="mb-6">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                    <i class="fas fa-calendar-day mr-2 text-primary-400"></i>
+                    Today's Summary
+                </h2>
+                <div class="glass-card p-4">
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="text-blue-400 font-bold text-lg">{{ new_users_today }}</div>
+                            <div class="text-gray-600 dark:text-gray-400 text-xs">New Users</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-primary-400 font-bold text-lg">{{ answers_today }}</div>
+                            <div class="text-gray-600 dark:text-gray-400 text-xs">Questions</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-purple-400 font-bold text-lg">{{ contest_participations }}</div>
+                            <div class="text-gray-600 dark:text-gray-400 text-xs">Contests</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Desktop Layout -->
+    <div class="hidden lg:block min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <!-- Welcome Section -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                            Admin <span class="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">Dashboard</span>
+                        </h1>
+                        <p class="text-xl text-gray-600 dark:text-gray-300">Monitor and manage your platform</p>
+                    </div>
+
+                    <!-- Quick Stats Summary -->
+                    <div class="flex items-center space-x-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600 dark:text-green-400">{{ active_users_today }}</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Active Today</div>
+                        </div>
+                        <div class="w-px h-12 bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-primary-600 dark:text-primary-400">{{ new_users_today }}</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">New Users</div>
+                        </div>
+                        <div class="w-px h-12 bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-accent-600 dark:text-accent-400">৳{{ total_revenue_this_month|floatformat:0 }}</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Revenue</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Urgent Notifications -->
+            {% if notifications %}
+                <div class="mb-8">
+                    <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center">
+                                    <i class="fas fa-bell text-red-400 mr-3"></i>
+                                    Urgent Notifications
+                                </h3>
+                                <a href="{% url 'admin_notifications' %}"
+                                   class="text-primary-400 hover:text-primary-300 text-sm font-medium transition-colors">
+                                    View All <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                            <div class="space-y-3">
+                                {% for notification in notifications|slice:":3" %}
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-2 priority-{{ notification.priority }}">
+                                        <h4 class="text-gray-900 dark:text-white font-medium">{{ notification.title }}</h4>
+                                        <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">{{ notification.message|truncatechars:100 }}</p>
+                                        <div class="flex items-center justify-between mt-2">
+                                            <span class="text-xs text-gray-500 dark:text-gray-500">{{ notification.created_at|timesince }} ago</span>
+                                            <span class="text-xs px-2 py-1 rounded-full
+                                    {% if notification.priority == 'high' %}bg-red-500/20 text-red-400
+                                    {% elif notification.priority == 'medium' %}bg-yellow-500/20 text-yellow-400
+                                    {% else %}bg-green-500/20 text-green-400{% endif %}">
+                                    {{ notification.get_priority_display }}
+                                </span>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Pending Actions -->
+            {% if pending_withdrawals or uploaded_questions_to_review %}
+                <div class="mb-8">
+                    <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-exclamation-circle text-accent-400 text-3xl mr-4"></i>
+                                    <div>
+                                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Pending Actions Required</h3>
+                                        <div class="flex items-center space-x-6 mt-2">
+                                            {% if pending_withdrawals %}
+                                                <div class="text-gray-600 dark:text-gray-300">
+                                                    <span class="font-medium text-red-400">{{ pending_withdrawals }}</span> withdrawal requests
+                                                </div>
+                                            {% endif %}
+                                            {% if uploaded_questions_to_review %}
+                                                <div class="text-gray-600 dark:text-gray-300">
+                                                    <span class="font-medium text-yellow-400">{{ uploaded_questions_to_review }}</span> question uploads
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-3">
+                                    {% if pending_withdrawals %}
+                                        <a href="{% url 'manage_withdrawals' %}"
+                                           class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-xl text-sm font-medium transition-colors">
+                                            Review Withdrawals
+                                        </a>
+                                    {% endif %}
+                                    {% if uploaded_questions_to_review %}
+                                        <a href="{% url 'admin_bulk_upload_questions' %}"
+                                           class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-xl text-sm font-medium transition-colors">
+                                            Review Uploads
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="desktop-admin-layout">
+                <!-- Left Column -->
+                <div class="space-y-8">
+                    <!-- Key Metrics -->
+                    <div class="grid grid-cols-2 gap-6">
+                        <!-- Total Users -->
+                        <div class="admin-stat-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm font-medium">Total Users</p>
+                                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ total_users|floatformat:0 }}</p>
+                                    <p class="text-green-400 text-sm">+{{ new_users_today }} today</p>
+                                </div>
+                                <div class="w-14 h-14 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center floating-element">
+                                    <i class="fas fa-users text-white text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Active Users -->
+                        <div class="admin-stat-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm font-medium">Active Users</p>
+                                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ active_users_today }}</p>
+                                    <p class="text-green-400 text-sm">{{ active_subscribers }} subscribers</p>
+                                </div>
+                                <div class="w-14 h-14 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center floating-element">
+                                    <i class="fas fa-user-check text-white text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Content Stats -->
+                        <div class="admin-stat-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm font-medium">Total Questions</p>
+                                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ total_questions }}</p>
+                                    <p class="text-primary-400 text-sm">{{ total_categories }} categories</p>
+                                </div>
+                                <div class="w-14 h-14 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center floating-element">
+                                    <i class="fas fa-question-circle text-white text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Revenue -->
+                        <div class="admin-stat-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm font-medium">Monthly Revenue</p>
+                                    <p class="text-3xl font-bold text-gray-900 dark:text-white">৳{{ total_revenue_this_month|floatformat:0 }}</p>
+                                    <p class="text-accent-400 text-sm">{{ new_subscriptions }} new subs</p>
+                                </div>
+                                <div class="w-14 h-14 bg-gradient-to-r from-accent-500 to-accent-600 rounded-xl flex items-center justify-center floating-element">
+                                    <i class="fas fa-chart-line text-white text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Management Actions -->
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                            <i class="fas fa-cogs mr-3 text-accent-400"></i>
+                            Quick Management
+                        </h2>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <!-- User Management -->
+                            <a href="{% url 'user_management' %}" class="admin-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-users text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">User Management</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Manage users, subscriptions, and permissions</p>
+                            </a>
+
+                            <!-- Question Management -->
+                            <a href="{% url 'question_management' %}" class="admin-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-question-circle text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Questions</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Add, edit, and organize questions</p>
+                            </a>
+
+                            <!-- Contest Management -->
+                            <a href="{% url 'contest_management' %}" class="admin-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-trophy text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Contests</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Create and manage contests</p>
+                            </a>
+
+                            <!-- Financial Management -->
+                            <a href="{% url 'financial_management' %}" class="admin-action-card rounded-xl p-6 block group">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform floating-element">
+                                        <i class="fas fa-money-bill-wave text-white text-2xl"></i>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-gray-400 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors text-xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Finances</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Revenue, subscriptions, and withdrawals</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="space-y-8">
+                    <!-- Today's Activity Summary -->
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-calendar-day mr-3 text-primary-400"></i>
+                            Today's Summary
+                        </h3>
+
+                        <div class="space-y-4">
+                            <div class="glass-card rounded-xl p-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-users text-blue-400 mr-3"></i>
+                                        <span class="text-gray-600 dark:text-gray-300">New Users</span>
+                                    </div>
+                                    <span class="text-blue-400 font-bold text-xl">{{ new_users_today }}</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card rounded-xl p-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-question-circle text-primary-400 mr-3"></i>
+                                        <span class="text-gray-600 dark:text-gray-300">Questions Answered</span>
+                                    </div>
+                                    <span class="text-primary-400 font-bold text-xl">{{ answers_today }}</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card rounded-xl p-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-trophy text-purple-400 mr-3"></i>
+                                        <span class="text-gray-600 dark:text-gray-300">Contest Participants</span>
+                                    </div>
+                                    <span class="text-purple-400 font-bold text-xl">{{ contest_participations }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Tools -->
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-tools mr-3 text-accent-400"></i>
+                            Quick Tools
+                        </h3>
+
+                        <div class="space-y-3">
+                            <a href="{% url 'bulk_upload_questions' %}"
+                               class="flex items-center justify-between p-4 glass-card rounded-lg border border-primary-500/20 hover:border-primary-500/40 transition-colors group">
+                                <div class="flex items-center">
+                                    <i class="fas fa-upload text-primary-400 mr-3"></i>
+                                    <span class="text-gray-900 dark:text-white group-hover:text-primary-400 transition-colors">Bulk Upload</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 group-hover:text-primary-400 transition-colors"></i>
+                            </a>
+
+                            <a href="{% url 'export_data' %}"
+                               class="flex items-center justify-between p-4 glass-card rounded-lg border border-accent-500/20 hover:border-accent-500/40 transition-colors group">
+                                <div class="flex items-center">
+                                    <i class="fas fa-download text-accent-400 mr-3"></i>
+                                    <span class="text-gray-900 dark:text-white group-hover:text-accent-400 transition-colors">Export Data</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 group-hover:text-accent-400 transition-colors"></i>
+                            </a>
+
+                            <a href="{% url 'system_settings' %}"
+                               class="flex items-center justify-between p-4 glass-card rounded-lg border border-purple-500/20 hover:border-purple-500/40 transition-colors group">
+                                <div class="flex items-center">
+                                    <i class="fas fa-cog text-purple-400 mr-3"></i>
+                                    <span class="text-gray-900 dark:text-white group-hover:text-purple-400 transition-colors">Settings</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 group-hover:text-purple-400 transition-colors"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Subscription Management -->
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-crown mr-3 text-accent-400"></i>
+                            Subscription Stats
+                        </h3>
+
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-600 dark:text-gray-300">Active Subscribers</span>
+                                    <span class="text-green-400 font-bold">{{ active_subscribers }}</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-600 dark:text-gray-300">New This Month</span>
+                                    <span class="text-primary-400 font-bold">{{ new_subscriptions }}</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-600 dark:text-gray-300">Monthly Revenue</span>
+                                    <span class="text-accent-400 font-bold">৳{{ revenue_this_month|floatformat:0 }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh stats every 5 minutes
+        setInterval(function() {
+            // Could implement HTMX polling here if needed
+        }, 300000);
+
+        // Add floating animations to elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const floatingElements = document.querySelectorAll('.floating-element');
+            floatingElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.2}s`;
+            });
+        });
+    </script>
+{% endblock %}

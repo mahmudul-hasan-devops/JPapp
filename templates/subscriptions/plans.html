@@ -1,0 +1,473 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if active_subscription %}Manage Subscription{% else %}Choose Your Plan{% endif %} | JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Select the perfect subscription plan for your learning journey. View pricing, features, and manage your current subscription.{% endblock %}
+
+{% block meta_keywords %}subscription plans, pricing, premium features, MCQ platform, learning subscription, online education, Bangladesh{% endblock %}
+
+{% block canonical_path %}{% url 'subscription_plans' %}{% endblock %}
+
+{% block og_title %}{% if active_subscription %}Manage Your Subscription{% else %}Subscription Plans{% endif %} | JP MCQ Platform{% endblock %}
+
+{% block og_description %}Unlock premium features with our subscription plans. Choose the perfect plan for your learning journey.{% endblock %}
+
+{% block og_url_path %}{% url 'subscription_plans' %}{% endblock %}
+
+{% block og_image %}https://chakribidda.com/static/img/subscription-og.jpg{% endblock %}
+
+{% block twitter_title %}Subscription Plans | JP MCQ Platform{% endblock %}
+
+{% block twitter_description %}Choose from our premium subscription plans for enhanced learning experience{% endblock %}
+
+{% block twitter_image %}https://chakribidda.com/static/img/subscription-twitter.jpg{% endblock %}
+
+{% block extra_css %}
+    <style>
+        /* Custom styles for subscription page */
+        .text-gradient {
+            background: linear-gradient(135deg, #14b8a6 0%, #0d9488 50%, #0f766e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dark .glass-effect {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(14, 184, 166, 0.1), 0 10px 10px -5px rgba(14, 184, 166, 0.04);
+        }
+
+        .dark .card-hover:hover {
+            box-shadow: 0 20px 25px -5px rgba(14, 184, 166, 0.2), 0 10px 10px -5px rgba(14, 184, 166, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.3);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-accent:hover {
+            background: linear-gradient(135deg, #ca8a04 0%, #a16207 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(234, 179, 8, 0.3);
+        }
+
+        .plan-feature-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .plan-card {
+                margin-bottom: 1.5rem;
+            }
+        }
+
+        /* Active plan highlight */
+        .active-plan {
+            border: 2px solid #10b981;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .active-plan::before {
+            content: 'Current Plan';
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: #10b981;
+            color: white;
+            padding: 3px 40px;
+            font-size: 12px;
+            font-weight: 600;
+            transform: rotate(45deg);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+
+            <!-- Schema.org Structured Data -->
+            <script type="application/ld+json">
+                {
+                    "@context": "https://schema.org",
+                    "@type": "Product",
+                    "name": "JP MCQ Platform Subscription",
+                    "description": "Premium subscription plans for MCQ-based learning platform",
+                    "offers": {
+                        "@type": "AggregateOffer",
+                        "offerCount": "{{ plans|length }}",
+                "lowPrice": "{{ plans.0.price }}",
+                "highPrice": "{{ plans.last.price }}",
+                "priceCurrency": "BDT",
+                "offers": [
+                {% for plan in plans %}
+                    {
+                        "@type": "Offer",
+                        "name": "{{ plan.name }}",
+                        "price": "{{ plan.price }}",
+                        "priceCurrency": "BDT",
+                        "validFor": "{{ plan.duration }}",
+                        "description": "{{ plan.get_duration_display }} subscription plan"
+                    }{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ]
+            }
+        }
+            </script>
+
+            <!-- Header Section -->
+            <div class="text-center mb-12">
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+                    {% if active_subscription %}
+                        Manage Your Subscription
+                    {% else %}
+                        Choose Your Perfect Plan
+                    {% endif %}
+                </h1>
+                <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                    Unlock premium features and accelerate your learning journey
+                </p>
+            </div>
+
+            <!-- Current Wallet Balance -->
+            <div class="glass-effect rounded-2xl p-6 mb-8 max-w-md mx-auto shadow-lg">
+                <div class="text-center">
+                    <div class="flex items-center justify-center mb-3">
+                        <i class="fas fa-wallet text-2xl text-accent-400 mr-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Your Wallet Balance</h3>
+                    </div>
+                    <div class="text-3xl sm:text-4xl font-bold text-accent-400 mb-2">
+                        ৳{{ user_wallet_bdt }}
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Available for subscription payments
+                    </p>
+                </div>
+            </div>
+
+            <!-- Active Subscription Information -->
+            {% if active_subscription %}
+                <div class="glass-effect rounded-2xl p-6 mb-8 border-l-4 border-green-500 shadow-lg">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                        <div class="mb-4 sm:mb-0">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-crown text-green-500 mr-2 text-xl"></i>
+                                <h3 class="text-xl font-bold text-green-500">Active Premium Subscription</h3>
+                            </div>
+                            <p class="text-gray-700 dark:text-gray-300">
+                                <span class="font-semibold">{{ active_subscription.plan.name }}</span>
+                                • Expires: <span class="font-medium">{{ active_subscription.expiry_date|date:"F d, Y" }}</span>
+                            </p>
+                        </div>
+                        <div class="text-center sm:text-right">
+                            <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Days Remaining</div>
+                            <div class="flex items-center justify-center sm:justify-end">
+                                <span class="text-2xl font-bold text-green-500 mr-2">{{ active_subscription.days_remaining }}</span>
+                                <div class="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full"
+                                         style="width: {% widthratio active_subscription.days_remaining 30 100 %}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Plans Comparison -->
+            <div class="mb-12">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Available Plans</h2>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Billed per period</span>
+                        <i class="fas fa-info-circle text-gray-400"
+                           title="All plans auto-renew unless cancelled"></i>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {% for plan in plans %}
+                        <div class="glass-effect rounded-2xl overflow-hidden card-hover transition-all duration-300
+                           {% if active_subscription and active_subscription.plan.id == plan.id %}active-plan border-2 border-green-500{% endif %}">
+
+                            <!-- Plan Header with Ribbon -->
+                            <div class="p-6 {% if plan.recommended %}bg-gradient-to-r from-primary-600 to-primary-700 text-white{% else %}bg-gray-50 dark:bg-gray-800{% endif %}">
+                                <div class="text-center">
+                                    {% if plan.recommended %}
+                                        <span class="inline-block px-3 py-1 text-xs font-semibold bg-white text-primary-700 rounded-full mb-3">
+                                <i class="fas fa-star mr-1"></i>RECOMMENDED
+                            </span>
+                                    {% endif %}
+
+                                    <h3 class="text-xl font-bold {% if plan.recommended %}text-white{% else %}text-gray-900 dark:text-white{% endif %} mb-2">
+                                        {{ plan.name }}
+                                    </h3>
+
+                                    <div class="flex items-end justify-center">
+                                <span class="text-3xl font-bold {% if plan.recommended %}text-white{% else %}text-accent-400{% endif %}">
+                                    ৳{{ plan.price }}
+                                </span>
+                                        <span class="text-sm {% if plan.recommended %}text-gray-200{% else %}text-gray-500 dark:text-gray-400{% endif %} ml-1 mb-1">
+                                    /{{ plan.get_duration_display }}
+                                </span>
+                                    </div>
+
+                                    {% if plan.daily_cost %}
+                                        <p class="text-sm {% if plan.recommended %}text-gray-200{% else %}text-gray-500 dark:text-gray-400{% endif %} mt-1">
+                                            Only ৳{{ plan.daily_cost }} per day
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Plan Features -->
+                            <div class="p-6">
+                                <div class="mb-6">
+                                    <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 uppercase tracking-wider">
+                                        <i class="fas fa-check-circle text-primary-500 mr-2"></i>
+                                        What's Included
+                                    </h4>
+                                    <ul class="space-y-3">
+                                        {% for feature in plan.features %}
+                                            <li class="flex items-start">
+                                    <span class="plan-feature-icon">
+                                        <i class="fas fa-check text-green-500 text-sm"></i>
+                                    </span>
+                                                <span class="text-sm text-gray-700 dark:text-gray-300">{{ feature }}</span>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="space-y-3">
+                                    {% if not active_subscription %}
+                                        <!-- Wallet Payment Button -->
+                                        <a href="{% url 'subscribe_with_wallet' plan.id %}"
+                                           class="w-full btn-primary text-white px-4 py-3 rounded-lg font-semibold inline-flex items-center justify-center transition-all duration-300
+                                          {% if user_wallet_bdt < plan.price %}opacity-50 cursor-not-allowed{% else %}hover:shadow-lg hover:-translate-y-1{% endif %}"
+                                           {% if user_wallet_bdt < plan.price %}onclick="return false;"{% endif %}>
+                                            <i class="fas fa-wallet mr-3"></i>
+                                            <span>Pay with Wallet</span>
+                                            {% if user_wallet_bdt < plan.price %}
+                                                <span class="ml-2 text-xs">(Insufficient funds)</span>
+                                            {% endif %}
+                                        </a>
+
+                                        <!-- Manual Deposit Button -->
+                                        <a href="{% url 'subscribe_with_deposit' plan.id %}"
+                                           class="w-full btn-accent text-white px-4 py-3 rounded-lg font-semibold inline-flex items-center justify-center transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                                            <i class="fas fa-credit-card mr-3"></i>
+                                            <span>Manual Deposit</span>
+                                        </a>
+                                    {% elif active_subscription.plan.id == plan.id %}
+                                        <button class="w-full bg-green-500 text-white px-4 py-3 rounded-lg font-semibold cursor-not-allowed">
+                                            <i class="fas fa-check-circle mr-2"></i>
+                                            Current Active Plan
+                                        </button>
+
+                                        <!-- Renew Button -->
+                                        <a href="{% url 'subscribe_with_wallet' plan.id %}"
+                                           class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-semibold inline-flex items-center justify-center transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                                            <i class="fas fa-sync-alt mr-2"></i>
+                                            Renew Early
+                                        </a>
+                                    {% else %}
+                                        <!-- Upgrade/Downgrade Button -->
+                                        <a href="{% url 'subscribe_with_wallet' plan.id %}"
+                                           class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-lg font-semibold inline-flex items-center justify-center transition-all duration-300 hover:shadow-lg hover:-translate-y-1
+                                          {% if user_wallet_bdt < plan.price %}opacity-50 cursor-not-allowed{% endif %}"
+                                           {% if user_wallet_bdt < plan.price %}onclick="return false;"{% endif %}>
+                                            <i class="fas fa-exchange-alt mr-2"></i>
+                                            <span>Switch to This Plan</span>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-span-full text-center py-12">
+                            <i class="fas fa-box-open text-4xl text-gray-400 mb-4"></i>
+                            <h3 class="text-xl font-semibold text-gray-600 dark:text-gray-400 mb-2">No Plans Available</h3>
+                            <p class="text-gray-500 dark:text-gray-400">Subscription plans are currently being updated. Please check back soon.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="glass-effect rounded-2xl p-8 mb-12">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">
+                    Frequently Asked Questions
+                </h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">
+                                <i class="fas fa-question-circle text-primary-500 mr-2"></i>
+                                How does wallet payment work?
+                            </h4>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm">
+                                Your wallet balance is used first. If insufficient, you can add funds via manual deposit options.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">
+                                <i class="fas fa-question-circle text-primary-500 mr-2"></i>
+                                Can I cancel my subscription?
+                            </h4>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm">
+                                Yes, subscriptions can be cancelled anytime. You'll retain access until the current billing period ends.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">
+                                <i class="fas fa-question-circle text-primary-500 mr-2"></i>
+                                Do plans auto-renew?
+                            </h4>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm">
+                                Yes, all plans auto-renew. You can turn off auto-renewal in your account settings at any time.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">
+                                <i class="fas fa-question-circle text-primary-500 mr-2"></i>
+                                What payment methods are accepted?
+                            </h4>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm">
+                                We accept Bkash, Nagad, Rocket, and bank transfers for manual deposits.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Need Help Section -->
+            <div class="text-center">
+                <div class="glass-effect rounded-2xl p-8 inline-block">
+                    <i class="fas fa-headset text-3xl text-primary-500 mb-4"></i>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Need Help Choosing?</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4 max-w-md">
+                        Our support team is here to help you select the perfect plan for your needs.
+                    </p>
+                    <a href="{% url 'contact_us' %}"
+                       class="inline-flex items-center text-primary-500 hover:text-primary-600 font-semibold">
+                        <i class="fas fa-envelope mr-2"></i>
+                        Contact Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll to plans
+            const planCards = document.querySelectorAll('.card-hover');
+
+            planCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Handle insufficient funds tooltip
+            const insufficientFundsButtons = document.querySelectorAll('a[onclick="return false;"]');
+            insufficientFundsButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    // Create notification
+                    const notification = document.createElement('div');
+                    notification.className = 'fixed top-4 right-4 bg-red-500 text-white px-4 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300 translate-x-full';
+                    notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <span>Insufficient wallet balance. Please add funds or choose manual deposit.</span>
+                </div>
+            `;
+
+                    document.body.appendChild(notification);
+
+                    // Animate in
+                    setTimeout(() => {
+                        notification.classList.remove('translate-x-full');
+                        notification.classList.add('translate-x-0');
+                    }, 10);
+
+                    // Remove after 5 seconds
+                    setTimeout(() => {
+                        notification.classList.remove('translate-x-0');
+                        notification.classList.add('translate-x-full');
+                        setTimeout(() => {
+                            document.body.removeChild(notification);
+                        }, 300);
+                    }, 5000);
+                });
+            });
+
+            // Add loading state to buttons
+            const actionButtons = document.querySelectorAll('a[href*="subscribe"]');
+            actionButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    if (!this.classList.contains('cursor-not-allowed')) {
+                        const originalText = this.innerHTML;
+                        this.innerHTML = `
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    Processing...
+                `;
+                        this.classList.add('opacity-50', 'cursor-not-allowed');
+
+                        // Reset after 3 seconds (in case of error)
+                        setTimeout(() => {
+                            this.innerHTML = originalText;
+                            this.classList.remove('opacity-50', 'cursor-not-allowed');
+                        }, 3000);
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

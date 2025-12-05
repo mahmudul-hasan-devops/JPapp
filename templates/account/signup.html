@@ -1,0 +1,646 @@
+{% extends 'base.html' %}
+
+{% load static %}
+{% load socialaccount %}
+
+{% block title %}Sign Up - JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Create your free JP MCQ account and start your learning journey. Join thousands of successful BCS and job exam candidates.{% endblock %}
+
+{% block meta_keywords %}signup, register, create account, JP MCQ, MCQ platform, free registration, BCS preparation, job exam{% endblock %}
+
+{% block og_title %}Sign Up - JP MCQ Platform{% endblock %}
+{% block og_description %}Create your free account and access unlimited MCQ practice, contests, and exam preparation resources.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        /* Optimized styles - minimal and efficient */
+        .gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(13, 148, 136, 0.08) 0%,
+            rgba(251, 191, 36, 0.04) 100%);
+            position: relative;
+        }
+
+        .gradient-bg::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(13, 148, 136, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Glass container - optimized for performance */
+        .glass-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dark .glass-container {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Floating label */
+        .floating-label-group {
+            position: relative;
+        }
+
+        .floating-input {
+            width: 100%;
+            padding: 1.75rem 1rem 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .dark .floating-input {
+            background: #1e293b;
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+
+        .floating-input:focus {
+            outline: none;
+            border-color: #14b8a6;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+        }
+
+        .floating-label {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            color: #64748b;
+            font-size: 0.95rem;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+
+        .dark .floating-label {
+            color: #94a3b8;
+        }
+
+        .floating-input:focus ~ .floating-label,
+        .floating-input:not(:placeholder-shown) ~ .floating-label {
+            top: 0.5rem;
+            font-size: 0.75rem;
+            color: #14b8a6;
+        }
+
+        .dark .floating-input:focus ~ .floating-label,
+        .dark .floating-input:not(:placeholder-shown) ~ .floating-label {
+            color: #5eead4;
+        }
+
+        /* Password strength meter */
+        .strength-meter {
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .dark .strength-meter {
+            background: #334155;
+        }
+
+        .strength-fill {
+            height: 100%;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        /* Social buttons */
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .social-btn {
+            border-color: #334155;
+            background: #1e293b;
+        }
+
+        /* Features preview */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            font-size: 0.875rem;
+        }
+
+        .dark .feature-item {
+            background: #1e293b;
+        }
+
+        /* Checkbox */
+        .custom-checkbox {
+            width: 1.125rem;
+            height: 1.125rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .custom-checkbox:checked {
+            background-color: #14b8a6;
+            border-color: #14b8a6;
+        }
+
+        .custom-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 0.75rem;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Loading animation */
+        .loading-spinner {
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error animation */
+        .shake-animation {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-4px); }
+            40%, 80% { transform: translateX(4px); }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="gradient-bg min-h-[calc(100vh-64px)] flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
+        <div class="w-full max-w-md">
+            <!-- Logo and Header -->
+            <div class="text-center mb-8">
+                <a href="{% url 'home' %}" class="inline-flex items-center gap-3 mb-6">
+                </a>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Create Account</h1>
+                <p class="text-gray-600 dark:text-gray-400 text-sm">Join thousands of successful learners</p>
+            </div>
+
+            <!-- Signup Form Container -->
+            <div class="glass-container rounded-2xl p-6 sm:p-8 space-y-6 shadow-lg">
+                <!-- Social Login -->
+                {% providers_media_js %}
+                {% get_providers as socialaccount_providers %}
+
+                {% if socialaccount_providers %}
+                    <div>
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            {% for provider in socialaccount_providers %}
+                                {% if provider.id == "google" %}
+                                    <a href="{% provider_login_url provider.id process='signup' %}"
+                                       class="social-btn bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+                                        <i class="fab fa-google text-red-500"></i>
+                                        <span>Google</span>
+                                    </a>
+                                {% elif provider.id == "facebook" %}
+                                    <a href="{% provider_login_url provider.id process='signup' %}"
+                                       class="social-btn bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+                                        <i class="fab fa-facebook text-blue-600"></i>
+                                        <span>Facebook</span>
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <div class="relative my-6">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-4 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">Or with email</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Signup Form -->
+                <form method="post" action="{% url 'account_signup' %}" id="signup-form" class="space-y-4">
+                    {% csrf_token %}
+
+                    <!-- Add redirect field if present -->
+                    {% if redirect_field_value %}
+                        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+                    {% endif %}
+
+                    <!-- Messages -->
+                    {% if form.non_field_errors %}
+                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3">
+                            {% for error in form.non_field_errors %}
+                                <div class="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    <span>{{ error }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Username -->
+                    <div class="floating-label-group">
+                        <input type="text"
+                               id="{{ form.username.id_for_label }}"
+                               name="{{ form.username.name }}"
+                               class="floating-input {% if form.username.errors %}border-red-500{% endif %}"
+                               placeholder=" "
+                               value="{{ form.username.value|default:'' }}"
+                               required
+                               autocomplete="username">
+                        <label for="{{ form.username.id_for_label }}" class="floating-label">
+                            <i class="fas fa-user mr-2"></i>Username
+                        </label>
+                        {% if form.username.errors %}
+                            <div class="mt-1 text-red-500 dark:text-red-400 text-xs">
+                                {% for error in form.username.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="floating-label-group">
+                        <input type="email"
+                               id="{{ form.email.id_for_label }}"
+                               name="{{ form.email.name }}"
+                               class="floating-input {% if form.email.errors %}border-red-500{% endif %}"
+                               placeholder=" "
+                               value="{{ form.email.value|default:'' }}"
+                               required
+                               autocomplete="email">
+                        <label for="{{ form.email.id_for_label }}" class="floating-label">
+                            <i class="fas fa-envelope mr-2"></i>Email Address
+                        </label>
+                        {% if form.email.errors %}
+                            <div class="mt-1 text-red-500 dark:text-red-400 text-xs">
+                                {% for error in form.email.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password 1 -->
+                    <div class="floating-label-group">
+                        <input type="password"
+                               id="{{ form.password1.id_for_label }}"
+                               name="{{ form.password1.name }}"
+                               class="floating-input pr-12 {% if form.password1.errors %}border-red-500{% endif %}"
+                               placeholder=" "
+                               oninput="checkPasswordStrength(this.value)"
+                               required
+                               autocomplete="new-password">
+                        <label for="{{ form.password1.id_for_label }}" class="floating-label">
+                            <i class="fas fa-lock mr-2"></i>Password
+                        </label>
+                        <button type="button"
+                                onclick="togglePassword(this)"
+                                class="absolute right-3 top-3 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                                data-target="{{ form.password1.id_for_label }}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        {% if form.password1.errors %}
+                            <div class="mt-1 text-red-500 dark:text-red-400 text-xs">
+                                {% for error in form.password1.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password Strength Meter -->
+                    <div class="space-y-2">
+                        <div class="strength-meter">
+                            <div id="strength-fill" class="strength-fill"></div>
+                        </div>
+                        <p id="strength-text" class="text-xs text-gray-500 dark:text-gray-400">Password strength: None</p>
+                    </div>
+
+                    <!-- Password 2 -->
+                    <div class="floating-label-group">
+                        <input type="password"
+                               id="{{ form.password2.id_for_label }}"
+                               name="{{ form.password2.name }}"
+                               class="floating-input pr-12 {% if form.password2.errors %}border-red-500{% endif %}"
+                               placeholder=" "
+                               required
+                               autocomplete="new-password">
+                        <label for="{{ form.password2.id_for_label }}" class="floating-label">
+                            <i class="fas fa-lock mr-2"></i>Confirm Password
+                        </label>
+                        <button type="button"
+                                onclick="togglePassword(this)"
+                                class="absolute right-3 top-3 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                                data-target="{{ form.password2.id_for_label }}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        {% if form.password2.errors %}
+                            <div class="mt-1 text-red-500 dark:text-red-400 text-xs">
+                                {% for error in form.password2.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Option 1: Simple Solution (Recommended) -->
+                    <div class="flex items-start gap-2">
+                        <div class="flex items-center h-6">
+                            <input type="checkbox"
+                                   id="id_terms"
+                                   name="terms"
+                                   class="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 focus:ring-2 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-primary-500"
+                                   required>
+                        </div>
+                        <label for="id_terms" class="text-sm text-gray-600 dark:text-gray-300">
+                            I agree to the
+                            <a href="" class="text-primary-600 dark:text-primary-400 hover:underline">Terms of Service</a>
+                            and
+                            <a href="" class="text-primary-600 dark:text-primary-400 hover:underline">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit"
+                            id="submit-btn"
+                            class="w-full py-3.5 px-4 bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-600/25 transition-all duration-200 hover:shadow-xl hover:shadow-primary-600/35 active:scale-[0.98]">
+                    <span class="flex items-center justify-center gap-2" id="button-content">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Create Account</span>
+                    </span>
+                    </button>
+                </form>
+
+                <!-- Login Link -->
+                <div class="text-center pt-4 border-t border-gray-200 dark:border-gray-800">
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">
+                        Already have an account?
+                        <a href="{% url 'account_login' %}"
+                           class="font-semibold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
+                            Sign in here
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Features Preview -->
+            <div class="mt-6">
+                <p class="text-center text-gray-600 dark:text-gray-400 text-sm mb-3">What you'll get:</p>
+                <div class="features-grid">
+                    <div class="feature-item text-primary-600 dark:text-primary-400">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Free Practice</span>
+                    </div>
+                    <div class="feature-item text-accent-600 dark:text-accent-400">
+                        <i class="fas fa-trophy"></i>
+                        <span>Contests & Prizes</span>
+                    </div>
+                    <div class="feature-item text-primary-600 dark:text-primary-400">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analytics</span>
+                    </div>
+                    <div class="feature-item text-accent-600 dark:text-accent-400">
+                        <i class="fas fa-medal"></i>
+                        <span>Leaderboard</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Password strength checker - optimized
+        function checkPasswordStrength(password) {
+            const strengthFill = document.getElementById('strength-fill');
+            const strengthText = document.getElementById('strength-text');
+
+            if (!password) {
+                strengthFill.style.width = '0%';
+                strengthFill.style.background = '';
+                strengthText.textContent = 'Password strength: None';
+                return;
+            }
+
+            let score = 0;
+            if (password.length >= 8) score++;
+            if (password.length >= 12) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^A-Za-z0-9]/.test(password)) score++;
+
+            let strength, color, width;
+            if (score <= 2) {
+                strength = 'Weak';
+                color = '#ef4444';
+                width = '33%';
+            } else if (score <= 3) {
+                strength = 'Fair';
+                color = '#f59e0b';
+                width = '50%';
+            } else if (score <= 4) {
+                strength = 'Good';
+                color = '#10b981';
+                width = '75%';
+            } else {
+                strength = 'Strong';
+                color = '#14b8a6';
+                width = '100%';
+            }
+
+            strengthFill.style.width = width;
+            strengthFill.style.background = color;
+            strengthText.textContent = `Password strength: ${strength}`;
+        }
+
+        // Password visibility toggle - optimized
+        function togglePassword(button) {
+            const inputId = button.getAttribute('data-target');
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // Form validation and submission - optimized
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('signup-form');
+            const submitBtn = document.getElementById('submit-btn');
+            const buttonContent = document.getElementById('button-content');
+
+            if (!form) return;
+
+            // Add floating label functionality
+            const inputs = form.querySelectorAll('.floating-input');
+            inputs.forEach(input => {
+                // Initialize based on existing value
+                if (input.value) {
+                    input.previousElementSibling.classList.add('floating-label-focused');
+                }
+
+                input.addEventListener('focus', () => {
+                    input.previousElementSibling.classList.add('floating-label-focused');
+                });
+
+                input.addEventListener('blur', () => {
+                    if (!input.value) {
+                        input.previousElementSibling.classList.remove('floating-label-focused');
+                    }
+                });
+            });
+
+            // Password confirmation check
+            const password1 = document.getElementById('{{ form.password1.id_for_label }}');
+            const password2 = document.getElementById('{{ form.password2.id_for_label }}');
+
+            if (password1 && password2) {
+                password2.addEventListener('input', function() {
+                    if (password1.value !== password2.value) {
+                        password2.classList.add('border-red-500');
+                    } else {
+                        password2.classList.remove('border-red-500');
+                        password2.classList.add('border-green-500');
+                    }
+                });
+
+                password1.addEventListener('input', function() {
+                    if (password2.value) {
+                        password2.dispatchEvent(new Event('input'));
+                    }
+                });
+            }
+
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                // Client-side validation
+                const password1Value = password1 ? password1.value : '';
+                const password2Value = password2 ? password2.value : '';
+                const termsChecked = document.getElementById('terms').checked;
+
+                let isValid = true;
+
+                // Check passwords match
+                if (password1Value !== password2Value) {
+                    isValid = false;
+                    password2.classList.add('shake-animation');
+                    setTimeout(() => password2.classList.remove('shake-animation'), 500);
+
+                    // Show error
+                    if (!password2.parentElement.querySelector('.match-error')) {
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'mt-1 text-red-500 dark:text-red-400 text-xs match-error';
+                        errorDiv.textContent = 'Passwords do not match';
+                        password2.parentElement.appendChild(errorDiv);
+                    }
+                } else {
+                    // Remove error if exists
+                    const errorDiv = password2.parentElement.querySelector('.match-error');
+                    if (errorDiv) errorDiv.remove();
+                }
+
+                // Check terms
+                if (!termsChecked) {
+                    isValid = false;
+                    const termsLabel = document.querySelector('label[for="terms"]');
+                    termsLabel.classList.add('shake-animation');
+                    setTimeout(() => termsLabel.classList.remove('shake-animation'), 500);
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Show loading state
+                submitBtn.disabled = true;
+                const originalHTML = buttonContent.innerHTML;
+                buttonContent.innerHTML = `
+            <div class="loading-spinner"></div>
+            <span>Creating account...</span>
+        `;
+
+                // Re-enable button after 5 seconds if form submission fails
+                setTimeout(() => {
+                    if (submitBtn.disabled) {
+                        submitBtn.disabled = false;
+                        buttonContent.innerHTML = originalHTML;
+                    }
+                }, 5000);
+            });
+
+            // Auto-focus first field
+            const firstInput = form.querySelector('input[type="text"], input[type="email"]');
+            if (firstInput) {
+                setTimeout(() => firstInput.focus(), 100);
+            }
+        });
+
+        // Add floating label focused class
+        document.head.insertAdjacentHTML('beforeend', `
+    <style>
+        .floating-label-focused {
+            top: 0.5rem !important;
+            font-size: 0.75rem !important;
+            color: #14b8a6 !important;
+        }
+        .dark .floating-label-focused {
+            color: #5eead4 !important;
+        }
+    </style>
+`);
+    </script>
+{% endblock %}

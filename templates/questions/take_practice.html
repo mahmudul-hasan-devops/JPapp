@@ -1,0 +1,526 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Practice Session - Question {{ current_index }}/{{ total_questions }} | JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Practice MCQ question {{ current_index }} of {{ total_questions }}. Improve your skills with timed practice sessions, track your score: {{ score }}, accuracy: {% if correct_answers > 0 and current_index > 0 %}{% widthratio correct_answers current_index 100 %}{% else %}0{% endif %}%.{% endblock %}
+
+{% block meta_keywords %}practice mcq, online quiz, question practice, exam preparation, {{ question.category|default:"general" }} mcq, timed test{% endblock %}
+
+{% block canonical_path %}{{ request.path }}{% endblock %}
+
+{% block og_title %}Practice Question {{ current_index }}/{{ total_questions }} - JP MCQ Platform{% endblock %}
+
+{% block og_description %}Practicing MCQ: {{ question.question_text|truncatechars:100 }}. Score: {{ score }}, Accuracy: {% if correct_answers > 0 and current_index > 0 %}{% widthratio correct_answers current_index 100 %}{% else %}0{% endif %}%{% endblock %}
+
+{% block og_url_path %}{{ request.path }}{% endblock %}
+
+{% block twitter_title %}Practice Session - Question {{ current_index }}/{{ total_questions }}{% endblock %}
+
+{% block twitter_description %}MCQ practice in progress. Score: {{ score }}, Correct: {{ correct_answers }}/{{ current_index }}{% endblock %}
+
+{% block extra_css %}
+    <style>
+        /* Critical CSS - Inline for fastest rendering */
+        .practice-container {
+            opacity: 0;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .question-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        .dark .question-card {
+            background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+            border-color: #334155;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-card {
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .option-card:hover {
+            transform: translateY(-2px);
+            border-color: #0d9488;
+            box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.1), 0 4px 6px -2px rgba(13, 148, 136, 0.05);
+        }
+
+        .dark .option-card:hover {
+            border-color: #14b8a6;
+            box-shadow: 0 10px 15px -3px rgba(20, 184, 166, 0.2);
+        }
+
+        .timer-progress {
+            background: linear-gradient(90deg, #10b981 0%, #0d9488 50%, #059669 100%);
+            transition: width 1s linear;
+        }
+
+        .timer-warning .timer-progress {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+        }
+
+        .timer-critical .timer-progress {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Lazy loading for images */
+        .question-image {
+            background: #f1f5f9;
+            min-height: 200px;
+        }
+
+        .dark .question-image {
+            background: #334155;
+        }
+
+        /* Progress indicator */
+        .progress-ring {
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            transition: stroke-dashoffset 0.5s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Submit button loading state */
+        .submit-loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .submit-loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin: -10px 0 0 -10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+{% endblock %}
+
+{% block structured_data %}
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Quiz",
+            "name": "MCQ Practice Session",
+            "description": "Interactive MCQ practice session for exam preparation",
+            "educationalLevel": "Intermediate",
+            "numberOfQuestions": {{ total_questions }},
+        "position": {{ current_index }},
+        "timeRequired": "PT30M",
+        "creator": {
+            "@type": "Organization",
+            "name": "JP MCQ Platform",
+            "url": "https://chakribidda.com"
+        },
+        "learningResourceType": "Practice Test",
+        "typicalAgeRange": "18-35",
+        "datePublished": "{% now 'Y-m-d' %}",
+        "inLanguage": "en"
+    }
+    </script>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-4 practice-container">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Practice Session Header -->
+            <div class="mb-8">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <nav class="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-2" aria-label="Breadcrumb">
+                            <a href="{% url 'practice_home' %}" class="hover:text-primary-600 dark:hover:text-primary-400">Practice</a>
+                            <i class="fas fa-chevron-right mx-2 text-xs"></i>
+                            <span class="text-gray-900 dark:text-white font-medium">Question {{ current_index }}</span>
+                        </nav>
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                            Practice Session
+                        </h1>
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Master your skills with timed practice sessions
+                        </p>
+                    </div>
+
+                    <!-- Session Stats -->
+                    <div class="flex items-center gap-4 bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-primary-600 dark:text-primary-400">{{ current_index }}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">Question</div>
+                        </div>
+                        <div class="h-8 w-px bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-600 dark:text-green-400">{{ correct_answers }}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">Correct</div>
+                        </div>
+                        <div class="h-8 w-px bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-accent-600 dark:text-accent-400">{{ score }}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">Score</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timer Section -->
+            <div class="mb-6" x-data="{
+            timeRemaining: {{ time_remaining_seconds|default:1800 }},
+            totalTime: {{ time_remaining_seconds|default:1800 }},
+            isRunning: true
+        }" x-init="
+            const timer = setInterval(() => {
+                if(timeRemaining > 0 && isRunning) {
+                    timeRemaining--;
+                    updateProgress();
+                } else if(timeRemaining <= 0) {
+                    clearInterval(timer);
+                    document.querySelector('form').submit();
+                }
+            }, 1000);
+
+            function updateProgress() {
+                const progress = document.getElementById('timer-progress');
+                const percent = ((totalTime - timeRemaining) / totalTime) * 100;
+                if(progress) progress.style.width = percent + '%';
+
+                const timerRing = document.getElementById('timer-ring');
+                if(timerRing) {
+                    const circumference = 2 * Math.PI * 45;
+                    const offset = circumference - (timeRemaining / totalTime) * circumference;
+                    timerRing.style.strokeDashoffset = offset;
+                }
+            }
+
+            updateProgress();
+        ">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm mb-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="relative w-20 h-20">
+                                <svg class="w-full h-full" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+                                    <circle id="timer-ring" cx="50" cy="50" r="45" fill="none" stroke="#0d9488"
+                                            stroke-width="8" stroke-linecap="round" class="progress-ring"
+                                            :class="{
+                                            '!stroke-accent-500': timeRemaining <= 300,
+                                            '!stroke-red-500': timeRemaining <= 60
+                                        }"/>
+                                    <text x="50" y="55" text-anchor="middle" class="text-xl font-bold fill-gray-900 dark:fill-white"
+                                          x-text="Math.floor(timeRemaining/60)+':'+(timeRemaining%60).toString().padStart(2,'0')">
+                                        {{ time_remaining_seconds|default:1800|divisibleby:60|yesno:"30:00,00:00" }}
+                                    </text>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">Time Remaining</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">Complete before timer ends</p>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 max-w-md ml-4">
+                            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-1">
+                                <span>Progress</span>
+                                <span x-text="Math.round(((totalTime - timeRemaining) / totalTime) * 100) + '%'"></span>
+                            </div>
+                            <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                                <div id="timer-progress" class="h-full timer-progress rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <form method="post" action="{% url 'submit_practice_answer' %}"
+                  class="question-card rounded-2xl p-6 md:p-8 mb-6"
+                  x-data="{ isSubmitting: false }"
+                  @submit="isSubmitting = true">
+                {% csrf_token %}
+
+                <!-- Question Header -->
+                <div class="flex items-start justify-between mb-6 pb-6 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex-1">
+                        <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary-100 dark:bg-primary-900/30 text-primary-800 dark:text-primary-200 mb-3">
+                            Question {{ current_index }} of {{ total_questions }}
+                        </div>
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white leading-relaxed">
+                            {{ question.question_text }}
+                        </h2>
+                        {% if question.category %}
+                            <div class="mt-3 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                                <i class="fas fa-folder"></i>
+                                <span>{{ question.category.name }}</span>
+                                {% if question.difficulty %}
+                                    <span class="ml-3">
+                            <i class="fas fa-chart-line"></i>
+                            {{ question.difficulty|title }}
+                        </span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if question.points %}
+                        <div class="ml-4 px-4 py-2 bg-accent-100 dark:bg-accent-900/30 rounded-xl">
+                            <div class="text-accent-800 dark:text-accent-200 font-bold text-lg">{{ question.points }}</div>
+                            <div class="text-xs text-accent-600 dark:text-accent-400">points</div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Question Image (Lazy Loaded) -->
+                {% if question.image %}
+                    <div class="mb-8">
+                        <div class="question-image rounded-xl overflow-hidden">
+                            <img src="{{ question.image.url }}"
+                                 alt="Illustration for question: {{ question.question_text|truncatechars:50 }}"
+                                 class="w-full h-auto object-cover"
+                                 loading="lazy"
+                                 onload="this.parentElement.classList.remove('question-image')">
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
+                            Question illustration
+                        </p>
+                    </div>
+                {% endif %}
+
+                <!-- Options -->
+                <div class="mb-8">
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        {% if question.question_type == 'single' %}
+                            Select the correct answer:
+                        {% else %}
+                            Select all correct answers:
+                        {% endif %}
+                    </p>
+
+                    <div class="space-y-3">
+                        {% for option in question.options.all %}
+                            <label class="option-card block p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-300 dark:border-gray-700 cursor-pointer transition-all duration-200 hover:shadow-md">
+                                <div class="flex items-center">
+                                    {% if question.question_type == 'single' %}
+                                        <input type="radio"
+                                               name="option"
+                                               value="{{ option.id }}"
+                                               class="sr-only peer"
+                                               @change="$el.closest('label').classList.toggle('border-primary-500', $el.checked)">
+                                    {% else %}
+                                        <input type="checkbox"
+                                               name="option"
+                                               value="{{ option.id }}"
+                                               class="sr-only peer"
+                                               @change="$el.closest('label').classList.toggle('border-primary-500', $el.checked)">
+                                    {% endif %}
+
+                                    <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border-2 border-gray-300 dark:border-gray-600 mr-4
+                                        peer-checked:bg-primary-500 peer-checked:border-primary-500 peer-checked:text-white">
+                                        <span class="font-semibold">{{ forloop.counter|upper }}</span>
+                                    </div>
+
+                                    <div class="flex-1">
+                                        <p class="text-gray-900 dark:text-white peer-checked:text-primary-600 dark:peer-checked:text-primary-400">
+                                            {{ option.option_text }}
+                                        </p>
+                                    </div>
+
+                                    <div class="flex-shrink-0 ml-4 opacity-0 peer-checked:opacity-100 transition-opacity">
+                                        <i class="fas fa-check-circle text-primary-500 text-lg"></i>
+                                    </div>
+                                </div>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                        <span class="font-medium text-gray-900 dark:text-white">Progress:</span>
+                        <span class="ml-2">{{ current_index }}/{{ total_questions }}</span>
+                        <span class="mx-2">•</span>
+                        <span>{% widthratio current_index total_questions 100 %}% complete</span>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button type="submit"
+                                name="submit_all"
+                                value="1"
+                                class="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                                onclick="return confirm('End this practice session? Your progress will be saved.')">
+                            <i class="fas fa-flag mr-2"></i>End Session
+                        </button>
+
+                        <button type="submit"
+                                name="next"
+                                value="1"
+                                :class="isSubmitting ? 'submit-loading' : ''"
+                                :disabled="isSubmitting"
+                                class="px-8 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-medium shadow-lg shadow-primary-600/30 transition-all hover:shadow-xl hover:shadow-primary-600/40">
+                            {% if current_index == total_questions %}
+                                <span :class="isSubmitting ? 'opacity-0' : ''">
+                                <i class="fas fa-check-circle mr-2"></i>Finish Practice
+                            </span>
+                            {% else %}
+                                <span :class="isSubmitting ? 'opacity-0' : ''">
+                                Next Question <i class="fas fa-arrow-right ml-2"></i>
+                            </span>
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ current_index }}</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">Current Question</div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
+                    <div class="text-2xl font-bold text-green-600 dark:text-green-400 mb-1">{{ correct_answers }}</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">Correct Answers</div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
+                    <div class="text-2xl font-bold text-accent-600 dark:text-accent-400 mb-1">{{ score }}</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">Total Score</div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
+                    <div class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-1">
+                        {% if correct_answers > 0 and current_index > 0 %}
+                            {% widthratio correct_answers current_index 100 %}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">Accuracy Rate</div>
+                </div>
+            </div>
+
+            <!-- Keyboard Shortcuts Guide -->
+            <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-8">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-keyboard text-blue-600 dark:text-blue-400"></i>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Keyboard Shortcuts</h3>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                    <div class="flex items-center gap-2">
+                        <kbd class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded text-xs">1-5</kbd>
+                        <span class="text-gray-600 dark:text-gray-400">Select option</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <kbd class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded text-xs">Enter</kbd>
+                        <span class="text-gray-600 dark:text-gray-400">Submit & Next</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <kbd class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded text-xs">Space</kbd>
+                        <span class="text-gray-600 dark:text-gray-400">Pause timer</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <kbd class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded text-xs">Esc</kbd>
+                        <span class="text-gray-600 dark:text-gray-400">End session</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-save progress
+        let autoSaveTimeout;
+        document.querySelectorAll('input[name="option"]').forEach(input => {
+            input.addEventListener('change', () => {
+                clearTimeout(autoSaveTimeout);
+                autoSaveTimeout = setTimeout(() => {
+                    const selected = Array.from(document.querySelectorAll('input[name="option"]:checked'))
+                        .map(el => el.value);
+                    localStorage.setItem('practice_autosave_{{ question.id }}', JSON.stringify({
+                        selected,
+                        timestamp: Date.now()
+                    }));
+                }, 500);
+            });
+        });
+
+        // Load auto-saved progress
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('practice_autosave_{{ question.id }}');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    data.selected.forEach(value => {
+                        const input = document.querySelector(`input[name="option"][value="${value}"]`);
+                        if (input) input.checked = true;
+                    });
+                } catch(e) {
+                    localStorage.removeItem('practice_autosave_{{ question.id }}');
+                }
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Skip if in input field
+            if (e.target.matches('input, textarea, [contenteditable]')) return;
+
+            switch(e.key) {
+                case '1':
+                case '2':
+                case '3':
+                case '4':
+                case '5':
+                    const index = parseInt(e.key) - 1;
+                    const options = document.querySelectorAll('input[name="option"]');
+                    if (options[index]) {
+                        options[index].click();
+                    }
+                    break;
+                case 'Enter':
+                    e.preventDefault();
+                    document.querySelector('button[name="next"]').click();
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    // Toggle timer pause
+                    break;
+                case 'Escape':
+                    if (confirm('End practice session?')) {
+                        document.querySelector('button[name="submit_all"]').click();
+                    }
+                    break;
+            }
+        });
+
+        // Cleanup on exit
+        window.addEventListener('beforeunload', () => {
+            localStorage.removeItem('practice_autosave_{{ question.id }}');
+        });
+    </script>
+{% endblock %}

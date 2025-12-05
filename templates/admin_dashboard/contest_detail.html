@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ contest.title }} - Contest Details - JPapp Admin{% endblock %}
+{% block description %}Detailed view of {{ contest.title }} contest with participant statistics and management options{% endblock %}
+{% block keywords %}contest details, {{ contest.title }}, participants, admin{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .participant-row {
+            transition: all 0.3s ease;
+        }
+        .participant-row:hover {
+            background: rgba(20, 184, 166, 0.05);
+            transform: translateX(4px);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(251, 191, 36, 0.1) 100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(20, 184, 166, 0.2);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 pt-8 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-8" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'admin_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Admin Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-500 mx-2"></i>
+                            <a href="{% url 'contest_management' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                                Contest Management
+                            </a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-500 mx-2"></i>
+                            <span class="text-primary-400 font-medium">{{ contest.title }}</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="glass-effect rounded-xl p-6 mb-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-4 mb-4">
+                            <h1 class="text-3xl font-bold text-white">{{ contest.title }}</h1>
+                            <span class="px-3 py-1 rounded-full text-sm font-medium
+                            {% if contest.get_status == 'upcoming' %}bg-yellow-500/20 text-yellow-400
+                            {% elif contest.get_status == 'ongoing' %}bg-green-500/20 text-green-400
+                            {% else %}bg-gray-500/20 text-gray-400{% endif %}">
+                            {{ contest.get_status|title }}
+                        </span>
+                        </div>
+                        <p class="text-gray-400 mb-4">{{ contest.description }}</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="flex items-center text-sm">
+                                <i class="fas fa-calendar-start mr-2 text-primary-400"></i>
+                                <span class="text-gray-300">Start: {{ contest.start_time|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <div class="flex items-center text-sm">
+                                <i class="fas fa-calendar-end mr-2 text-accent-400"></i>
+                                <span class="text-gray-300">End: {{ contest.end_time|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <div class="flex items-center text-sm">
+                                <i class="fas fa-clock mr-2 text-primary-400"></i>
+                                <span class="text-gray-300">Duration: {{ contest.duration_minutes }}min</span>
+                            </div>
+                            <div class="flex items-center text-sm">
+                                <i class="fas fa-trophy mr-2 text-accent-400"></i>
+                                <span class="text-gray-300">Prize: ৳{{ contest.total_prize }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 lg:mt-0 flex gap-3">
+                        <a href="{% url 'edit_contest' contest.id %}"
+                           class="btn-primary px-4 py-2 rounded-lg text-sm">
+                            <i class="fas fa-edit mr-2"></i>Edit Contest
+                        </a>
+                        <a href="{% url 'manage_contest_questions' contest.id %}"
+                           class="bg-accent-600 hover:bg-accent-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                            <i class="fas fa-question-circle mr-2"></i>Manage Questions
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Total Participants</p>
+                            <p class="text-2xl font-bold text-white">{{ total_participants }}</p>
+                        </div>
+                        <div class="p-3 bg-primary-500/20 rounded-lg">
+                            <i class="fas fa-users text-primary-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Completed</p>
+                            <p class="text-2xl font-bold text-white">{{ completed_participants }}</p>
+                        </div>
+                        <div class="p-3 bg-green-500/20 rounded-lg">
+                            <i class="fas fa-check-circle text-green-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Average Score</p>
+                            <p class="text-2xl font-bold text-white">{{ avg_score|floatformat:1 }}</p>
+                        </div>
+                        <div class="p-3 bg-accent-500/20 rounded-lg">
+                            <i class="fas fa-chart-line text-accent-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Questions</p>
+                            <p class="text-2xl font-bold text-white">{{ questions.count }}</p>
+                        </div>
+                        <div class="p-3 bg-blue-500/20 rounded-lg">
+                            <i class="fas fa-question-circle text-blue-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Participants Table -->
+            <div class="glass-effect rounded-xl p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-white">Participants</h2>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm text-gray-400">{{ participants.count }} total participants</span>
+                    </div>
+                </div>
+
+                {% if participants %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="text-left text-gray-400 font-medium py-3">Rank</th>
+                                <th class="text-left text-gray-400 font-medium py-3">Participant</th>
+                                <th class="text-left text-gray-400 font-medium py-3">Score</th>
+                                <th class="text-left text-gray-400 font-medium py-3">Completion Time</th>
+                                <th class="text-left text-gray-400 font-medium py-3">Status</th>
+                                <th class="text-left text-gray-400 font-medium py-3">Prize</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for participant in participants %}
+                                <tr class="participant-row border-b border-gray-800">
+                                    <td class="py-4">
+                                        {% if participant.rank %}
+                                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold
+                                    {% if participant.rank == 1 %}bg-yellow-500 text-black
+                                    {% elif participant.rank == 2 %}bg-gray-400 text-black
+                                    {% elif participant.rank == 3 %}bg-amber-600 text-white
+                                    {% else %}bg-gray-600 text-white{% endif %}">
+                                    {{ participant.rank }}
+                                </span>
+                                        {% else %}
+                                            <span class="text-gray-500">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-gradient-to-r from-primary-500 to-accent-400 flex items-center justify-center mr-3">
+                                                <span class="text-sm font-medium text-white">{{ participant.user.username|first|upper }}</span>
+                                            </div>
+                                            <div>
+                                                <p class="text-white font-medium">{{ participant.user.username }}</p>
+                                                <p class="text-gray-400 text-sm">{{ participant.user.email }}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <span class="text-white font-medium">{{ participant.score }}</span>
+                                    </td>
+                                    <td class="py-4">
+                                        {% if participant.completion_time %}
+                                            <span class="text-gray-300">{{ participant.completion_time|date:"M d, H:i" }}</span>
+                                        {% else %}
+                                            <span class="text-gray-500">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-4">
+                                <span class="px-2 py-1 rounded text-xs font-medium
+                                    {% if participant.status == 'completed' %}bg-green-500/20 text-green-400
+                                    {% elif participant.status == 'in_progress' %}bg-blue-500/20 text-blue-400
+                                    {% elif participant.status == 'timed_out' %}bg-red-500/20 text-red-400
+                                    {% else %}bg-gray-500/20 text-gray-400{% endif %}">
+                                    {{ participant.get_status_display }}
+                                </span>
+                                    </td>
+                                    <td class="py-4">
+                                        {% if participant.prize_amount > 0 %}
+                                            <span class="text-accent-400 font-medium">৳{{ participant.prize_amount }}</span>
+                                        {% else %}
+                                            <span class="text-gray-500">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-users text-4xl text-gray-600 mb-4"></i>
+                        <p class="text-gray-400">No participants yet</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Questions Overview -->
+            <div class="glass-effect rounded-xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-white">Contest Questions</h2>
+                    <a href="{% url 'manage_contest_questions' contest.id %}"
+                       class="btn-primary px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-cog mr-2"></i>Manage Questions
+                    </a>
+                </div>
+
+                {% if questions %}
+                    <div class="space-y-4">
+                        {% for question in questions %}
+                            <div class="border border-gray-700 rounded-lg p-4">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <span class="text-primary-400 font-medium">Q{{ question.order }}</span>
+                                            <span class="px-2 py-1 bg-{{ question.question.difficulty }}-500/20 text-{{ question.question.difficulty }}-400 rounded text-xs">
+                                    {{ question.question.get_difficulty_display }}
+                                </span>
+                                            <span class="text-gray-400 text-sm">{{ question.points }} points</span>
+                                        </div>
+                                        <p class="text-gray-300">{{ question.question.question_text|truncatechars:100 }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-question-circle text-4xl text-gray-600 mb-4"></i>
+                        <p class="text-gray-400 mb-4">No questions added to this contest yet</p>
+                        <a href="{% url 'manage_contest_questions' contest.id %}"
+                           class="btn-primary px-6 py-3 rounded-lg">
+                            <i class="fas fa-plus mr-2"></i>Add Questions
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Real-time updates for ongoing contests
+        {% if contest.get_status == 'ongoing' %}
+            setInterval(() => {
+                fetch(window.location.href, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => response.text())
+                    .then(html => {
+                        const parser = new DOMParser();
+                        const newDoc = parser.parseFromString(html, 'text/html');
+
+                        // Update participant count
+                        const participantCount = newDoc.querySelector('[data-participant-count]');
+                        if (participantCount) {
+                            document.querySelector('[data-participant-count]').textContent = participantCount.textContent;
+                        }
+                    })
+                    .catch(error => console.log('Update failed:', error));
+            }, 30000); // Update every 30 seconds
+        {% endif %}
+
+        // Enhanced animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-slide-up');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.stat-card, .glass-effect').forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+{% endblock %}

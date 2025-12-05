@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% load static %}
+
+{% block title %}{{ category.name }} - Read Mode{% endblock %}
+
+{% block meta_description %}Browse and study {{ category.name }} questions in read mode. Learn at your own pace with detailed explanations.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .read-mode-gradient {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.05) 0%,
+            rgba(251, 191, 36, 0.05) 50%,
+            rgba(139, 92, 246, 0.05) 100%);
+        }
+
+        .dark .read-mode-gradient {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.1) 0%,
+            rgba(251, 191, 36, 0.1) 50%,
+            rgba(139, 92, 246, 0.1) 100%);
+        }
+
+        .question-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .question-card {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .question-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .dark .question-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .correct-option {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .dark .correct-option {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+
+        .option-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .correct-badge {
+            background: #10b981;
+            color: white;
+            border: none;
+        }
+
+        .incorrect-badge {
+            background: transparent;
+            color: #6b7280;
+            border: 2px solid #d1d5db;
+        }
+
+        .dark .incorrect-badge {
+            color: #9ca3af;
+            border-color: #4b5563;
+        }
+
+        .explanation-box {
+            background: rgba(59, 130, 246, 0.05);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+        }
+
+        .dark .explanation-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(229, 231, 235, 0.8);
+        }
+
+        .dark .glass-effect {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .pagination-btn {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .dark .pagination-btn {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid #374151;
+            color: #d1d5db;
+        }
+
+        .pagination-btn:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+        }
+
+        .dark .pagination-btn:hover {
+            background: #374151;
+            border-color: #4b5563;
+        }
+
+        .pagination-active {
+            background: #14b8a6;
+            color: white;
+            border-color: #14b8a6;
+        }
+
+        .category-tag {
+            background: rgba(20, 184, 166, 0.1);
+            color: #0d9488;
+            border: 1px solid rgba(20, 184, 166, 0.2);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .dark .category-tag {
+            background: rgba(20, 184, 166, 0.2);
+            color: #14b8a6;
+            border-color: rgba(20, 184, 166, 0.3);
+        }
+
+        .category-tag:hover {
+            background: rgba(20, 184, 166, 0.2);
+            border-color: rgba(20, 184, 166, 0.4);
+        }
+
+        .dark .category-tag:hover {
+            background: rgba(20, 184, 166, 0.3);
+            border-color: rgba(20, 184, 166, 0.5);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 read-mode-gradient">
+        <!-- Breadcrumb Navigation -->
+        <div class="container mx-auto px-4 pt-8 pb-4">
+            <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-6">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home"></i>
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="{% url 'category_list' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Categories</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="{% url 'category_detail' category.slug %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">{{ category.name }}</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 dark:text-white font-medium">Read Mode</span>
+            </nav>
+        </div>
+
+        <div class="container mx-auto px-4 pb-8">
+            <!-- Header -->
+            <div class="glass-effect rounded-2xl p-6 mb-6">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                    <div class="flex-1">
+                        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-3">
+                            <i class="fas fa-book-open text-blue-500"></i>
+                            {{ category.name }} - Read Mode
+                        </h1>
+                        <p class="text-gray-600 dark:text-gray-400">Browse questions and answers at your own pace</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-2 px-4 py-2 bg-blue-500/20 rounded-lg border border-blue-500/30">
+                            <i class="fas fa-question-circle text-blue-500"></i>
+                            <span class="text-blue-500 font-medium">{{ total_questions }} Total Questions</span>
+                        </div>
+                        <a href="{% url 'category_detail' slug=category.slug %}"
+                           class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2 rounded-xl font-medium inline-flex items-center gap-2 transition-colors">
+                            <i class="fas fa-arrow-left"></i>
+                            Back to Category
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- Questions List -->
+                <div class="lg:col-span-3">
+                    {% if questions %}
+                        <div class="space-y-6">
+                            {% for question in questions %}
+                                <div class="question-card p-6">
+                                    <!-- Question Header -->
+                                    <div class="flex items-start justify-between gap-4 mb-4">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-3 mb-3">
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-accent-500/20 text-accent-600 dark:text-accent-400 border border-accent-500/30">
+                                                <i class="fas fa-star mr-1"></i>
+                                                {{ question.points }} pts
+                                            </span>
+                                            </div>
+                                            <h3 class="text-lg font-medium text-gray-900 dark:text-white leading-relaxed">
+                                                <a href="{% url 'question_detail' question.id %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                                                    Q{{ forloop.counter }}. {{ question.question_text }}
+                                                </a>
+                                            </h3>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            <a href="{% url 'question_detail' question.id %}"
+                                               class="inline-flex items-center gap-2 px-3 py-1 bg-primary-500/20 hover:bg-primary-500/30 text-primary-600 dark:text-primary-400 rounded-lg border border-primary-500/30 hover:border-primary-500/50 transition-all duration-200 text-sm">
+                                                <i class="fas fa-eye"></i>
+                                                View Details
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- Question Image -->
+                                    {% if question.image %}
+                                        <div class="mb-4">
+                                            <img src="{{ question.image.url }}" alt="Question Image"
+                                                 class="max-w-full h-auto rounded-lg border border-gray-300 dark:border-gray-600">
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Options -->
+                                    <div class="space-y-3 mb-6">
+                                        {% for option in question.options.all %}
+                                            <div class="flex items-start gap-3 p-3 rounded-lg border transition-all duration-200
+                                              {% if option.is_correct %}
+                                                  correct-option
+                                              {% else %}
+                                                  bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500
+                                              {% endif %}">
+                                                <div class="option-badge {% if option.is_correct %}correct-badge{% else %}incorrect-badge{% endif %}">
+                                                    {% if question.question_type == 'single' %}
+                                                        {{ forloop.counter0|add:65|chr }}
+                                                    {% else %}
+                                                        {{ forloop.counter }}
+                                                    {% endif %}
+                                                </div>
+                                                <span class="text-gray-700 dark:text-gray-300 flex-1">{{ option.option_text }}</span>
+                                                {% if option.is_correct %}
+                                                    <i class="fas fa-check text-green-500 flex-shrink-0"></i>
+                                                {% endif %}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+
+                                    <!-- Explanation -->
+                                    {% if question.explanation %}
+                                        <div class="explanation-box p-4">
+                                            <div class="flex items-start gap-3">
+                                                <i class="fas fa-lightbulb text-blue-500 flex-shrink-0 mt-0.5"></i>
+                                                <div>
+                                                    <h4 class="text-blue-500 font-medium mb-1">Explanation</h4>
+                                                    <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">{{ question.explanation }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Categories -->
+                                    {% if question.categories.all %}
+                                        <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="text-gray-500 dark:text-gray-400 text-sm">Categories:</span>
+                                                {% for cat in question.categories.all %}
+                                                    <a href="{% url 'category_detail' slug=cat.slug %}"
+                                                       class="category-tag inline-flex items-center px-2 py-1 text-xs transition-colors">
+                                                        {{ cat.name }}
+                                                    </a>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if questions.has_other_pages %}
+                            <div class="mt-8 flex justify-center">
+                                <nav class="flex items-center gap-2" aria-label="Pagination">
+                                    {% if questions.has_previous %}
+                                        <a href="?page={{ questions.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if difficulty_filter %}&difficulty={{ difficulty_filter }}{% endif %}{% if type_filter %}&type={{ type_filter }}{% endif %}"
+                                           class="pagination-btn px-3 py-2 transition-colors">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </a>
+                                    {% endif %}
+
+                                    {% for num in questions.paginator.page_range %}
+                                        {% if questions.number == num %}
+                                            <span class="pagination-btn px-3 py-2 pagination-active font-medium">
+                                        {{ num }}
+                                    </span>
+                                        {% elif num > questions.number|add:'-3' and num < questions.number|add:'3' %}
+                                            <a href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if difficulty_filter %}&difficulty={{ difficulty_filter }}{% endif %}{% if type_filter %}&type={{ type_filter }}{% endif %}"
+                                               class="pagination-btn px-3 py-2 transition-colors">
+                                                {{ num }}
+                                            </a>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if questions.has_next %}
+                                        <a href="?page={{ questions.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if difficulty_filter %}&difficulty={{ difficulty_filter }}{% endif %}{% if type_filter %}&type={{ type_filter }}{% endif %}"
+                                           class="pagination-btn px-3 py-2 transition-colors">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    {% endif %}
+                                </nav>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <!-- No Questions Found -->
+                        <div class="glass-effect rounded-xl p-12 text-center">
+                            <i class="fas fa-search text-gray-400 text-4xl mb-4"></i>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">No Questions Found</h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-6">Try adjusting your search criteria or filters</p>
+                            <a href="{% url 'category_read_mode' slug=category.slug %}"
+                               class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2 rounded-lg font-medium inline-flex items-center gap-2 transition-colors">
+                                <i class="fas fa-refresh"></i>
+                                Clear Filters
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll for pagination
+            const paginationLinks = document.querySelectorAll('nav a');
+            paginationLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        });
+    </script>
+{% endblock %}

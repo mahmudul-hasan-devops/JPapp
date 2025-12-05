@@ -1,0 +1,932 @@
+{#{% extends 'base.html' %}#}
+{#{% load static %}#}
+{##}
+{#{% block title %}Battle in Progress - JPapp{% endblock %}#}
+{##}
+{#{% block description %}1v1 MCQ battle in progress. Answer questions quickly to beat your opponent.{% endblock %}#}
+{##}
+{#{% block keywords %}1v1, battle, progress, MCQ, real-time{% endblock %}#}
+{##}
+{#{% block content %}#}
+{#    <div class="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-red-900 relative overflow-hidden">#}
+{#        <!-- Animated Background -->#}
+{#        <div class="absolute inset-0 opacity-10">#}
+{#            <div class="absolute top-10 left-10 w-20 h-20 bg-red-500 rounded-full animate-pulse"></div>#}
+{#            <div class="absolute top-40 right-20 w-16 h-16 bg-orange-500 rounded-full animate-bounce"></div>#}
+{#            <div class="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-500 rounded-full animate-spin-slow"></div>#}
+{#        </div>#}
+{##}
+{#        <!-- Battle Header -->#}
+{#        <div class="relative z-10 px-4 py-6">#}
+{#            <!-- Timer and Progress -->#}
+{#            <div class="max-w-4xl mx-auto mb-6">#}
+{#                <div class="glass-effect rounded-xl p-4 border border-red-500/30">#}
+{#                    <div class="flex items-center justify-between">#}
+{#                        <!-- Timer -->#}
+{#                        <div class="flex items-center space-x-3">#}
+{#                            <div class="w-12 h-12 bg-gradient-to-r from-red-500 to-orange-500 rounded-full flex items-center justify-center">#}
+{#                                <i class="fas fa-clock text-white" aria-hidden="true"></i>#}
+{#                            </div>#}
+{#                            <div>#}
+{#                                <div class="text-sm text-gray-400">Time Remaining</div>#}
+{#                                <div id="timer" class="text-2xl font-bold text-red-400">05:00</div>#}
+{#                            </div>#}
+{#                        </div>#}
+{##}
+{#                        <!-- Progress -->#}
+{#                        <div class="text-center">#}
+{#                            <div class="text-sm text-gray-400">Question</div>#}
+{#                            <div class="text-2xl font-bold text-white">{{ current_index }} / {{ total_questions }}</div>#}
+{#                        </div>#}
+{##}
+{#                        <!-- Scores -->#}
+{#                        <div class="text-right">#}
+{#                            <div class="text-sm text-gray-400">Score</div>#}
+{#                            <div class="text-xl font-bold text-primary-400">{{ user_score }} - {{ opponent_score }}</div>#}
+{#                        </div>#}
+{#                    </div>#}
+{##}
+{#                    <!-- Progress Bar -->#}
+{#                    <div class="mt-4">#}
+{#                        <div class="w-full bg-dark-700 rounded-full h-2">#}
+{#                            <div class="bg-gradient-to-r from-red-500 to-orange-500 h-2 rounded-full transition-all duration-300"#}
+{#                                 style="width: {% widthratio current_index total_questions 100 %}%"></div>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#            <!-- Versus Display -->#}
+{#            <div class="max-w-4xl mx-auto mb-8">#}
+{#                <div class="grid grid-cols-3 gap-4 items-center">#}
+{#                    <!-- User -->#}
+{#                    <div class="glass-effect rounded-xl p-4 text-center border border-primary-500/30">#}
+{#                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center mx-auto mb-2">#}
+{#                            <span class="text-white font-bold">{{ user.username|first|upper }}</span>#}
+{#                        </div>#}
+{#                        <div class="text-white font-semibold">You</div>#}
+{#                        <div class="text-2xl font-bold text-primary-400">{{ user_score }}</div>#}
+{#                    </div>#}
+{##}
+{#                    <!-- VS -->#}
+{#                    <div class="text-center">#}
+{#                        <div class="text-4xl font-bold text-gradient animate-pulse">VS</div>#}
+{#                    </div>#}
+{##}
+{#                    <!-- Opponent -->#}
+{#                    <div class="glass-effect rounded-xl p-4 text-center border border-red-500/30">#}
+{#                        <div class="w-12 h-12 bg-gradient-to-r from-red-500 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-2">#}
+{#                            <i class="fas fa-robot text-white" aria-hidden="true"></i>#}
+{#                        </div>#}
+{#                        <div class="text-white font-semibold">{{ opponent_name }}</div>#}
+{#                        <div class="text-2xl font-bold text-red-400">{{ opponent_score }}</div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#            <!-- Question Section -->#}
+{#            <div class="max-w-4xl mx-auto">#}
+{#                <div class="glass-effect rounded-2xl p-8 border border-dark-700">#}
+{#                    <form method="post" action="{% url 'one_vs_one_answer' %}" id="battleForm" hx-post="{% url 'one_vs_one_answer' %}" hx-target="body">#}
+{#                        {% csrf_token %}#}
+{##}
+{#                        <!-- Question -->#}
+{#                        <div class="mb-8">#}
+{#                            <div class="flex items-start space-x-4 mb-6">#}
+{#                                <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white font-bold">#}
+{#                                    {{ current_index }}#}
+{#                                </div>#}
+{#                                <div class="flex-1">#}
+{#                                    <h2 class="text-xl md:text-2xl font-semibold text-white leading-relaxed">#}
+{#                                        {{ question.question_text }}#}
+{#                                    </h2>#}
+{#                                    {% if question.image %}#}
+{#                                        <div class="mt-4">#}
+{#                                            <img src="{{ question.image.url }}" alt="Question image" class="max-w-full h-auto rounded-lg">#}
+{#                                        </div>#}
+{#                                    {% endif %}#}
+{#                                </div>#}
+{#                            </div>#}
+{#                        </div>#}
+{##}
+{#                        <!-- Options -->#}
+{#                        <div class="space-y-3 mb-8">#}
+{#                            {% for option in question.options.all %}#}
+{#                                <label class="option-card flex items-center p-4 bg-dark-800 rounded-lg border border-gray-600 cursor-pointer hover:border-primary-500 transition-all duration-300 group">#}
+{#                                    {% if question.question_type == 'single' %}#}
+{#                                        <input type="radio" name="option" value="{{ option.id }}" class="sr-only" required>#}
+{#                                    {% else %}#}
+{#                                        <input type="checkbox" name="option" value="{{ option.id }}" class="sr-only">#}
+{#                                    {% endif %}#}
+{##}
+{#                                    <div class="option-indicator w-5 h-5 border-2 border-gray-400 {% if question.question_type == 'single' %}rounded-full{% else %}rounded{% endif %} flex items-center justify-center mr-4 group-hover:border-primary-500 transition-colors">#}
+{#                                        <div class="option-dot w-3 h-3 bg-primary-500 {% if question.question_type == 'single' %}rounded-full{% else %}rounded{% endif %} hidden"></div>#}
+{#                                    </div>#}
+{##}
+{#                                    <span class="text-white text-lg flex-1 group-hover:text-primary-300 transition-colors">#}
+{#                                {{ option.option_text }}#}
+{#                            </span>#}
+{#                                </label>#}
+{#                            {% endfor %}#}
+{#                        </div>#}
+{##}
+{#                        <!-- Submit Button -->#}
+{#                        <div class="text-center">#}
+{#                            <button type="submit"#}
+{#                                    class="btn-accent text-white px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:shadow-lg hover:scale-105">#}
+{#                                <i class="fas fa-check mr-2" aria-hidden="true"></i>#}
+{#                                Submit Answer#}
+{#                            </button>#}
+{#                        </div>#}
+{#                    </form>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{##}
+{#    <!-- Battle Music/Sound Effects -->#}
+{#    <audio id="battleMusic" loop>#}
+{#        <source src="{% static 'audio/battle-music.mp3' %}" type="audio/mpeg">#}
+{#    </audio>#}
+{##}
+{#    <audio id="tickSound">#}
+{#        <source src="{% static 'audio/tick.mp3' %}" type="audio/mpeg">#}
+{#    </audio>#}
+{#{% endblock %}#}
+{##}
+{#{% block extra_js %}#}
+{#    <script>#}
+{#        document.addEventListener('DOMContentLoaded', function() {#}
+{#            // Initialize timer#}
+{#            let timeRemaining = {{ time_remaining_seconds }};#}
+{#            const timerElement = document.getElementById('timer');#}
+{#            const form = document.getElementById('battleForm');#}
+{#            const options = document.querySelectorAll('input[name="option"]');#}
+{##}
+{#            // Timer countdown#}
+{#            const timerInterval = setInterval(function() {#}
+{#                timeRemaining--;#}
+{##}
+{#                const minutes = Math.floor(timeRemaining / 60);#}
+{#                const seconds = timeRemaining % 60;#}
+{##}
+{#                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;#}
+{##}
+{#                // Change color as time runs out#}
+{#                if (timeRemaining <= 30) {#}
+{#                    timerElement.className = 'text-2xl font-bold text-red-500 animate-pulse';#}
+{#                } else if (timeRemaining <= 60) {#}
+{#                    timerElement.className = 'text-2xl font-bold text-orange-400';#}
+{#                }#}
+{##}
+{#                // Play tick sound in last 10 seconds#}
+{#                if (timeRemaining <= 10 && timeRemaining > 0) {#}
+{#                    document.getElementById('tickSound').play().catch(() => {});#}
+{#                }#}
+{##}
+{#                // Auto-submit when time runs out#}
+{#                if (timeRemaining <= 0) {#}
+{#                    clearInterval(timerInterval);#}
+{#                    form.submit();#}
+{#                }#}
+{#            }, 1000);#}
+{##}
+{#            // Handle option selection#}
+{#            options.forEach(option => {#}
+{#                option.addEventListener('change', function() {#}
+{#                    if (this.type === 'radio') {#}
+{#                        // Reset all radio options#}
+{#                        options.forEach(opt => {#}
+{#                            const card = opt.closest('.option-card');#}
+{#                            const indicator = card.querySelector('.option-indicator');#}
+{#                            const dot = card.querySelector('.option-dot');#}
+{##}
+{#                            card.classList.remove('border-primary-500', 'bg-primary-500/10');#}
+{#                            indicator.classList.remove('border-primary-500');#}
+{#                            dot.classList.add('hidden');#}
+{#                        });#}
+{##}
+{#                        // Highlight selected option#}
+{#                        if (this.checked) {#}
+{#                            const card = this.closest('.option-card');#}
+{#                            const indicator = card.querySelector('.option-indicator');#}
+{#                            const dot = card.querySelector('.option-dot');#}
+{##}
+{#                            card.classList.add('border-primary-500', 'bg-primary-500/10');#}
+{#                            indicator.classList.add('border-primary-500');#}
+{#                            dot.classList.remove('hidden');#}
+{#                        }#}
+{#                    } else {#}
+{#                        // Handle checkbox selection#}
+{#                        const card = this.closest('.option-card');#}
+{#                        const indicator = card.querySelector('.option-indicator');#}
+{#                        const dot = card.querySelector('.option-dot');#}
+{##}
+{#                        if (this.checked) {#}
+{#                            card.classList.add('border-primary-500', 'bg-primary-500/10');#}
+{#                            indicator.classList.add('border-primary-500');#}
+{#                            dot.classList.remove('hidden');#}
+{#                        } else {#}
+{#                            card.classList.remove('border-primary-500', 'bg-primary-500/10');#}
+{#                            indicator.classList.remove('border-primary-500');#}
+{#                            dot.classList.add('hidden');#}
+{#                        }#}
+{#                    }#}
+{#                });#}
+{#            });#}
+{##}
+{#            // Form submission#}
+{#            form.addEventListener('submit', function(e) {#}
+{#                clearInterval(timerInterval);#}
+{##}
+{#                const submitBtn = form.querySelector('button[type="submit"]');#}
+{#                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';#}
+{#                submitBtn.disabled = true;#}
+{#            });#}
+{##}
+{#            // Keyboard shortcuts#}
+{#            document.addEventListener('keydown', function(e) {#}
+{#                if (e.key >= '1' && e.key <= '4') {#}
+{#                    const optionIndex = parseInt(e.key) - 1;#}
+{#                    const option = options[optionIndex];#}
+{#                    if (option) {#}
+{#                        option.checked = true;#}
+{#                        option.dispatchEvent(new Event('change'));#}
+{#                    }#}
+{#                } else if (e.key === 'Enter') {#}
+{#                    e.preventDefault();#}
+{#                    form.submit();#}
+{#                }#}
+{#            });#}
+{##}
+{#            // Add entrance animations#}
+{#            setTimeout(() => {#}
+{#                document.querySelectorAll('.glass-effect').forEach((element, index) => {#}
+{#                    setTimeout(() => {#}
+{#                        element.classList.add('animate-slide-up');#}
+{#                    }, index * 100);#}
+{#                });#}
+{#            }, 100);#}
+{##}
+{#            // Cleanup on page unload#}
+{#            window.addEventListener('beforeunload', function() {#}
+{#                clearInterval(timerInterval);#}
+{#            });#}
+{#        });#}
+{#    </script>#}
+{##}
+{#    <style>#}
+{#        @keyframes battlePulse {#}
+{#            0%, 100% { transform: scale(1); }#}
+{#            50% { transform: scale(1.05); }#}
+{#        }#}
+{##}
+{#        .battle-pulse {#}
+{#            animation: battlePulse 2s infinite;#}
+{#        }#}
+{##}
+{#        .option-card:hover {#}
+{#            transform: translateY(-2px);#}
+{#            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.2);#}
+{#        }#}
+{##}
+{#        /* Custom radio/checkbox styling */#}
+{#        .option-indicator {#}
+{#            transition: all 0.3s ease;#}
+{#        }#}
+{##}
+{#        .option-card:hover .option-indicator {#}
+{#            border-color: #14b8a6;#}
+{#            box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.2);#}
+{#        }#}
+{#    </style>#}
+{#{% endblock %}#}
+
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Battle in Progress - JP MCQ Platform{% endblock %}
+{% block meta_description %}1v1 MCQ battle in progress. Answer questions quickly to beat your opponent on JP MCQ Platform.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .battle-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(239, 68, 68, 0.05) 0%,
+            rgba(245, 158, 11, 0.05) 50%,
+            rgba(20, 184, 166, 0.05) 100%);
+        }
+
+        .dark .battle-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(239, 68, 68, 0.1) 0%,
+            rgba(245, 158, 11, 0.1) 50%,
+            rgba(20, 184, 166, 0.1) 100%);
+        }
+
+        .battle-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .battle-card {
+            background: rgba(31, 41, 55, 0.95);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .battle-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark .battle-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .timer-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(245, 158, 11, 0.05));
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .dark .timer-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(245, 158, 11, 0.1));
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dark .option-card {
+            background: rgba(31, 41, 55, 0.8);
+            border: 2px solid #374151;
+        }
+
+        .option-card:hover {
+            transform: translateY(-2px);
+            border-color: #14b8a6;
+            box-shadow: 0 8px 25px rgba(20, 184, 166, 0.15);
+        }
+
+        .dark .option-card:hover {
+            box-shadow: 0 8px 25px rgba(20, 184, 166, 0.3);
+        }
+
+        .option-card.selected {
+            border-color: #14b8a6;
+            background: rgba(20, 184, 166, 0.05);
+        }
+
+        .dark .option-card.selected {
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        .battle-btn {
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            color: white;
+            font-weight: 700;
+            padding: 16px 32px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .battle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        .battle-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .user-card {
+            border: 2px solid rgba(20, 184, 166, 0.3);
+            background: rgba(20, 184, 166, 0.05);
+        }
+
+        .dark .user-card {
+            background: rgba(20, 184, 166, 0.1);
+            border: 2px solid rgba(20, 184, 166, 0.4);
+        }
+
+        .opponent-card {
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .dark .opponent-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .vs-badge {
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            color: white;
+            font-weight: 800;
+            padding: 8px 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .mobile-battle-container {
+                padding: 1rem;
+            }
+
+            .mobile-timer-section {
+                margin-bottom: 1.5rem;
+            }
+
+            .mobile-versus-section {
+                margin-bottom: 2rem;
+            }
+
+            .mobile-question-section {
+                margin-bottom: 2rem;
+            }
+
+            .mobile-options-grid {
+                gap: 0.75rem;
+            }
+
+            .mobile-option-card {
+                padding: 1rem;
+            }
+
+            .mobile-submit-btn {
+                width: 100%;
+                padding: 1rem 2rem;
+            }
+        }
+
+        /* Desktop specific styles */
+        @media (min-width: 769px) {
+            .desktop-battle-container {
+                padding: 2rem;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .desktop-timer-section {
+                margin-bottom: 2rem;
+            }
+
+            .desktop-versus-section {
+                margin-bottom: 3rem;
+            }
+
+            .desktop-question-section {
+                margin-bottom: 3rem;
+            }
+
+            .desktop-options-grid {
+                gap: 1rem;
+            }
+
+            .desktop-option-card {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Animation keyframes */
+        @keyframes pulse-danger {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-pulse-danger {
+            animation: pulse-danger 1s infinite;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 battle-gradient-bg">
+        <!-- Mobile Layout -->
+        <div class="lg:hidden mobile-battle-container">
+            <!-- Timer Section Mobile -->
+            <div class="battle-card timer-card p-4 mobile-timer-section">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-clock text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400">Time Left</div>
+                            <div id="timer-mobile" class="text-xl font-bold text-red-500">05:00</div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="text-xs text-gray-600 dark:text-gray-400">Question</div>
+                        <div class="text-xl font-bold text-gray-900 dark:text-white">{{ current_index }} / {{ total_questions }}</div>
+                    </div>
+
+                    <div class="text-right">
+                        <div class="text-xs text-gray-600 dark:text-gray-400">Score</div>
+                        <div class="text-lg font-bold text-primary-600 dark:text-primary-400">{{ user_score }} - {{ opponent_score }}</div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar Mobile -->
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="bg-gradient-to-r from-red-500 to-orange-500 h-2 rounded-full transition-all duration-300"
+                         style="width: {% widthratio current_index total_questions 100 %}%"></div>
+                </div>
+            </div>
+
+            <!-- Versus Section Mobile -->
+            <div class="mobile-versus-section">
+                <div class="grid grid-cols-3 gap-3 items-center">
+                    <!-- User Card Mobile -->
+                    <div class="battle-card user-card p-3 text-center">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <span class="text-white font-bold text-sm">{{ user.username|first|upper }}</span>
+                        </div>
+                        <div class="text-xs font-semibold text-gray-900 dark:text-white truncate">You</div>
+                        <div class="text-lg font-bold text-primary-600 dark:text-primary-400">{{ user_score }}</div>
+                    </div>
+
+                    <!-- VS Badge Mobile -->
+                    <div class="text-center">
+                        <div class="vs-badge text-sm">VS</div>
+                    </div>
+
+                    <!-- Opponent Card Mobile -->
+                    <div class="battle-card opponent-card p-3 text-center">
+                        <div class="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="text-xs font-semibold text-gray-900 dark:text-white truncate">{{ opponent_name }}</div>
+                        <div class="text-lg font-bold text-red-500">{{ opponent_score }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Section Mobile -->
+            <div class="battle-card p-4 mobile-question-section">
+                <form method="post" action="{% url 'one_vs_one_answer' %}" id="battleFormMobile">
+                    {% csrf_token %}
+
+                    <!-- Question Mobile -->
+                    <div class="mb-4">
+                        <div class="flex items-start space-x-3 mb-4">
+                            <div class="w-8 h-8 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                                {{ current_index }}
+                            </div>
+                            <div class="flex-1">
+                                <h2 class="text-lg font-semibold text-gray-900 dark:text-white leading-relaxed">
+                                    {{ question.question_text }}
+                                </h2>
+                                {% if question.image %}
+                                    <div class="mt-3">
+                                        <img src="{{ question.image.url }}" alt="Question image" class="max-w-full h-auto rounded-lg">
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Options Mobile -->
+                    <div class="space-y-2 mb-6 mobile-options-grid">
+                        {% for option in question.options.all %}
+                            <label class="option-card mobile-option-card flex items-center p-3 rounded-xl cursor-pointer transition-all duration-300">
+                                {% if question.question_type == 'single' %}
+                                    <input type="radio" name="option" value="{{ option.id }}" class="sr-only" required>
+                                {% else %}
+                                    <input type="checkbox" name="option" value="{{ option.id }}" class="sr-only">
+                                {% endif %}
+
+                                <div class="option-indicator w-5 h-5 border-2 border-gray-400 {% if question.question_type == 'single' %}rounded-full{% else %}rounded{% endif %} flex items-center justify-center mr-3 transition-colors">
+                                    <div class="option-dot w-2 h-2 bg-primary-500 {% if question.question_type == 'single' %}rounded-full{% else %}rounded{% endif %} opacity-0 transition-opacity"></div>
+                                </div>
+
+                                <span class="text-gray-900 dark:text-white text-sm flex-1">
+                                {{ option.option_text }}
+                            </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Submit Button Mobile -->
+                    <div class="text-center">
+                        <button type="submit" id="submitBtnMobile"
+                                class="battle-btn mobile-submit-btn text-center">
+                            <i class="fas fa-check mr-2"></i>
+                            Submit Answer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Desktop Layout -->
+        <div class="hidden lg:block desktop-battle-container">
+            <!-- Timer Section Desktop -->
+            <div class="battle-card timer-card p-6 desktop-timer-section">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-14 h-14 bg-gradient-to-r from-red-500 to-orange-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-clock text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Time Remaining</div>
+                            <div id="timer-desktop" class="text-3xl font-bold text-red-500">05:00</div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Question Progress</div>
+                        <div class="text-3xl font-bold text-gray-900 dark:text-white">{{ current_index }} / {{ total_questions }}</div>
+                    </div>
+
+                    <div class="text-right">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Current Score</div>
+                        <div class="text-2xl font-bold text-primary-600 dark:text-primary-400">{{ user_score }} - {{ opponent_score }}</div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar Desktop -->
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div class="bg-gradient-to-r from-red-500 to-orange-500 h-3 rounded-full transition-all duration-300"
+                         style="width: {% widthratio current_index total_questions 100 %}%"></div>
+                </div>
+            </div>
+
+            <!-- Versus Section Desktop -->
+            <div class="desktop-versus-section">
+                <div class="grid grid-cols-3 gap-6 items-center">
+                    <!-- User Card Desktop -->
+                    <div class="battle-card user-card p-6 text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <span class="text-white font-bold text-xl">{{ user.username|first|upper }}</span>
+                        </div>
+                        <div class="text-lg font-semibold text-gray-900 dark:text-white mb-1">You</div>
+                        <div class="text-3xl font-bold text-primary-600 dark:text-primary-400">{{ user_score }}</div>
+                    </div>
+
+                    <!-- VS Badge Desktop -->
+                    <div class="text-center">
+                        <div class="vs-badge text-xl px-6 py-3">VS</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400 mt-2">Battle in Progress</div>
+                    </div>
+
+                    <!-- Opponent Card Desktop -->
+                    <div class="battle-card opponent-card p-6 text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-red-500 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-robot text-white text-xl"></i>
+                        </div>
+                        <div class="text-lg font-semibold text-gray-900 dark:text-white mb-1">{{ opponent_name }}</div>
+                        <div class="text-3xl font-bold text-red-500">{{ opponent_score }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Section Desktop -->
+            <div class="battle-card p-8 desktop-question-section">
+                <form method="post" action="{% url 'one_vs_one_answer' %}" id="battleFormDesktop">
+                    {% csrf_token %}
+
+                    <!-- Question Desktop -->
+                    <div class="mb-8">
+                        <div class="flex items-start space-x-6 mb-6">
+                            <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                                {{ current_index }}
+                            </div>
+                            <div class="flex-1">
+                                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white leading-relaxed">
+                                    {{ question.question_text }}
+                                </h2>
+                                {% if question.image %}
+                                    <div class="mt-4">
+                                        <img src="{{ question.image.url }}" alt="Question image" class="max-w-full h-auto rounded-xl shadow-lg">
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Options Desktop -->
+                    <div class="grid grid-cols-1 gap-4 mb-8 desktop-options-grid">
+                        {% for option in question.options.all %}
+                            <label class="option-card desktop-option-card flex items-center p-4 rounded-xl cursor-pointer transition-all duration-300">
+                                {% if question.question_type == 'single' %}
+                                    <input type="radio" name="option" value="{{ option.id }}" class="sr-only" required>
+                                {% else %}
+                                    <input type="checkbox" name="option" value="{{ option.id }}" class="sr-only">
+                                {% endif %}
+
+                                <div class="option-indicator w-6 h-6 border-2 border-gray-400 {% if question.question_type == 'single' %}rounded-full{% else %}rounded{% endif %} flex items-center justify-center mr-4 transition-colors">
+                                    <div class="option-dot w-3 h-3 bg-primary-500 {% if question.question_type == 'single' %}rounded-full{% else %}rounded{% endif %} opacity-0 transition-opacity"></div>
+                                </div>
+
+                                <span class="text-gray-900 dark:text-white text-lg flex-1">
+                                {{ option.option_text }}
+                            </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Submit Button Desktop -->
+                    <div class="text-center">
+                        <button type="submit" id="submitBtnDesktop"
+                                class="battle-btn px-12 py-4 text-lg">
+                            <i class="fas fa-check mr-3"></i>
+                            Submit Answer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize timers for both mobile and desktop
+            let timeRemaining = {{ time_remaining_seconds }};
+            const timerMobile = document.getElementById('timer-mobile');
+            const timerDesktop = document.getElementById('timer-desktop');
+            const forms = {
+                mobile: document.getElementById('battleFormMobile'),
+                desktop: document.getElementById('battleFormDesktop')
+            };
+            const submitBtns = {
+                mobile: document.getElementById('submitBtnMobile'),
+                desktop: document.getElementById('submitBtnDesktop')
+            };
+
+            // Get current form based on device
+            const currentForm = window.innerWidth < 1024 ? forms.mobile : forms.desktop;
+            const currentSubmitBtn = window.innerWidth < 1024 ? submitBtns.mobile : submitBtns.desktop;
+
+            // Timer countdown function
+            const timerInterval = setInterval(function() {
+                timeRemaining--;
+
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                // Update both timers
+                if (timerMobile) timerMobile.textContent = timeString;
+                if (timerDesktop) timerDesktop.textContent = timeString;
+
+                // Visual feedback for low time
+                if (timeRemaining <= 30) {
+                    const timerElements = [timerMobile, timerDesktop].filter(el => el);
+                    timerElements.forEach(el => {
+                        el.classList.add('animate-pulse-danger');
+                        el.className = el.className.replace('text-red-500', 'text-red-600');
+                    });
+                } else if (timeRemaining <= 60) {
+                    const timerElements = [timerMobile, timerDesktop].filter(el => el);
+                    timerElements.forEach(el => {
+                        el.className = el.className.replace('text-red-500', 'text-orange-500');
+                    });
+                }
+
+                // Auto-submit when time runs out
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    if (currentForm) currentForm.submit();
+                }
+            }, 1000);
+
+            // Handle option selection for both mobile and desktop
+            function initializeOptionSelection() {
+                const optionCards = document.querySelectorAll('.option-card');
+
+                optionCards.forEach(card => {
+                    const input = card.querySelector('input[type="radio"], input[type="checkbox"]');
+                    const indicator = card.querySelector('.option-indicator');
+                    const dot = card.querySelector('.option-dot');
+
+                    // Initialize selected state
+                    if (input.checked) {
+                        card.classList.add('selected');
+                        dot.style.opacity = '1';
+                        indicator.style.borderColor = '#14b8a6';
+                    }
+
+                    card.addEventListener('click', function() {
+                        if (input.type === 'radio') {
+                            // Reset all radio options in the same question
+                            const allRadios = card.closest('form').querySelectorAll('input[type="radio"]');
+                            allRadios.forEach(radio => {
+                                const radioCard = radio.closest('.option-card');
+                                const radioIndicator = radioCard.querySelector('.option-indicator');
+                                const radioDot = radioCard.querySelector('.option-dot');
+
+                                radioCard.classList.remove('selected');
+                                radioDot.style.opacity = '0';
+                                radioIndicator.style.borderColor = '';
+                            });
+                        }
+
+                        // Toggle current option
+                        if (input.type === 'checkbox') {
+                            input.checked = !input.checked;
+                        } else {
+                            input.checked = true;
+                        }
+
+                        // Update visual state
+                        if (input.checked) {
+                            card.classList.add('selected');
+                            dot.style.opacity = '1';
+                            indicator.style.borderColor = '#14b8a6';
+                        } else {
+                            card.classList.remove('selected');
+                            dot.style.opacity = '0';
+                            indicator.style.borderColor = '';
+                        }
+                    });
+                });
+            }
+
+            // Form submission handler
+            function initializeFormSubmission() {
+                if (currentForm) {
+                    currentForm.addEventListener('submit', function(e) {
+                        clearInterval(timerInterval);
+
+                        if (currentSubmitBtn) {
+                            currentSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+                            currentSubmitBtn.disabled = true;
+                        }
+                    });
+                }
+            }
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Number keys 1-4 for option selection
+                if (e.key >= '1' && e.key <= '4') {
+                    const optionIndex = parseInt(e.key) - 1;
+                    const options = currentForm?.querySelectorAll('.option-card');
+                    if (options && options[optionIndex]) {
+                        options[optionIndex].click();
+                    }
+                }
+                // Enter key to submit
+                else if (e.key === 'Enter' && currentForm) {
+                    e.preventDefault();
+                    currentForm.submit();
+                }
+            });
+
+            // Initialize everything
+            initializeOptionSelection();
+            initializeFormSubmission();
+
+            // Add entrance animations
+            setTimeout(() => {
+                document.querySelectorAll('.battle-card').forEach((element, index) => {
+                    setTimeout(() => {
+                        element.classList.add('animate-slide-up');
+                    }, index * 150);
+                });
+            }, 100);
+
+            // Cleanup on page unload
+            window.addEventListener('beforeunload', function() {
+                clearInterval(timerInterval);
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                // Re-initialize option selection if needed
+                initializeOptionSelection();
+            });
+        });
+    </script>
+{% endblock %}

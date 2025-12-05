@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ model_test.title }} - Test Results - JPapp{% endblock %}
+{% block description %}View your detailed results for {{ model_test.title }} model test with performance analysis.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .result-animation {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .score-circle {
+            animation: drawCircle 2s ease-out;
+        }
+
+        @keyframes drawCircle {
+            from { stroke-dashoffset: 565; }
+            to { stroke-dashoffset: calc(565 - (565 * {{ score_percentage }}) / 100); }
+        }
+
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(20, 184, 166, 0.2);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-8" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <a href="{% url 'model_test_list' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Model Tests</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <a href="{% url 'model_test_detail' model_test.id %}" class="text-gray-400 hover:text-primary-400 transition-colors">{{ model_test.title }}</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <span class="text-white">Results</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Results Header -->
+            <div class="glass-effect rounded-xl p-8 mb-8 result-animation">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <!-- Score Circle -->
+                    <div class="text-center">
+                        <div class="relative inline-flex items-center justify-center">
+                            <svg class="w-48 h-48 transform -rotate-90">
+                                <circle cx="96" cy="96" r="90" stroke="currentColor"
+                                        stroke-width="8" fill="none"
+                                        class="text-gray-700"></circle>
+                                <circle cx="96" cy="96" r="90" stroke="currentColor"
+                                        stroke-width="8" fill="none"
+                                        stroke-dasharray="565"
+                                        stroke-dashoffset="calc(565 - (565 * {{ score_percentage }}) / 100)"
+                                        class="text-primary-500 score-circle"
+                                        stroke-linecap="round"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <div class="text-4xl font-bold text-white">{{ score_percentage|floatformat:1 }}%</div>
+                                <div class="text-gray-400">{{ score }}/{{ max_score }}</div>
+                            </div>
+                        </div>
+                        <h1 class="text-2xl font-bold text-white mt-4">Test Completed!</h1>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="space-y-6">
+                        <h2 class="text-3xl font-bold text-gradient">{{ model_test.title }}</h2>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-primary-400">{{ correct_answers }}</div>
+                                <div class="text-gray-400 text-sm">Correct</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-red-400">{{ incorrect_answers }}</div>
+                                <div class="text-gray-400 text-sm">Incorrect</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-yellow-400">{{ unanswered }}</div>
+                                <div class="text-gray-400 text-sm">Unanswered</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-blue-400">{{ minutes }}:{{ seconds|stringformat:"02d" }}</div>
+                                <div class="text-gray-400 text-sm">Time Taken</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Analysis -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass-effect rounded-xl p-6 stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-clipboard-list text-primary-400 text-xl"></i>
+                        </div>
+                        <span class="text-primary-400 text-sm font-medium">Total</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-1">{{ total_questions }}</div>
+                    <div class="text-gray-400 text-sm">Questions</div>
+                </div>
+
+                <div class="glass-effect rounded-xl p-6 stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-check text-green-400 text-xl"></i>
+                        </div>
+                        <span class="text-green-400 text-sm font-medium">Correct</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-1">{{ correct_answers }}</div>
+                    <div class="text-gray-400 text-sm">{% widthratio correct_answers total_questions 100 %}% accuracy</div>
+                </div>
+
+                <div class="glass-effect rounded-xl p-6 stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-accent-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-star text-accent-400 text-xl"></i>
+                        </div>
+                        <span class="text-accent-400 text-sm font-medium">Score</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-1">{{ score }}</div>
+                    <div class="text-gray-400 text-sm">out of {{ max_score }}</div>
+                </div>
+
+                <div class="glass-effect rounded-xl p-6 stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-clock text-blue-400 text-xl"></i>
+                        </div>
+                        <span class="text-blue-400 text-sm font-medium">Time</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-1">{{ minutes }}m</div>
+                    <div class="text-gray-400 text-sm">{{ seconds }}s</div>
+                </div>
+            </div>
+
+            <!-- Detailed Review -->
+            <div class="glass-effect rounded-xl p-8 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-white">Question Review</h3>
+                    <button onclick="toggleAllAnswers()"
+                            class="text-primary-400 hover:text-primary-300 text-sm">
+                        <i class="fas fa-eye mr-2"></i>Show All Answers
+                    </button>
+                </div>
+
+                <div class="space-y-6">
+                    {% for item in questions_with_answers %}
+                        <div class="glass-light rounded-lg p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <h4 class="text-lg font-medium text-white flex-1 mr-4">
+                                    {{ forloop.counter }}. {{ item.question.question_text }}
+                                </h4>
+                                <div class="flex items-center space-x-2">
+                                    {% if item.answer %}
+                                        {% if item.answer.is_correct %}
+                                            <span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm">
+                                            <i class="fas fa-check mr-1"></i>Correct
+                                        </span>
+                                        {% else %}
+                                            <span class="px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-sm">
+                                            <i class="fas fa-times mr-1"></i>Incorrect
+                                        </span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-sm">
+                                        <i class="fas fa-minus mr-1"></i>Unanswered
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {% if item.question.image %}
+                                <div class="mb-4">
+                                    <img src="{{ item.question.image.url }}" alt="Question Image"
+                                         class="max-w-sm h-auto rounded-lg">
+                                </div>
+                            {% endif %}
+
+                            <div class="space-y-3">
+                                {% for option in item.question.options.all %}
+                                    <div class="flex items-center p-3 rounded-lg
+                                           {% if option.id in item.correct_options %}bg-green-500/10 border border-green-500/30
+                                           {% elif option.id|stringformat:'s' in item.selected_options and option.id not in item.correct_options %}bg-red-500/10 border border-red-500/30
+                                           {% else %}bg-gray-700/30 border border-gray-600{% endif %}">
+
+                                        <div class="mr-3">
+                                            {% if option.id in item.correct_options %}
+                                                <i class="fas fa-check-circle text-green-400"></i>
+                                            {% elif option.id|stringformat:'s' in item.selected_options %}
+                                                <i class="fas fa-times-circle text-red-400"></i>
+                                            {% else %}
+                                                <i class="fas fa-circle text-gray-500"></i>
+                                            {% endif %}
+                                        </div>
+
+                                        <span class="{% if option.id in item.correct_options %}text-green-300
+                                                 {% elif option.id|stringformat:'s' in item.selected_options %}text-red-300
+                                                 {% else %}text-gray-300{% endif %}">
+                                        {{ option.option_text }}
+                                    </span>
+
+                                        {% if option.id in item.correct_options %}
+                                            <span class="ml-auto text-green-400 text-sm font-medium">Correct Answer</span>
+                                        {% elif option.id|stringformat:'s' in item.selected_options %}
+                                            <span class="ml-auto text-red-400 text-sm font-medium">Your Answer</span>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            {% if item.question.explanation %}
+                                <div class="mt-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                                    <div class="flex items-start">
+                                        <i class="fas fa-lightbulb text-blue-400 mt-1 mr-3 flex-shrink-0"></i>
+                                        <div>
+                                            <div class="text-blue-400 font-medium mb-2">Explanation:</div>
+                                            <div class="text-gray-300 text-sm">{{ item.question.explanation }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{% url 'model_test_detail' model_test.id %}"
+                   class="btn-primary px-8 py-4 rounded-xl text-white font-semibold text-center transition-all duration-300 hover:scale-105">
+                    <i class="fas fa-redo mr-3"></i>Take Again
+                </a>
+
+                <a href="{% url 'model_test_list' %}"
+                   class="glass-light px-8 py-4 rounded-xl text-white font-semibold text-center transition-all duration-300 hover:scale-105 border border-gray-600">
+                    <i class="fas fa-list mr-3"></i>All Model Tests
+                </a>
+
+                <button onclick="window.print()"
+                        class="glass-light px-8 py-4 rounded-xl text-white font-semibold text-center transition-all duration-300 hover:scale-105 border border-gray-600">
+                    <i class="fas fa-print mr-3"></i>Print Results
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleAllAnswers() {
+            const explanations = document.querySelectorAll('.explanation');
+            explanations.forEach(exp => {
+                exp.classList.toggle('hidden');
+            });
+        }
+
+        // Print optimization
+        window.addEventListener('beforeprint', function() {
+            document.body.classList.add('print-mode');
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.body.classList.remove('print-mode');
+        });
+    </script>
+
+    <style>
+        @media print {
+            .print-mode {
+                background: white !important;
+                color: black !important;
+            }
+
+            .glass-effect, .glass-light {
+                background: white !important;
+                border: 1px solid #ccc !important;
+            }
+        }
+    </style>
+{% endblock %}

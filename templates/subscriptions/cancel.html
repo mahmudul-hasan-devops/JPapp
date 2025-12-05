@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cancel Subscription - JPapp{% endblock %}
+
+{% block description %}Cancel your subscription auto-renewal on JPapp MCQ learning platform.{% endblock %}
+
+{% block keywords %}cancel subscription, subscription management, auto-renewal cancellation{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 text-white py-8">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-8" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                            <a href="{% url 'subscription_detail' subscription.subscription_id %}" class="text-gray-400 hover:text-primary-400 transition-colors">Subscription</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                            <span class="text-primary-400">Cancel Auto-Renewal</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-400 text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-2">Cancel Auto-Renewal</h1>
+                <p class="text-gray-400">We're sorry to see you go</p>
+            </div>
+
+            <!-- Subscription Info -->
+            <div class="glass-effect rounded-xl p-6 mb-8">
+                <h2 class="text-xl font-semibold mb-4 text-white">Current Subscription</h2>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Plan</span>
+                        <span class="text-white font-medium">{{ subscription.plan.name }}</span>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Next Billing Date</span>
+                        <span class="text-white">{{ subscription.expiry_date|date:"M d, Y" }}</span>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Amount</span>
+                        <span class="text-white">৳{{ subscription.plan.price }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- What Happens -->
+            <div class="glass-effect rounded-xl p-6 mb-8">
+                <h2 class="text-xl font-semibold mb-4 text-white">What happens when you cancel?</h2>
+
+                <div class="space-y-4">
+                    <div class="flex items-start">
+                        <div class="w-6 h-6 bg-green-500/20 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                            <i class="fas fa-check text-green-400 text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-white font-medium">You keep your premium access</p>
+                            <p class="text-gray-400 text-sm">Continue using all premium features until {{ subscription.expiry_date|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="w-6 h-6 bg-yellow-500/20 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                            <i class="fas fa-exclamation text-yellow-400 text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-white font-medium">No future charges</p>
+                            <p class="text-gray-400 text-sm">Your subscription won't automatically renew</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="w-6 h-6 bg-red-500/20 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                            <i class="fas fa-times text-red-400 text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-white font-medium">Return to free plan</p>
+                            <p class="text-gray-400 text-sm">After expiry, you'll have limited access to features</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Form -->
+            <div class="glass-effect rounded-xl p-6 mb-8">
+                <h2 class="text-xl font-semibold mb-4 text-white">Help us improve (Optional)</h2>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-300 mb-2">Why are you canceling?</label>
+                        <label>
+                            <select class="w-full glass-light border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring">
+                                <option value="">Select a reason</option>
+                                <option value="too_expensive">Too expensive</option>
+                                <option value="not_using">Not using enough</option>
+                                <option value="missing_features">Missing features</option>
+                                <option value="technical_issues">Technical issues</option>
+                                <option value="temporary">Temporary break</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 mb-2">Additional feedback</label>
+                        <label>
+<textarea class="w-full glass-light border border-gray-600 rounded-lg px-4 py-3 text-white focus-ring h-24 resize-none"
+          placeholder="Tell us how we can improve..."></textarea>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-4">
+                <!-- Cancel Confirmation -->
+                <form method="post" class="w-full">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full bg-red-500 hover:bg-red-600 text-white py-3 rounded-lg font-medium transition-all duration-300 flex items-center justify-center">
+                        <i class="fas fa-times mr-2"></i>
+                        Yes, Cancel Auto-Renewal
+                    </button>
+                </form>
+
+                <!-- Keep Subscription -->
+                <a href="{% url 'subscription_detail' subscription.subscription_id %}"
+                   class="w-full btn-primary text-white py-3 rounded-lg font-medium transition-all duration-300 flex items-center justify-center">
+                    <i class="fas fa-heart mr-2"></i>
+                    Keep My Subscription
+                </a>
+
+                <!-- Alternative Options -->
+                <div class="text-center">
+                    <p class="text-gray-400 text-sm mb-4">Looking for something else?</p>
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        <a href="{% url 'subscription_plans' %}"
+                           class="text-primary-400 hover:text-primary-300 text-sm transition-colors">
+                            Switch Plans
+                        </a>
+                        <span class="text-gray-600">•</span>
+                        <a href="{% url 'contact_us' %}"
+                           class="text-primary-400 hover:text-primary-300 text-sm transition-colors">
+                            Contact Support
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Money Back Guarantee Notice -->
+            <div class="mt-8 p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg text-center">
+                <p class="text-blue-400 text-sm">
+                    <i class="fas fa-shield-alt mr-1"></i>
+                    Remember: You have a 7-day money-back guarantee if you're not satisfied
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Confirmation dialog for cancellation
+            const cancelForm = document.querySelector('form');
+            cancelForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (confirm('Are you sure you want to cancel auto-renewal? You can always reactivate later.')) {
+                    this.submit();
+                }
+            });
+
+            // Track feedback for analytics
+            const reasonSelect = document.querySelector('select');
+            const feedbackTextarea = document.querySelector('textarea');
+
+            reasonSelect.addEventListener('change', function() {
+                // Send analytics data about cancellation reason
+                console.log('Cancellation reason:', this.value);
+            });
+        });
+    </script>
+{% endblock %}

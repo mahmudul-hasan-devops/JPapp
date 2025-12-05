@@ -1,0 +1,411 @@
+{% extends 'base.html' %}
+
+{% block title %}Subscribe with Wallet - {{ plan.name }} | JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Complete your subscription payment for {{ plan.name }} using your wallet balance. Get access to premium features and enhance your learning experience.{% endblock %}
+
+{% block meta_keywords %}subscription payment, wallet payment, premium plan, {{ plan.name }}, online payment, MCQ platform{% endblock %}
+
+{% block canonical_path %}{{ request.path }}{% endblock %}
+
+{% block og_title %}Subscribe with Wallet - {{ plan.name }} | JP MCQ Platform{% endblock %}
+
+{% block og_description %}Complete your subscription payment for {{ plan.name }} using your wallet balance.{% endblock %}
+
+{% block og_url_path %}{{ request.path }}{% endblock %}
+
+{% block og_image %}https://chakribidda.com/static/img/subscription-og.jpg{% endblock %}
+
+{% block twitter_title %}Subscribe with Wallet - {{ plan.name }}{% endblock %}
+
+{% block twitter_description %}Complete your subscription payment using your wallet balance{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .payment-card {
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.1) 0%, rgba(20, 184, 166, 0.1) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(20, 184, 166, 0.2);
+        }
+
+        .payment-success {
+            animation: pulse-success 2s infinite;
+        }
+
+        .payment-warning {
+            animation: pulse-warning 2s infinite;
+        }
+
+        @keyframes pulse-success {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+            }
+        }
+
+        @keyframes pulse-warning {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+        }
+
+        .feature-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .balance-display {
+            font-family: 'Inter', monospace;
+            letter-spacing: 1px;
+        }
+
+        .payment-summary {
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.5) 0%, rgba(17, 24, 39, 0.5) 100%);
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.4);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #eab308 0%, #facc15 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-accent:hover {
+            background: linear-gradient(135deg, #ca8a04 0%, #eab308 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(234, 179, 8, 0.4);
+        }
+
+        .glass-light {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dark .glass-light {
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto">
+            <!-- Breadcrumb Navigation -->
+            <nav class="mb-8" aria-label="Breadcrumb">
+                <ol class="flex items-center space-x-2 text-sm">
+                    <li>
+                        <a href="{% url 'subscription_plans' %}" class="text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-1"></i>
+                            Plans
+                        </a>
+                    </li>
+                    <li class="text-gray-400 dark:text-gray-500">
+                        <i class="fas fa-chevron-right"></i>
+                    </li>
+                    <li>
+                        <a href="#" class="text-primary-600 dark:text-primary-400 font-medium" aria-current="page">
+                            Wallet Payment
+                        </a>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Main Payment Card -->
+            <div class="payment-card rounded-2xl overflow-hidden shadow-2xl transition-all duration-300">
+                <!-- Header Section -->
+                <div class="relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-r from-primary-600 to-accent-500 opacity-90"></div>
+                    <div class="absolute inset-0 bg-grid-white/10 bg-grid-16"></div>
+                    <div class="relative px-6 py-8 sm:px-8 sm:py-10 text-center">
+                        <div class="mb-4">
+                            <div class="w-16 h-16 mx-auto bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                                <i class="fas fa-wallet text-white text-2xl"></i>
+                            </div>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-3">
+                            Subscribe with Wallet
+                        </h1>
+                        <p class="text-primary-100 text-sm sm:text-base max-w-md mx-auto">
+                            Complete your subscription payment securely using your wallet balance
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Content Section -->
+                <div class="p-6 sm:p-8 bg-white dark:bg-gray-800">
+                    <!-- Plan Information -->
+                    <div class="mb-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+                            <div class="mb-4 sm:mb-0">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
+                                        <i class="fas fa-crown text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ plan.name }}</h2>
+                                        <p class="text-gray-500 dark:text-gray-400 text-sm">{{ plan.get_duration_display }} Plan</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-center sm:text-right">
+                                <div class="text-3xl sm:text-4xl font-bold text-primary-600 dark:text-primary-400 mb-1">
+                                    ৳{{ plan.price }}
+                                </div>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">One-time payment</p>
+                            </div>
+                        </div>
+
+                        <!-- Plan Features -->
+                        {% if plan.features %}
+                            <div class="glass-light rounded-xl p-5 mb-6">
+                                <h3 class="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                                    <i class="fas fa-star text-accent-500"></i>
+                                    Plan Features
+                                </h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {% for feature in plan.features %}
+                                        <div class="flex items-start group">
+                                            <div class="feature-icon bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-lg mr-3 flex-shrink-0 group-hover:scale-110 transition-transform">
+                                                <i class="fas fa-check text-xs"></i>
+                                            </div>
+                                            <span class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">{{ feature }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Wallet Balance Section -->
+                    <div class="glass-light rounded-xl p-5 mb-6 {% if user_wallet_bdt >= plan.price %}payment-success{% else %}payment-warning{% endif %}">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                            <div class="mb-4 sm:mb-0">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-accent-500 to-accent-600 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-coins text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900 dark:text-white">Wallet Balance</h4>
+                                        <p class="text-gray-500 dark:text-gray-400 text-sm">Available for subscription</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-center sm:text-right">
+                                <div class="balance-display text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                                    ৳{{ user_wallet_bdt }}
+                                </div>
+                                {% if user_wallet_bdt >= plan.price %}
+                                    <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
+                                <i class="fas fa-check-circle mr-1.5"></i>
+                                Sufficient Balance
+                            </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300">
+                                <i class="fas fa-exclamation-triangle mr-1.5"></i>
+                                Insufficient Balance
+                            </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Summary -->
+                    <div class="payment-summary rounded-xl p-5 mb-8">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                            <i class="fas fa-receipt text-primary-500"></i>
+                            Payment Summary
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-gray-600 dark:text-gray-400">Subscription Cost:</span>
+                                <span class="text-gray-900 dark:text-white font-semibold">৳{{ plan.price }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-gray-600 dark:text-gray-400">Current Balance:</span>
+                                <span class="text-gray-900 dark:text-white font-semibold">৳{{ user_wallet_bdt }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2">
+                                <span class="text-lg font-bold text-gray-900 dark:text-white">Balance After Payment:</span>
+                                <span class="text-xl font-bold {% if user_wallet_bdt >= plan.price %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                                ৳{{ user_wallet_bdt|floatformat:2|add:"-"|add:plan.price }}
+                            </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="{% url 'subscription_plans' %}"
+                           class="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-300 px-6 py-3 rounded-xl font-semibold transition-all duration-300 text-center flex items-center justify-center gap-2">
+                            <i class="fas fa-times"></i>
+                            Cancel
+                        </a>
+
+                        {% if user_wallet_bdt >= plan.price %}
+                            <form method="post" class="flex-1" id="paymentForm" x-data="{ loading: false }" @submit="loading = true">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        :disabled="loading"
+                                        class="w-full btn-primary text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2"
+                                        :class="loading ? 'opacity-75 cursor-not-allowed' : ''">
+                                    <i class="fas fa-credit-card"></i>
+                                    <span x-text="loading ? 'Processing...' : 'Confirm Payment'"></span>
+                                    <i x-show="loading" class="fas fa-spinner fa-spin ml-2"></i>
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'manual_deposit' %}"
+                               class="flex-1 btn-accent text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 text-center flex items-center justify-center gap-2">
+                                <i class="fas fa-plus"></i>
+                                Add Funds to Wallet
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Security Notice -->
+                    <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-shield-alt text-sm"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">
+                                    <span class="font-semibold text-gray-900 dark:text-white">Secure Payment:</span>
+                                    Your payment is processed securely. No additional charges will be applied. You will receive immediate access upon successful payment.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Structured Data for SEO -->
+            <script type="application/ld+json">
+                {
+                    "@context": "https://schema.org",
+                    "@type": "PaymentPage",
+                    "name": "Subscription Payment - {{ plan.name }}",
+            "description": "Complete your subscription payment for {{ plan.name }} using wallet balance",
+            "url": "https://chakribidda.com{% url 'subscribe_with_wallet' plan.id %}",
+            "paymentMethod": "DigitalWallet",
+            "price": "{{ plan.price }}",
+            "priceCurrency": "BDT",
+            "acceptedPaymentMethod": "DigitalWallet",
+            "seller": {
+                "@type": "Organization",
+                "name": "JP MCQ Platform",
+                "url": "https://chakribidda.com"
+            }
+        }
+            </script>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Add smooth animations and interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate numbers on scroll
+            const observerOptions = {
+                threshold: 0.5,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const element = entry.target;
+                        if (element.classList.contains('balance-display')) {
+                            element.style.opacity = '1';
+                            element.style.transform = 'translateY(0)';
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            // Observe elements for animation
+            document.querySelectorAll('.balance-display').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(10px)';
+                el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(el);
+            });
+
+            // Form submission handling with loading state
+            const paymentForm = document.getElementById('paymentForm');
+            if (paymentForm) {
+                paymentForm.addEventListener('submit', function(e) {
+                    const button = this.querySelector('button[type="submit"]');
+                    button.disabled = true;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Processing Payment...';
+
+                    // Show processing animation
+                    const processingOverlay = document.createElement('div');
+                    processingOverlay.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50';
+                    processingOverlay.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-sm mx-4 text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-primary-500 to-accent-500 flex items-center justify-center animate-spin">
+                        <i class="fas fa-wallet text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Processing Payment</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Please wait while we complete your subscription...</p>
+                </div>
+            `;
+                    document.body.appendChild(processingOverlay);
+                });
+            }
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Escape key to cancel
+                if (e.key === 'Escape') {
+                    const cancelBtn = document.querySelector('a[href*="subscription_plans"]');
+                    if (cancelBtn) cancelBtn.click();
+                }
+
+                // Enter key to submit form if balance is sufficient
+                if (e.key === 'Enter' && e.ctrlKey && {{ user_wallet_bdt|floatformat:2 }} >= {{ plan.price }}) {
+                    const submitBtn = document.querySelector('button[type="submit"]');
+                    if (submitBtn && !submitBtn.disabled) {
+                        submitBtn.click();
+                    }
+                }
+            });
+
+            // Add tooltips for better UX
+            const tooltips = {
+                '.balance-display': 'Your current wallet balance in Bangladeshi Taka',
+                '.payment-summary': 'Detailed breakdown of your payment',
+                'button[type="submit"]': 'Click to complete your subscription payment'
+            };
+
+            Object.entries(tooltips).forEach(([selector, text]) => {
+                const element = document.querySelector(selector);
+                if (element) {
+                    element.setAttribute('title', text);
+                }
+            });
+        });
+    </script>
+{% endblock %}

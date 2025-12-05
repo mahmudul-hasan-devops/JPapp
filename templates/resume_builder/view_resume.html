@@ -1,0 +1,367 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ resume.title }} - {{ resume.full_name }} | JPapp{% endblock %}
+{% block description %}Professional resume for {{ resume.full_name }} created with JPapp Resume Builder{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .resume-container {
+            background: #ffffff;
+            color: #1e293b;
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+        }
+        .resume-header {
+            background: linear-gradient(135deg, #14b8a6, #0f766e);
+            color: white;
+        }
+        .section-title {
+            color: #14b8a6;
+            border-bottom: 2px solid #14b8a6;
+            display: inline-block;
+            padding-bottom: 4px;
+            margin-bottom: 16px;
+        }
+        .experience-item, .education-item {
+            border-left: 3px solid #14b8a6;
+            padding-left: 16px;
+            margin-bottom: 20px;
+        }
+        .skill-tag {
+            background: linear-gradient(135deg, #14b8a6, #0f766e);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin: 2px;
+            display: inline-block;
+        }
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .print-button {
+            background: linear-gradient(135deg, #14b8a6, #0f766e);
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(20, 184, 166, 0.3);
+            transition: all 0.3s ease;
+        }
+        .print-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(20, 184, 166, 0.4);
+        }
+
+        @media print {
+            .print-button, .no-print {
+                display: none !important;
+            }
+            .resume-container {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background: white !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .contact-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .print-button {
+                width: 50px;
+                height: 50px;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-dark-900 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Navigation (No Print) -->
+        <div class="no-print mb-6">
+            <nav class="flex mb-4" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li><i class="fas fa-chevron-right text-gray-600 mx-2"></i></li>
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'resume_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            Resume Builder
+                        </a>
+                    </li>
+                    <li><i class="fas fa-chevron-right text-gray-600 mx-2"></i></li>
+                    <li class="text-primary-400 font-medium" aria-current="page">{{ resume.title }}</li>
+                </ol>
+            </nav>
+
+            <div class="flex flex-wrap gap-4 mb-6">
+                <a href="{% url 'edit_resume' resume.id %}" class="btn-primary text-white px-4 py-2 rounded-lg font-medium inline-flex items-center">
+                    <i class="fas fa-edit mr-2"></i>Edit Resume
+                </a>
+                <a href="{% url 'download_resume_pdf' resume.uuid %}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium inline-flex items-center transition-colors">
+                    <i class="fas fa-download mr-2"></i>Download PDF
+                </a>
+                <button onclick="window.print()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium inline-flex items-center transition-colors">
+                    <i class="fas fa-print mr-2"></i>Print
+                </button>
+                <button onclick="shareResume()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium inline-flex items-center transition-colors">
+                    <i class="fas fa-share mr-2"></i>Share
+                </button>
+            </div>
+        </div>
+
+        <!-- Resume Container -->
+        <div class="resume-container rounded-lg shadow-2xl">
+            <!-- Header Section -->
+            <div class="resume-header p-8 text-center">
+                <h1 class="text-4xl font-bold mb-2">{{ resume.full_name }}</h1>
+
+                <div class="contact-info justify-center text-white/90 mt-4">
+                    {% if resume.email %}
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>{{ resume.email }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if resume.phone_number %}
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>{{ resume.phone_number }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if resume.website %}
+                        <div class="contact-item">
+                            <i class="fas fa-globe"></i>
+                            <a href="{{ resume.website }}" target="_blank" class="text-white/90 hover:text-white">{{ resume.website }}</a>
+                        </div>
+                    {% endif %}
+
+                    {% if resume.address %}
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>{{ resume.address }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Content Section -->
+            <div class="p-8">
+                <!-- Objective -->
+                {% if resume.objective %}
+                    <section class="mb-8">
+                        <h2 class="section-title text-2xl font-bold">Professional Objective</h2>
+                        <p class="text-gray-700 leading-relaxed">{{ resume.objective }}</p>
+                    </section>
+                {% endif %}
+
+                <!-- Experience -->
+                {% if resume.experience %}
+                    <section class="mb-8">
+                        <h2 class="section-title text-2xl font-bold">Professional Experience</h2>
+
+                        {% for exp in resume.experience %}
+                            <div class="experience-item">
+                                <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
+                                    <h3 class="text-xl font-semibold text-gray-800">{{ exp.title }}</h3>
+                                    <span class="text-gray-600 font-medium">{{ exp.company }}</span>
+                                </div>
+
+                                {% if exp.start_date or exp.end_date %}
+                                    <div class="text-gray-600 mb-2">
+                                        <i class="fas fa-calendar mr-2"></i>
+                                        {{ exp.start_date }}{% if exp.end_date %} - {{ exp.end_date }}{% endif %}
+                                    </div>
+                                {% endif %}
+
+                                {% if exp.description %}
+                                    <p class="text-gray-700 leading-relaxed">{{ exp.description|linebreaks }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+
+                <!-- Education -->
+                {% if resume.education %}
+                    <section class="mb-8">
+                        <h2 class="section-title text-2xl font-bold">Education</h2>
+
+                        {% for edu in resume.education %}
+                            <div class="education-item">
+                                <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
+                                    <h3 class="text-xl font-semibold text-gray-800">{{ edu.degree }}</h3>
+                                    <span class="text-gray-600 font-medium">{{ edu.institution }}</span>
+                                </div>
+
+                                {% if edu.year %}
+                                    <div class="text-gray-600 mb-2">
+                                        <i class="fas fa-calendar mr-2"></i>{{ edu.year }}
+                                    </div>
+                                {% endif %}
+
+                                {% if edu.description %}
+                                    <p class="text-gray-700 leading-relaxed">{{ edu.description|linebreaks }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+
+                <!-- Skills -->
+                {% if resume.skills %}
+                    <section class="mb-8">
+                        <h2 class="section-title text-2xl font-bold">Skills</h2>
+                        <div class="flex flex-wrap gap-2">
+                            {% for skill in resume.skills %}
+                                <span class="skill-tag">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                <!-- Certifications -->
+                {% if resume.certifications %}
+                    <section class="mb-8">
+                        <h2 class="section-title text-2xl font-bold">Certifications</h2>
+
+                        {% for cert in resume.certifications %}
+                            <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+                                <h3 class="text-lg font-semibold text-gray-800">{{ cert.name }}</h3>
+                                {% if cert.issuer %}
+                                    <p class="text-gray-600">Issued by: {{ cert.issuer }}</p>
+                                {% endif %}
+                                {% if cert.date %}
+                                    <p class="text-gray-600">Date: {{ cert.date }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+
+                <!-- Projects -->
+                {% if resume.projects %}
+                    <section class="mb-8">
+                        <h2 class="section-title text-2xl font-bold">Projects</h2>
+
+                        {% for project in resume.projects %}
+                            <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+                                <h3 class="text-lg font-semibold text-gray-800">{{ project.name }}</h3>
+                                {% if project.description %}
+                                    <p class="text-gray-700 mb-2">{{ project.description }}</p>
+                                {% endif %}
+                                {% if project.url %}
+                                    <a href="{{ project.url }}" target="_blank" class="text-primary-600 hover:text-primary-700 inline-flex items-center">
+                                        <i class="fas fa-external-link-alt mr-2"></i>View Project
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+
+                <!-- Languages -->
+                {% if resume.languages %}
+                    <section class="mb-8">
+                        <h2 class="section-title text-2xl font-bold">Languages</h2>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            {% for lang in resume.languages %}
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                    <span class="font-medium text-gray-800">{{ lang.language }}</span>
+                                    <span class="text-gray-600">{{ lang.proficiency }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                <!-- Additional Sections -->
+                {% if resume.additional_sections %}
+                    {% for section_name, section_data in resume.additional_sections.items %}
+                        <section class="mb-8">
+                            <h2 class="section-title text-2xl font-bold">{{ section_name }}</h2>
+
+                            {% if section_data.items %}
+                                <div class="space-y-3">
+                                    {% for item in section_data.items %}
+                                        <div class="p-3 bg-gray-50 rounded-lg">
+                                            <p class="text-gray-700">{{ item }}</p>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </section>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Print Button -->
+    <button onclick="window.print()" class="print-button text-white no-print" title="Print Resume">
+        <i class="fas fa-print text-xl"></i>
+    </button>
+</div>
+
+    <script>
+        function shareResume() {
+            const url = window.location.href;
+            const title = '{{ resume.full_name }} - {{ resume.title }}';
+
+            if (navigator.share) {
+                navigator.share({
+                    title: title,
+                    text: 'Check out this professional resume',
+                    url: url
+                }).catch(console.error);
+            } else {
+                // Fallback to clipboard
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Resume link copied to clipboard!', 'success');
+                }).catch(() => {
+                    // Fallback to prompt
+                    prompt('Copy this link to share:', url);
+                });
+            }
+        }
+
+        // Print optimization
+        window.addEventListener('beforeprint', function() {
+            document.body.style.backgroundColor = 'white';
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.body.style.backgroundColor = '';
+        });
+    </script>
+{% endblock %}

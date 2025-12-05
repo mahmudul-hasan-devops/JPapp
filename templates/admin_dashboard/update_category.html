@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if category %}Edit {{ category.name }}{% else %}Add Category{% endif %} - JPapp Admin{% endblock %}
+
+{% block description %}{% if category %}Edit category details{% else %}Create a new category{% endif %} in the JPapp admin dashboard.{% endblock %}
+
+{% block keywords %}category, admin, {% if category %}edit{% else %}add{% endif %}, management, JPapp{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 pt-6">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-6" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'admin_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Admin Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <a href="{% url 'category_management' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Category Management</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <span class="text-white">{% if category %}Edit Category{% else %}Add Category{% endif %}</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="glass-effect rounded-xl p-6 mb-6">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mr-4">
+                        <i class="fas fa-{% if category %}edit{% else %}plus{% endif %} text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-gradient">{% if category %}Edit Category{% else %}Add New Category{% endif %}</h1>
+                        <p class="text-gray-400">{% if category %}Update category information and settings{% else %}Create a new category to organize questions{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="glass-effect rounded-xl p-6">
+                <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                    {% csrf_token %}
+
+                    <!-- Basic Information -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-400 mb-2">
+                                Category Name <span class="text-red-400">*</span>
+                            </label>
+                            <input type="text" id="name" name="name" required
+                                   value="{% if category %}{{ category.name }}{% endif %}"
+                                   class="w-full px-4 py-3 bg-dark-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all"
+                                   placeholder="Enter category name">
+                        </div>
+
+                        <div>
+                            <label for="parent" class="block text-sm font-medium text-gray-400 mb-2">Parent Category</label>
+                            <select id="parent" name="parent" class="w-full px-4 py-3 bg-dark-800 border border-gray-600 rounded-lg text-white focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all">
+                                <option value="">Root Category (No Parent)</option>
+                                {% for cat in all_categories %}
+                                    <option value="{{ cat.id }}"
+                                            {% if category and category.parent and category.parent.id == cat.id %}selected{% endif %}>
+                                        {{ cat.name }}
+                                        {% if cat.parent %} (Sub of {{ cat.parent.name }}){% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-400 mb-2">Description</label>
+                        <textarea id="description" name="description" rows="4"
+                                  class="w-full px-4 py-3 bg-dark-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all"
+                                  placeholder="Enter category description">{% if category %}{{ category.description }}{% endif %}</textarea>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div>
+                        <label for="image" class="block text-sm font-medium text-gray-400 mb-2">Category Image</label>
+                        <div class="flex items-center space-x-6">
+                            {% if category and category.image %}
+                                <div class="flex-shrink-0">
+                                    <img src="{{ category.image.url }}" alt="{{ category.name }}"
+                                         class="w-20 h-20 rounded-lg object-cover border border-gray-600">
+                                </div>
+                            {% endif %}
+                            <div class="flex-1">
+                                <input type="file" id="image" name="image" accept="image/*"
+                                       class="w-full px-4 py-3 bg-dark-800 border border-gray-600 rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary-500 file:text-white hover:file:bg-primary-600 transition-all">
+                                <p class="text-gray-500 text-sm mt-2">Recommended: 400x300px, max 2MB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-semibold text-white">Access Settings</h3>
+
+                            <div class="flex items-center">
+                                <input type="checkbox" id="requires_subscription" name="requires_subscription"
+                                       {% if category and category.requires_subscription %}checked{% endif %}
+                                       class="w-4 h-4 text-primary-600 bg-dark-800 border-gray-600 rounded focus:ring-primary-500 focus:ring-2">
+                                <label for="requires_subscription" class="ml-3 text-white">
+                                    Requires Subscription
+                                    <span class="block text-sm text-gray-400">Only subscribers can access this category</span>
+                                </label>
+                            </div>
+
+                            <div class="flex items-center">
+                                <input type="checkbox" id="is_active" name="is_active"
+                                       {% if not category or category.is_active %}checked{% endif %}
+                                       class="w-4 h-4 text-primary-600 bg-dark-800 border-gray-600 rounded focus:ring-primary-500 focus:ring-2">
+                                <label for="is_active" class="ml-3 text-white">
+                                    Active
+                                    <span class="block text-sm text-gray-400">Category is visible to users</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        {% if category %}
+                            <div class="space-y-4">
+                                <h3 class="text-lg font-semibold text-white">Statistics</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Total Questions:</span>
+                                        <span class="text-white font-semibold">{{ category.questions.count }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Subcategories:</span>
+                                        <span class="text-white font-semibold">{{ category.children.count }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Created:</span>
+                                        <span class="text-white font-semibold">{{ category.created_at|date:"M d, Y" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center justify-between pt-6 border-t border-gray-700">
+                        <a href="{% url 'category_management' %}"
+                           class="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i>Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="btn-primary px-8 py-3 rounded-lg font-medium">
+                            <i class="fas fa-save mr-2"></i>{% if category %}Update Category{% else %}Create Category{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

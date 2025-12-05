@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Purchase {{ package.name }} - JPapp{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .payment-method-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .payment-method-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.2);
+        }
+
+        .payment-method-card.selected {
+            border-color: #14b8a6;
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        .package-summary {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(251, 191, 36, 0.1) 100%);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 py-8">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-8" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <a href="{% url 'coin_packages' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                                Coin Packages
+                            </a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <span class="text-primary-400">Checkout</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-gradient mb-2">
+                    Complete Your Purchase
+                </h1>
+                <p class="text-gray-400">
+                    Select your preferred payment method to complete the transaction
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Payment Form -->
+                <div class="lg:col-span-2">
+                    <form method="post" class="space-y-6">
+                        {% csrf_token %}
+
+                        <!-- Payment Methods -->
+                        <div class="glass-effect rounded-xl p-6">
+                            <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                                <i class="fas fa-credit-card mr-3 text-primary-400"></i>
+                                Select Payment Method
+                            </h2>
+
+                            <div class="space-y-4">
+                                {% for method in payment_methods %}
+                                    <label class="payment-method-card glass-light rounded-lg p-4 border border-gray-700 block cursor-pointer">
+                                        <div class="flex items-center">
+                                            <input type="radio" name="payment_method" value="{{ method.id }}"
+                                                   class="sr-only payment-method-radio" required>
+                                            <div class="flex items-center justify-between w-full">
+                                                <div class="flex items-center">
+                                                    {% if method.payment_type == 'bkash' %}
+                                                        <div class="w-12 h-12 bg-pink-600 rounded-lg flex items-center justify-center mr-4">
+                                                            <span class="text-white font-bold text-sm">bKash</span>
+                                                        </div>
+                                                    {% elif method.payment_type == 'nagad' %}
+                                                        <div class="w-12 h-12 bg-orange-600 rounded-lg flex items-center justify-center mr-4">
+                                                            <span class="text-white font-bold text-sm">Nagad</span>
+                                                        </div>
+                                                    {% else %}
+                                                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                                                            <i class="fas fa-university text-white"></i>
+                                                        </div>
+                                                    {% endif %}
+
+                                                    <div>
+                                                        <h3 class="font-semibold text-white">{{ method.name }}</h3>
+                                                        <p class="text-sm text-gray-400">{{ method.get_payment_type_display }}</p>
+                                                    </div>
+                                                </div>
+
+                                                <div class="radio-indicator w-5 h-5 border-2 border-gray-600 rounded-full flex items-center justify-center">
+                                                    <div class="w-3 h-3 bg-primary-500 rounded-full hidden selected-dot"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                {% empty %}
+                                    <div class="text-center py-8">
+                                        <i class="fas fa-exclamation-triangle text-4xl text-yellow-500 mb-4"></i>
+                                        <h3 class="text-lg font-medium text-white mb-2">No Payment Methods Available</h3>
+                                        <p class="text-gray-400">Please contact support for assistance.</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="glass-effect rounded-xl p-6">
+                            <div class="flex items-start">
+                                <input type="checkbox" id="terms" required
+                                       class="mt-1 h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-600 bg-dark-700 rounded">
+                                <label for="terms" class="ml-3 text-sm text-gray-300">
+                                    I agree to the <a href="#" class="text-primary-400 hover:text-primary-300">Terms of Service</a>
+                                    and <a href="#" class="text-primary-400 hover:text-primary-300">Privacy Policy</a>.
+                                    I understand that coins are non-refundable once purchased.
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit"
+                                class="btn-primary w-full py-4 text-lg font-medium rounded-lg flex items-center justify-center">
+                            <i class="fas fa-lock mr-3"></i>
+                            Proceed to Payment
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="lg:col-span-1">
+                    <div class="package-summary glass-effect rounded-xl p-6 sticky top-8">
+                        <h2 class="text-xl font-bold text-white mb-6">Order Summary</h2>
+
+                        <!-- Package Details -->
+                        <div class="space-y-4 mb-6">
+                            <div class="text-center pb-4 border-b border-gray-700">
+                                <div class="w-16 h-16 bg-gradient-to-r from-primary-500 to-accent-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <i class="fas fa-coins text-white text-xl"></i>
+                                </div>
+                                <h3 class="font-bold text-white">{{ package.name }}</h3>
+                            </div>
+
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-400">Base Coins:</span>
+                                <span class="font-semibold text-white">{{ package.coins }}</span>
+                            </div>
+
+                            {% if package.bonus_coins > 0 %}
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">Bonus Coins:</span>
+                                    <span class="font-semibold text-green-400">+{{ package.bonus_coins }}</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="flex justify-between items-center text-lg font-bold border-t border-gray-700 pt-4">
+                                <span class="text-white">Total Coins:</span>
+                                <span class="text-accent-400">{{ package.total_coins }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Price Breakdown -->
+                        <div class="space-y-3 mb-6 pb-6 border-b border-gray-700">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-400">Package Price:</span>
+                                <span class="font-semibold text-white">৳{{ package.price }}</span>
+                            </div>
+
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-400">Processing Fee:</span>
+                                <span class="font-semibold text-white">৳0</span>
+                            </div>
+
+                            <div class="flex justify-between items-center text-xl font-bold">
+                                <span class="text-white">Total Amount:</span>
+                                <span class="text-accent-400">৳{{ package.price }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Security Notice -->
+                        <div class="bg-green-900/20 border border-green-700 rounded-lg p-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-shield-alt text-green-400 mr-3"></i>
+                                <div>
+                                    <h4 class="font-semibold text-green-400 text-sm">Secure Payment</h4>
+                                    <p class="text-green-300 text-xs">Your payment information is protected</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const radioInputs = document.querySelectorAll('.payment-method-radio');
+            const paymentCards = document.querySelectorAll('.payment-method-card');
+
+            radioInputs.forEach((radio, index) => {
+                radio.addEventListener('change', function() {
+                    // Remove selected class from all cards
+                    paymentCards.forEach(card => {
+                        card.classList.remove('selected');
+                        card.querySelector('.selected-dot').classList.add('hidden');
+                    });
+
+                    // Add selected class to current card
+                    if (this.checked) {
+                        paymentCards[index].classList.add('selected');
+                        paymentCards[index].querySelector('.selected-dot').classList.remove('hidden');
+                    }
+                });
+            });
+
+            // Click on card to select radio
+            paymentCards.forEach((card, index) => {
+                card.addEventListener('click', function() {
+                    radioInputs[index].checked = true;
+                    radioInputs[index].dispatchEvent(new Event('change'));
+                });
+            });
+        });
+    </script>
+{% endblock %}

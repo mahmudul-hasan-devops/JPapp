@@ -1,0 +1,556 @@
+{#weak_area_practice.html#}
+
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% load static %}
+
+{% block title %}{{ category.name }} - Weak Area Practice | JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Practice your weak areas in {{ category.name }}. Improve your skills with personalized question practice.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .practice-gradient {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+        .dark .practice-gradient {
+            background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+        }
+        .option-label {
+            transition: all 0.2s;
+        }
+        .option-label:hover {
+            transform: translateX(4px);
+        }
+        .option-label.selected {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+        }
+        .option-label.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .option-label.incorrect {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .question-transition {
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .fade-out {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        .fade-in {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <!-- Breadcrumb -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+            <nav class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                <a href="{% url 'home' %}" class="hover:text-purple-600 dark:hover:text-purple-400">
+                    <i class="fas fa-home mr-1"></i> Home
+                </a>
+                <span>/</span>
+                <a href="{% url 'category_list' %}" class="hover:text-purple-600 dark:hover:text-purple-400">
+                    Categories
+                </a>
+                <span>/</span>
+                <a href="{% url 'category_detail' category.slug %}" class="hover:text-purple-600 dark:hover:text-purple-400">
+                    {{ category.name|truncatechars:30 }}
+                </a>
+                <span>/</span>
+                <span class="text-purple-600 dark:text-purple-400 font-medium">
+                <i class="fas fa-brain mr-1"></i> Weak Area Practice
+            </span>
+            </nav>
+        </div>
+
+        <!-- Practice Interface -->
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Header -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-lg">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="practice-gradient w-12 h-12 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-brain text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                                {{ category.name }} <span class="text-purple-600 dark:text-purple-400">Weak Area Practice</span>
+                            </h1>
+                            <p class="text-gray-600 dark:text-gray-400">
+                                Focus on improving your weak areas
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-purple-600 dark:text-purple-400" id="questionCounter">1/{{ total_questions }}</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Progress</div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-4">
+                    <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-700 dark:text-gray-300">
+                        <i class="fas fa-chart-line mr-1"></i>
+                        <span id="progressText">Question 1 of {{ total_questions }}</span>
+                    </span>
+                        <span class="text-purple-600 dark:text-purple-400 font-medium" id="progressPercent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all duration-300"
+                             id="progressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Score -->
+                <div class="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div>
+                        <div class="text-lg font-bold text-green-600 dark:text-green-400" id="scoreDisplay">0</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Score</div>
+                    </div>
+                    <div>
+                        <div class="text-lg font-bold text-blue-600 dark:text-blue-400" id="correctDisplay">0</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Correct</div>
+                    </div>
+                    <div>
+                        <div class="text-lg font-bold text-purple-600 dark:text-purple-400" id="accuracyDisplay">0%</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Accuracy</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Container -->
+            <div id="questionContainer" class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg mb-6 question-transition fade-in">
+                <!-- Will be populated by JavaScript -->
+                <div class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
+                    <p class="mt-4 text-gray-600 dark:text-gray-400">Loading practice session...</p>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between">
+                <button id="prevBtn"
+                        class="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled>
+                    <i class="fas fa-arrow-left mr-2"></i>Previous
+                </button>
+
+                <div class="flex gap-4">
+                    <button id="skipBtn"
+                            class="px-6 py-3 border border-yellow-300 dark:border-yellow-600 text-yellow-700 dark:text-yellow-300 rounded-xl font-medium hover:bg-yellow-50 dark:hover:bg-yellow-900/20">
+                        <i class="fas fa-forward mr-2"></i>Skip
+                    </button>
+
+                    <button id="submitBtn"
+                            class="px-6 py-3 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-xl font-semibold hover:from-purple-700 hover:to-purple-800">
+                        Submit Answer
+                    </button>
+
+                    <button id="nextBtn"
+                            class="px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl font-semibold hover:from-green-700 hover:to-green-800 hidden">
+                        Next Question <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Session Protection Modal -->
+            <div id="sessionModal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-6">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Session Ended</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Your practice session has been interrupted.</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 dark:text-gray-300 mb-6">
+                            You left the practice page. Please start a new practice session to continue.
+                        </p>
+                        <div class="flex justify-center">
+                            <a href="{% url 'category_detail' slug=category.slug %}"
+                               class="px-6 py-3 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700">
+                                Return to Category
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pass questions data to JavaScript -->
+    <script>
+        const questionsData = {{ questions_json|safe }};
+        const categorySlug = '{{ category.slug }}';
+        const totalQuestions = {{ total_questions }};
+        const csrfToken = '{{ csrf_token }}';
+    </script>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // State
+            let state = {
+                questions: questionsData,
+                currentIndex: 0,
+                score: 0,
+                correctAnswers: 0,
+                answeredQuestions: new Map(),
+                practiceActive: true,
+                sessionCleared: false
+            };
+
+            // Elements
+            const elements = {
+                questionContainer: document.getElementById('questionContainer'),
+                questionCounter: document.getElementById('questionCounter'),
+                progressText: document.getElementById('progressText'),
+                progressPercent: document.getElementById('progressPercent'),
+                progressBar: document.getElementById('progressBar'),
+                scoreDisplay: document.getElementById('scoreDisplay'),
+                correctDisplay: document.getElementById('correctDisplay'),
+                accuracyDisplay: document.getElementById('accuracyDisplay'),
+                prevBtn: document.getElementById('prevBtn'),
+                nextBtn: document.getElementById('nextBtn'),
+                submitBtn: document.getElementById('submitBtn'),
+                skipBtn: document.getElementById('skipBtn'),
+                sessionModal: document.getElementById('sessionModal')
+            };
+
+            // Initialize
+            loadQuestion(state.currentIndex);
+            updateProgress();
+
+            // Load question function
+            function loadQuestion(index) {
+                if (index < 0 || index >= state.questions.length) return;
+
+                state.currentIndex = index;
+                const question = state.questions[index];
+
+                // Update UI
+                elements.questionCounter.textContent = `${index + 1}/${totalQuestions}`;
+                elements.prevBtn.disabled = index === 0;
+
+                // Check if already answered
+                const isAnswered = state.answeredQuestions.has(question.id);
+                const answeredData = isAnswered ? state.answeredQuestions.get(question.id) : null;
+
+                // Build question HTML
+                let questionHtml = `
+            <div class="question-transition">
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <span class="inline-flex items-center justify-center w-8 h-8 bg-purple-500 text-white rounded-full text-sm font-bold">
+                        ${index + 1}
+                    </span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+                    question.difficulty === 'easy' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-200' :
+                        question.difficulty === 'medium' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-200' :
+                            'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-200'
+                }">
+                        ${question.difficulty === 'easy' ? 'Easy' : question.difficulty === 'medium' ? 'Medium' : 'Hard'}
+                    </span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300 border border-purple-200">
+                        <i class="fas fa-star mr-1 text-xs"></i>${question.points} pts
+                    </span>
+                </div>
+
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-6">
+                    ${question.text}
+                </h3>
+        `;
+
+                // Add image if exists
+                if (question.image) {
+                    questionHtml += `
+                <div class="mb-6">
+                    <img src="${question.image}" alt="Question image" class="w-full h-auto rounded-lg max-h-96 object-contain">
+                </div>
+            `;
+                }
+
+                // Add options
+                questionHtml += '<div class="space-y-3">';
+                question.options.forEach((option, idx) => {
+                    const isSelected = isAnswered && answeredData.selected.includes(option.id);
+                    const isCorrect = option.is_correct;
+                    const showResults = isAnswered;
+
+                    let optionClass = 'flex items-start gap-3 p-4 rounded-lg border cursor-pointer option-label';
+                    if (showResults) {
+                        if (isCorrect) optionClass += ' correct';
+                        else if (isSelected) optionClass += ' incorrect';
+                    } else if (isSelected) {
+                        optionClass += ' selected';
+                    } else {
+                        optionClass += ' hover:border-purple-400 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50';
+                    }
+
+                    const optionLetter = question.type === 'single' ? String.fromCharCode(65 + idx) : (idx + 1);
+
+                    questionHtml += `
+                <label class="${optionClass}" data-option-id="${option.id}">
+                    ${question.type === 'single' ?
+                        `<input type="radio" name="question_${question.id}" value="${option.id}"
+                               class="mt-1 w-4 h-4 text-purple-600" ${isSelected ? 'checked' : ''} ${showResults ? 'disabled' : ''}>` :
+                        `<input type="checkbox" name="question_${question.id}" value="${option.id}"
+                               class="mt-1 w-4 h-4 text-purple-600 rounded" ${isSelected ? 'checked' : ''} ${showResults ? 'disabled' : ''}>`
+                    }
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3">
+                            <span class="flex-shrink-0 w-8 h-8 rounded-full border-2 ${
+                        showResults ? (isCorrect ? 'border-green-500' : (isSelected ? 'border-red-500' : 'border-gray-300')) : 'border-gray-300'
+                    } flex items-center justify-center text-sm font-bold ${
+                        showResults ? (isCorrect ? 'text-green-700' : (isSelected ? 'text-red-700' : 'text-gray-700')) : 'text-gray-700'
+                    }">
+                                ${optionLetter}
+                            </span>
+                            <span class="${showResults ? (isCorrect ? 'text-green-700 font-medium' : (isSelected ? 'text-red-700' : 'text-gray-700')) : 'text-gray-800 dark:text-gray-200'}">
+                                ${option.text}
+                                ${showResults && isCorrect ? ' <i class="fas fa-check text-green-500 ml-1"></i>' : ''}
+                                ${showResults && isSelected && !isCorrect ? ' <i class="fas fa-times text-red-500 ml-1"></i>' : ''}
+                            </span>
+                        </div>
+                    </div>
+                </label>
+            `;
+                });
+                questionHtml += '</div>';
+
+                // Add explanation if answered and exists
+                if (isAnswered && question.explanation) {
+                    questionHtml += `
+                <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-lightbulb text-blue-600 mt-1"></i>
+                        <div>
+                            <h4 class="text-blue-800 dark:text-blue-300 font-medium mb-1">Explanation</h4>
+                            <p class="text-blue-700 dark:text-blue-400">${question.explanation}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+                }
+
+                questionHtml += '</div>';
+
+                // Animate transition
+                elements.questionContainer.classList.add('fade-out');
+                setTimeout(() => {
+                    elements.questionContainer.innerHTML = questionHtml;
+                    elements.questionContainer.classList.remove('fade-out');
+                    elements.questionContainer.classList.add('fade-in');
+
+                    // Add event listeners to options
+                    if (!isAnswered) {
+                        document.querySelectorAll('[data-option-id]').forEach(label => {
+                            label.addEventListener('click', function() {
+                                if (question.type === 'single') {
+                                    // Deselect other options
+                                    document.querySelectorAll(`[name="question_${question.id}"]`).forEach(input => {
+                                        input.checked = false;
+                                        input.parentElement.classList.remove('selected');
+                                    });
+                                    // Select this option
+                                    const input = this.querySelector('input');
+                                    input.checked = true;
+                                    this.classList.add('selected');
+                                } else {
+                                    // Toggle checkbox
+                                    const input = this.querySelector('input');
+                                    input.checked = !input.checked;
+                                    this.classList.toggle('selected', input.checked);
+                                }
+                            });
+                        });
+                    }
+                }, 300);
+
+                // Update button states
+                if (isAnswered) {
+                    elements.submitBtn.classList.add('hidden');
+                    elements.nextBtn.classList.remove('hidden');
+                } else {
+                    elements.submitBtn.classList.remove('hidden');
+                    elements.nextBtn.classList.add('hidden');
+                }
+            }
+
+            // Update progress
+            function updateProgress() {
+                const progress = ((state.currentIndex + 1) / totalQuestions) * 100;
+                elements.progressBar.style.width = `${progress}%`;
+                elements.progressPercent.textContent = `${Math.round(progress)}%`;
+                elements.progressText.textContent = `Question ${state.currentIndex + 1} of ${totalQuestions}`;
+
+                // Update stats
+                elements.scoreDisplay.textContent = state.score;
+                elements.correctDisplay.textContent = state.correctAnswers;
+                const accuracy = state.currentIndex > 0 ? Math.round((state.correctAnswers / state.currentIndex) * 100) : 0;
+                elements.accuracyDisplay.textContent = `${accuracy}%`;
+            }
+
+            // Submit answer
+            async function submitAnswer() {
+                const question = state.questions[state.currentIndex];
+                const selectedOptions = [];
+
+                // Get selected options
+                document.querySelectorAll(`[name="question_${question.id}"]:checked`).forEach(input => {
+                    selectedOptions.push(parseInt(input.value));
+                });
+
+                if (selectedOptions.length === 0) {
+                    alert('Please select an answer');
+                    return;
+                }
+
+                // Check if correct
+                const correctOptions = question.options.filter(opt => opt.is_correct).map(opt => opt.id);
+                let isCorrect = false;
+
+                if (question.type === 'single') {
+                    isCorrect = selectedOptions.length === 1 && correctOptions.includes(selectedOptions[0]);
+                } else {
+                    isCorrect = selectedOptions.length === correctOptions.length &&
+                        selectedOptions.every(id => correctOptions.includes(id));
+                }
+
+                // Save answer in state
+                state.answeredQuestions.set(question.id, {
+                    selected: selectedOptions,
+                    isCorrect: isCorrect
+                });
+
+                if (isCorrect) {
+                    state.score += question.points;
+                    state.correctAnswers++;
+                }
+
+                // Send to server
+                try {
+                    const formData = new FormData();
+                    if (question.type === 'single') {
+                        formData.append('option', selectedOptions[0]);
+                    } else {
+                        selectedOptions.forEach(opt => {
+                            formData.append('option', opt);
+                        });
+                    }
+
+                    const response = await fetch('{% url "submit_weak_area_practice_answer" %}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to submit answer');
+                    }
+
+                    const data = await response.json();
+                    if (data.success) {
+                        // Reload question to show results
+                        loadQuestion(state.currentIndex);
+                        updateProgress();
+
+                        // If last question, redirect to results
+                        if (data.is_complete) {
+                            setTimeout(() => {
+                                window.location.href = '{% url "weak_area_practice_results" %}';
+                            }, 2000);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error submitting answer:', error);
+                    alert('Failed to submit answer. Please try again.');
+                }
+            }
+
+            // Clear session
+            async function clearSession() {
+                if (state.sessionCleared || !state.practiceActive) return;
+
+                state.sessionCleared = true;
+                state.practiceActive = false;
+
+                try {
+                    const formData = new FormData();
+                    formData.append('csrfmiddlewaretoken', csrfToken);
+
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon('{% url "clear_weak_area_practice_session" %}', formData);
+                    } else {
+                        await fetch('{% url "clear_weak_area_practice_session" %}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': csrfToken
+                            },
+                            body: formData,
+                            keepalive: true
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error clearing session:', error);
+                }
+            }
+
+            // Event listeners
+            elements.prevBtn.addEventListener('click', () => {
+                if (state.currentIndex > 0) {
+                    loadQuestion(state.currentIndex - 1);
+                }
+            });
+
+            elements.nextBtn.addEventListener('click', () => {
+                if (state.currentIndex < totalQuestions - 1) {
+                    loadQuestion(state.currentIndex + 1);
+                } else {
+                    window.location.href = '{% url "weak_area_practice_results" %}';
+                }
+            });
+
+            elements.submitBtn.addEventListener('click', submitAnswer);
+
+            elements.skipBtn.addEventListener('click', () => {
+                if (state.currentIndex < totalQuestions - 1) {
+                    loadQuestion(state.currentIndex + 1);
+                } else {
+                    window.location.href = '{% url "weak_area_practice_results" %}';
+                }
+            });
+
+            // Session protection
+            window.addEventListener('beforeunload', function(e) {
+                if (state.practiceActive) {
+                    clearSession();
+                    e.preventDefault();
+                    e.returnValue = 'If you leave, your practice session will end.';
+                    return e.returnValue;
+                }
+            });
+
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden && state.practiceActive) {
+                    clearSession();
+                    elements.sessionModal.classList.remove('hidden');
+                }
+            });
+        });
+    </script>
+{% endblock %}

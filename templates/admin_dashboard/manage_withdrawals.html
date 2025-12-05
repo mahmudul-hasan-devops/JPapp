@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Withdrawals - JPapp Admin{% endblock %}
+{% block description %}Manage user withdrawal requests{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .status-badge {
+            @apply px-3 py-1 rounded-full text-xs font-medium;
+        }
+
+        .status-pending {
+            @apply bg-yellow-500 bg-opacity-20 text-yellow-400;
+        }
+
+        .status-approved {
+            @apply bg-blue-500 bg-opacity-20 text-blue-400;
+        }
+
+        .status-completed {
+            @apply bg-green-500 bg-opacity-20 text-green-400;
+        }
+
+        .status-rejected {
+            @apply bg-red-500 bg-opacity-20 text-red-400;
+        }
+
+        .withdrawal-card {
+            @apply bg-dark-800 border border-gray-700 rounded-lg p-4 transition-all duration-300;
+        }
+
+        .withdrawal-card:hover {
+            @apply border-primary-500 transform -translate-y-1;
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.2);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-6" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li>
+                        <a href="{% url 'admin_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Admin Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'financial_management' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>Financial
+                        </a>
+                    </li>
+                    <li aria-current="page">
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <span class="text-gray-300">Manage Withdrawals</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold text-gradient mb-2">Manage Withdrawals</h1>
+                    <p class="text-gray-400">Review and process user withdrawal requests</p>
+                </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="glass-effect rounded-xl p-4 mb-6">
+                <div class="flex flex-wrap gap-3">
+                    <a href="?status=all" class="px-4 py-2 rounded-lg text-sm transition-colors {% if status_filter == 'all' %}bg-primary-500 text-white{% else %}bg-dark-800 text-gray-400 hover:text-white{% endif %}">
+                        All Requests
+                    </a>
+                    <a href="?status=pending" class="px-4 py-2 rounded-lg text-sm transition-colors {% if status_filter == 'pending' %}bg-yellow-500 text-white{% else %}bg-dark-800 text-gray-400 hover:text-white{% endif %}">
+                        Pending
+                    </a>
+                    <a href="?status=approved" class="px-4 py-2 rounded-lg text-sm transition-colors {% if status_filter == 'approved' %}bg-blue-500 text-white{% else %}bg-dark-800 text-gray-400 hover:text-white{% endif %}">
+                        Approved
+                    </a>
+                    <a href="?status=completed" class="px-4 py-2 rounded-lg text-sm transition-colors {% if status_filter == 'completed' %}bg-green-500 text-white{% else %}bg-dark-800 text-gray-400 hover:text-white{% endif %}">
+                        Completed
+                    </a>
+                    <a href="?status=rejected" class="px-4 py-2 rounded-lg text-sm transition-colors {% if status_filter == 'rejected' %}bg-red-500 text-white{% else %}bg-dark-800 text-gray-400 hover:text-white{% endif %}">
+                        Rejected
+                    </a>
+                </div>
+            </div>
+
+            <!-- Withdrawals List -->
+            <div class="space-y-4">
+                {% for withdrawal in withdrawals %}
+                    <div class="withdrawal-card">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between space-y-4 lg:space-y-0">
+                            <!-- User Info -->
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-full flex items-center justify-center">
+                                    <span class="text-white font-semibold">{{ withdrawal.user.username|first|upper }}</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-white font-semibold">{{ withdrawal.user.username }}</h3>
+                                    <p class="text-gray-400 text-sm">{{ withdrawal.user.email }}</p>
+                                    <p class="text-gray-500 text-xs">Request #{{ withdrawal.id }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Withdrawal Details -->
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                                <div>
+                                    <p class="text-gray-400 text-xs">Amount</p>
+                                    <p class="text-accent-400 font-bold text-lg">৳{{ withdrawal.amount }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400 text-xs">Method</p>
+                                    <p class="text-white text-sm">{{ withdrawal.payment_method }}</p>
+                                    <p class="text-gray-500 text-xs">{{ withdrawal.account_number }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400 text-xs">Date</p>
+                                    <p class="text-white text-sm">{{ withdrawal.request_date|date:"M d, Y" }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400 text-xs">Status</p>
+                                    <span class="status-badge status-{{ withdrawal.status }}">
+                                {{ withdrawal.get_status_display }}
+                            </span>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="flex flex-wrap gap-2">
+                                {% if withdrawal.status == 'pending' %}
+                                    <button onclick="showActionModal('approve', {{ withdrawal.id }}, '{{ withdrawal.user.username }}', {{ withdrawal.amount }})"
+                                            class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                        <i class="fas fa-check mr-1"></i>Approve
+                                    </button>
+                                    <button onclick="showActionModal('reject', {{ withdrawal.id }}, '{{ withdrawal.user.username }}', {{ withdrawal.amount }})"
+                                            class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                        <i class="fas fa-times mr-1"></i>Reject
+                                    </button>
+                                {% elif withdrawal.status == 'approved' %}
+                                    <button onclick="showActionModal('complete', {{ withdrawal.id }}, '{{ withdrawal.user.username }}', {{ withdrawal.amount }})"
+                                            class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                        <i class="fas fa-check-double mr-1"></i>Mark Complete
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if withdrawal.admin_notes %}
+                            <div class="mt-3 pt-3 border-t border-gray-700">
+                                <p class="text-gray-400 text-xs">Admin Notes:</p>
+                                <p class="text-gray-300 text-sm">{{ withdrawal.admin_notes }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-file-invoice-dollar text-6xl text-gray-600 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-400 mb-2">No withdrawal requests found</h3>
+                        <p class="text-gray-500">No withdrawal requests match your current filter.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Modal -->
+    <div id="actionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-effect rounded-xl max-w-md w-full p-6">
+            <h3 id="modalTitle" class="text-xl font-bold text-white mb-4"></h3>
+            <p id="modalDescription" class="text-gray-400 mb-6"></p>
+
+            <form method="post" id="actionForm">
+                {% csrf_token %}
+                <input type="hidden" id="actionType" name="action" value="">
+                <input type="hidden" id="withdrawalId" name="withdrawal_id" value="">
+
+                <div id="notesSection" class="mb-4 hidden">
+                    <label for="notes" class="block text-sm font-medium text-gray-300 mb-2">Notes</label>
+                    <textarea id="notes" name="notes" rows="3"
+                              class="w-full bg-dark-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-primary-500"
+                              placeholder="Enter notes..."></textarea>
+                </div>
+
+                <div id="transactionSection" class="mb-4 hidden">
+                    <label for="transaction_id" class="block text-sm font-medium text-gray-300 mb-2">Transaction ID</label>
+                    <input type="text" id="transaction_id" name="transaction_id"
+                           class="w-full bg-dark-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-primary-500"
+                           placeholder="Enter transaction ID">
+                    <label for="complete_notes" class="block text-sm font-medium text-gray-300 mb-2 mt-3">Notes</label>
+                    <textarea id="complete_notes" name="notes" rows="2"
+                              class="w-full bg-dark-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-primary-500"
+                              placeholder="Additional notes..."></textarea>
+                </div>
+
+                <div class="flex space-x-3">
+                    <button type="button" onclick="hideActionModal()"
+                            class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" id="confirmButton"
+                            class="flex-1 py-2 px-4 rounded-lg transition-colors text-white font-medium">
+                        Confirm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        function showActionModal(action, withdrawalId, username, amount) {
+            const modal = document.getElementById('actionModal');
+            const title = document.getElementById('modalTitle');
+            const description = document.getElementById('modalDescription');
+            const actionType = document.getElementById('actionType');
+            const withdrawalIdInput = document.getElementById('withdrawalId');
+            const confirmButton = document.getElementById('confirmButton');
+            const notesSection = document.getElementById('notesSection');
+            const transactionSection = document.getElementById('transactionSection');
+
+            // Reset sections
+            notesSection.classList.add('hidden');
+            transactionSection.classList.add('hidden');
+
+            actionType.value = action;
+            withdrawalIdInput.value = withdrawalId;
+
+            if (action === 'approve') {
+                title.textContent = 'Approve Withdrawal';
+                description.textContent = `Approve withdrawal of ৳${amount} for ${username}?`;
+                confirmButton.className = 'flex-1 bg-green-600 hover:bg-green-700 py-2 px-4 rounded-lg transition-colors text-white font-medium';
+            } else if (action === 'reject') {
+                title.textContent = 'Reject Withdrawal';
+                description.textContent = `Reject withdrawal of ৳${amount} for ${username}? Funds will be returned to user's account.`;
+                confirmButton.className = 'flex-1 bg-red-600 hover:bg-red-700 py-2 px-4 rounded-lg transition-colors text-white font-medium';
+                notesSection.classList.remove('hidden');
+            } else if (action === 'complete') {
+                title.textContent = 'Mark as Completed';
+                description.textContent = `Mark withdrawal of ৳${amount} for ${username} as completed?`;
+                confirmButton.className = 'flex-1 bg-blue-600 hover:bg-blue-700 py-2 px-4 rounded-lg transition-colors text-white font-medium';
+                transactionSection.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function hideActionModal() {
+            document.getElementById('actionModal').classList.add('hidden');
+        }
+
+        // Close modal on outside click
+        document.getElementById('actionModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideActionModal();
+            }
+        });
+    </script>
+{% endblock %}

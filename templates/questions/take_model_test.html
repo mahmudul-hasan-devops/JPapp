@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ model_test.title }} - Question {{ question_index }}/{{ total_questions }} - JPapp{% endblock %}
+{% block description %}Take the {{ model_test.title }} model test - Question {{ question_index }} of {{ total_questions }}.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .question-container {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .timer-warning {
+            animation: pulse 1s infinite;
+        }
+
+        .timer-critical {
+            animation: blink 0.5s infinite;
+            color: #ef4444 !important;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .option-hover {
+            transition: all 0.3s ease;
+        }
+
+        .option-hover:hover {
+            transform: translateX(8px);
+            background: rgba(20, 184, 166, 0.1);
+            border-color: rgba(20, 184, 166, 0.3);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen py-4">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Test Header -->
+        <div class="glass-effect rounded-xl p-6 mb-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div class="mb-4 lg:mb-0">
+                    <h1 class="text-2xl font-bold text-white mb-2">{{ model_test.title }}</h1>
+                    <div class="flex items-center text-gray-400 text-sm">
+                        <span>Question {{ question_index }} of {{ total_questions }}</span>
+                        <span class="mx-2">•</span>
+                        <span>Model Test</span>
+                    </div>
+                </div>
+
+                <!-- Timer -->
+                <div class="flex items-center space-x-4">
+                    <div id="timer" class="glass-light px-4 py-2 rounded-lg">
+                        <div class="flex items-center text-accent-400">
+                            <i class="fas fa-clock mr-2"></i>
+                            <span id="time-display" class="font-mono font-bold">--:--</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress -->
+                    <div class="w-32 bg-gray-700 rounded-full h-2">
+                        <div class="bg-gradient-to-r from-primary-500 to-accent-400 h-2 rounded-full transition-all duration-300"
+                             style="width: {% widthratio question_index total_questions 100 %}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Question Content -->
+            <div class="lg:col-span-3">
+                <form id="answerForm" hx-post="{% url 'submit_model_test_answer' attempt.id %}"
+                      hx-target="#question-container" hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <input type="hidden" name="question_id" value="{{ question.id }}">
+                    <input type="hidden" name="next_q" value="{{ next_index }}">
+
+                    <div id="question-container" class="glass-effect rounded-xl p-8 question-container">
+                        <!-- Question -->
+                        <div class="mb-8">
+                            <div class="flex items-start justify-between mb-4">
+                                <h2 class="text-xl font-semibold text-white leading-relaxed flex-1">
+                                    {{ question.question_text }}
+                                </h2>
+                                {% if question.points %}
+                                    <span class="ml-4 px-3 py-1 bg-accent-500/20 text-accent-400 rounded-full text-sm font-medium">
+                                        {{ question.points }} pts
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if question.image %}
+                                <div class="mb-6">
+                                    <img src="{{ question.image.url }}" alt="Question Image"
+                                         class="max-w-full h-auto rounded-lg shadow-lg">
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Options -->
+                        <div class="space-y-4">
+                            {% for option in question.options.all %}
+                                <label class="option-hover flex items-center p-4 glass-light rounded-lg border border-gray-600 cursor-pointer">
+                                    {% if question.question_type == 'single' %}
+                                        <input type="radio" name="option" value="{{ option.id }}"
+                                               class="mr-4 w-5 h-5 text-primary-500 bg-gray-700 border-gray-600 focus:ring-primary-500"
+                                               {% if option.id|stringformat:"s" in previous_answer %}checked{% endif %}>
+                                    {% else %}
+                                        <input type="checkbox" name="option" value="{{ option.id }}"
+                                               class="mr-4 w-5 h-5 text-primary-500 bg-gray-700 border-gray-600 focus:ring-primary-500"
+                                               {% if option.id|stringformat:"s" in previous_answer %}checked{% endif %}>
+                                    {% endif %}
+                                    <span class="text-white flex-1">{{ option.option_text }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Navigation Buttons -->
+                        <div class="flex flex-col sm:flex-row justify-between items-center mt-8 pt-6 border-t border-gray-700">
+                            <div class="flex space-x-4 mb-4 sm:mb-0">
+                                {% if has_previous %}
+                                    <button type="submit" name="next_q" value="{{ prev_index }}"
+                                            class="glass-light px-6 py-3 rounded-lg text-white font-medium hover:bg-gray-600 transition-colors">
+                                        <i class="fas fa-chevron-left mr-2"></i>Previous
+                                    </button>
+                                {% endif %}
+                            </div>
+
+                            <div class="flex space-x-4">
+                                {% if has_next %}
+                                <button type="submit" name="next_q" value="{{ next_index }}"class="btn-primary px-6 py-3 rounded-lg text-white font-medium transition-all duration-300">
+                                    Next<i class="fas fa-chevron-right ml-2"></i>
+                                </button>
+                                {% else %}
+                                    <button type="submit" name="submit_test" value="1"
+                                            class="btn-accent px-8 py-3 rounded-lg text-white font-semibold transition-all duration-300"
+                                            onclick="return confirm('Are you sure you want to submit the test? You cannot change your answers after submission.')">
+                                        <i class="fas fa-check mr-2"></i>Submit Test
+                                    </button>
+                                {% endif %}
+
+                                <button type="submit" name="submit_test" value="1"
+                                        class="glass-light px-6 py-3 rounded-lg text-white font-medium hover:bg-gray-600 transition-colors"
+                                        onclick="return confirm('Are you sure you want to submit the test early? You cannot change your answers after submission.')">
+                                    <i class="fas fa-flag-checkered mr-2"></i>Submit Early
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="lg:col-span-1">
+                <!-- Question Navigator -->
+                <div class="glass-effect rounded-xl p-6 mb-6">
+                    <h3 class="text-lg font-bold text-white mb-4">Questions</h3>
+                    <div class="grid grid-cols-5 gap-2">
+                        {% for i in "x"|rjust:total_questions %}
+                            {% with q_num=forloop.counter %}
+                                <a href="?q={{ q_num }}"
+                                   class="w-10 h-10 rounded-lg flex items-center justify-center text-sm font-medium transition-all duration-300
+                                          {% if q_num == question_index %}bg-primary-500 text-white
+                                          {% else %}glass-light text-gray-300 hover:bg-primary-500/20{% endif %}">
+                                    {{ q_num }}
+                                </a>
+                            {% endwith %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Test Info -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-bold text-white mb-4">Test Information</h3>
+
+                    <div class="space-y-4 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Total Questions:</span>
+                            <span class="text-white">{{ total_questions }}</span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Current:</span>
+                            <span class="text-primary-400">{{ question_index }}</span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Remaining:</span>
+                            <span class="text-white">{{ total_questions|add:"-"|add:question_index|add:"1" }}</span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Time Limit:</span>
+                            <span class="text-white">{{ model_test.time_limit }} min</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-gray-700">
+                        <div class="text-xs text-gray-400 leading-relaxed">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Your answers are automatically saved. You can navigate between questions freely.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let timeRemaining = {{ time_remaining_seconds }};
+            const timerDisplay = document.getElementById('time-display');
+            const timerContainer = document.getElementById('timer');
+
+            function updateTimer() {
+                if (timeRemaining <= 0) {
+                    // Time's up - submit the test
+                    document.querySelector('button[name="submit_test"]').click();
+                    return;
+                }
+
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                // Warning states
+                if (timeRemaining <= 300) { // 5 minutes
+                    timerContainer.classList.add('timer-critical');
+                } else if (timeRemaining <= 600) { // 10 minutes
+                    timerContainer.classList.add('timer-warning');
+                }
+
+                timeRemaining--;
+            }
+
+            // Update timer immediately and then every second
+            updateTimer();
+            const timerInterval = setInterval(updateTimer, 1000);
+
+            // Auto-save answers
+            const form = document.getElementById('answerForm');
+            const inputs = form.querySelectorAll('input[name="option"]');
+
+            inputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    // Save answer automatically
+                    localStorage.setItem(`test_${{{ attempt.id }}}_q_${{{ question.id }}}`, this.value);
+                });
+            });
+
+            // Warning before leaving page
+            window.addEventListener('beforeunload', function(e) {
+                e.preventDefault();
+                e.returnValue = 'Are you sure you want to leave? Your test progress will be lost.';
+            });
+
+            // Disable right-click and F12 for test integrity
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+
+            document.addEventListener('keydown', function(e) {
+                // Disable F12, Ctrl+Shift+I, Ctrl+U
+                if (e.key === 'F12' ||
+                    (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+                    (e.ctrlKey && e.key === 'u')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+{% endblock %}

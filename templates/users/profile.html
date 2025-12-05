@@ -1,0 +1,451 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile Settings - JP MCQ Platform{% endblock %}
+{% block meta_description %}Manage your JP MCQ Platform profile settings, update personal information, and customize your learning preferences.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .profile-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.03) 0%,
+            rgba(251, 191, 36, 0.03) 50%,
+            rgba(139, 92, 246, 0.03) 100%);
+        }
+
+        .dark .profile-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.08) 0%,
+            rgba(251, 191, 36, 0.08) 50%,
+            rgba(139, 92, 246, 0.08) 100%);
+        }
+
+        .profile-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .profile-card {
+            background: rgba(31, 41, 55, 0.9);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .profile-picture {
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(20, 184, 166, 0.2);
+        }
+
+        .dark .profile-picture {
+            border-color: rgba(20, 184, 166, 0.3);
+        }
+
+        .profile-stats {
+            background: rgba(20, 184, 166, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .dark .profile-stats {
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        .form-input {
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .dark .form-input {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid #4b5563;
+            color: #f9fafb;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #14b8a6;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+        }
+
+        .dark .form-input:focus {
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+        }
+
+        .action-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .dark .action-card {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .action-card:hover {
+            border-color: rgba(20, 184, 166, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .delete-action {
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .dark .delete-action {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .delete-action:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .dark .delete-action:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        /* Responsive fixes */
+        @media (max-width: 768px) {
+            .profile-picture {
+                width: 100px;
+                height: 100px;
+            }
+
+            .profile-card {
+                padding: 1rem;
+            }
+
+            .grid-cols-1 {
+                grid-template-columns: 1fr;
+            }
+
+            .gap-8 {
+                gap: 1.5rem;
+            }
+        }
+
+        /* HTMX loading states */
+        .htmx-request .htmx-indicator {
+            display: inline-block;
+        }
+
+        .htmx-indicator {
+            display: none;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 profile-gradient-bg py-8">
+        <div class="container mx-auto px-4">
+            <!-- Breadcrumb -->
+            <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-8">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home"></i>
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="{% url 'dashboard' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Dashboard</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 dark:text-white font-medium">Profile Settings</span>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2">Profile Settings</h1>
+                <p class="text-gray-600 dark:text-gray-400 text-sm md:text-base">Manage your personal information and preferences</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+                <!-- Profile Picture Section -->
+                <div class="lg:col-span-1">
+                    <div class="profile-card p-4 md:p-6 text-center">
+                        <div class="mb-4 md:mb-6">
+                            {% if user.profile_picture %}
+                                <img src="{{ user.profile_picture.url }}"
+                                     alt="{{ user.username }}"
+                                     class="profile-picture mx-auto"
+                                     id="profile-preview">
+                            {% else %}
+                                <div class="profile-picture mx-auto bg-gradient-to-r from-primary-500 to-accent-500 flex items-center justify-center"
+                                     id="profile-preview">
+                                    <span class="text-3xl md:text-4xl font-bold text-white">{{ user.username|first|upper }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="text-lg md:text-xl font-semibold text-gray-900 dark:text-white mb-2">{{ user.username }}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">{{ user.email }}</p>
+
+                        <!-- Upload Button -->
+                        <label for="profile-upload" class="bg-primary-600 hover:bg-primary-700 text-white px-3 py-2 md:px-4 md:py-2 rounded-xl font-medium inline-flex items-center cursor-pointer transition-colors text-sm md:text-base">
+                            <i class="fas fa-camera mr-2"></i>
+                            Change Photo
+                        </label>
+
+                        <!-- Stats -->
+                        <div class="profile-stats mt-4 md:mt-6 space-y-2 md:space-y-3">
+                            <div class="flex justify-between text-xs md:text-sm">
+                                <span class="text-gray-600 dark:text-gray-400">Questions Attempted</span>
+                                <span class="text-gray-900 dark:text-white font-medium">{{ user.total_questions_attempted }}</span>
+                            </div>
+                            <div class="flex justify-between text-xs md:text-sm">
+                                <span class="text-gray-600 dark:text-gray-400">Accuracy</span>
+                                <span class="text-primary-600 dark:text-primary-400 font-medium">{{ user.get_accuracy }}%</span>
+                            </div>
+                            <div class="flex justify-between text-xs md:text-sm">
+                                <span class="text-gray-600 dark:text-gray-400">Contest Wins</span>
+                                <span class="text-accent-600 dark:text-accent-400 font-medium">{{ user.total_contest_wins }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Form -->
+                <div class="lg:col-span-2">
+                    <div class="profile-card p-4 md:p-6 mb-6">
+                        <!-- Hidden file input -->
+                        <input type="file"
+                               id="profile-upload"
+                               name="profile_picture"
+                               accept="image/*"
+                               class="hidden"
+                               onchange="previewImage(this)">
+
+                        <!-- Form Messages - Only this part will be replaced by HTMX -->
+                        <div id="form-messages" class="mb-4 md:mb-6">
+                            {% if messages %}
+                                {% for message in messages %}
+                                    <div class="{% if message.tags == 'success' %}bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400{% else %}bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400{% endif %} px-3 py-2 md:px-4 md:py-3 rounded-lg mb-3 text-sm">
+                                        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} mr-2"></i>{{ message }}
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        <!-- Main Form - This stays static, only fields update via HTMX -->
+                        <form method="post"
+                              enctype="multipart/form-data"
+                              hx-post="{% url 'profile' %}"
+                              hx-target="#form-messages"
+                              hx-swap="innerHTML"
+                              hx-indicator="#save-spinner">
+                            {% csrf_token %}
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                                <div>
+                                    <label for="id_username" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Username
+                                    </label>
+                                    <input type="text"
+                                           id="id_username"
+                                           name="username"
+                                           value="{{ form.username.value|default:user.username }}"
+                                           class="form-input text-sm md:text-base"
+                                           required>
+                                </div>
+
+                                <div>
+                                    <label for="id_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Email Address
+                                    </label>
+                                    <input type="email"
+                                           id="id_email"
+                                           name="email"
+                                           value="{{ form.email.value|default:user.email }}"
+                                           class="form-input text-sm md:text-base"
+                                           required>
+                                </div>
+
+                                <div class="md:col-span-2">
+                                    <label for="id_phone_number" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Phone Number
+                                    </label>
+                                    <input type="tel"
+                                           id="id_phone_number"
+                                           name="phone_number"
+                                           value="{{ form.phone_number.value|default:user.phone_number }}"
+                                           placeholder="+8801XXXXXXXXX"
+                                           class="form-input text-sm md:text-base">
+                                </div>
+
+                                <div class="md:col-span-2">
+                                    <label for="id_bio" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Bio
+                                    </label>
+                                    <textarea id="id_bio"
+                                              name="bio"
+                                              rows="3"
+                                              placeholder="Tell us about yourself..."
+                                              class="form-input text-sm md:text-base resize-none">{{ form.bio.value|default:user.bio }}</textarea>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex flex-col sm:flex-row gap-3 md:gap-4 mt-6 md:mt-8">
+                                <button type="submit"
+                                        class="bg-primary-600 hover:bg-primary-700 text-white flex-1 py-2 md:py-3 px-4 md:px-6 rounded-xl font-medium transition-colors relative overflow-hidden text-sm md:text-base">
+                                <span id="save-spinner" class="htmx-indicator absolute inset-0 flex items-center justify-center bg-primary-700 rounded-xl">
+                                    <i class="fas fa-spinner fa-spin text-white"></i>
+                                </span>
+                                    <span class="flex items-center justify-center">
+                                    <i class="fas fa-save mr-2"></i>
+                                    Save Changes
+                                </span>
+                                </button>
+
+                                <a href="{% url 'dashboard' %}"
+                                   class="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 flex-1 py-2 md:py-3 px-4 md:px-6 rounded-xl font-medium transition-colors text-center text-sm md:text-base">
+                                    <i class="fas fa-times mr-2"></i>
+                                    Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Account Actions -->
+                    <div class="profile-card p-4 md:p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Account Actions</h3>
+
+                        <div class="space-y-3 md:space-y-4">
+                            <a href="{% url 'session_management' %}"
+                               class="action-card flex items-center justify-between p-3 md:p-4 transition-all">
+                                <div class="flex items-center">
+                                    <i class="fas fa-shield-alt text-primary-600 dark:text-primary-400 mr-3 text-sm md:text-base"></i>
+                                    <div>
+                                        <p class="text-gray-900 dark:text-white font-medium text-sm md:text-base">Manage Sessions</p>
+                                        <p class="text-gray-600 dark:text-gray-400 text-xs md:text-sm">View and control active login sessions</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                            </a>
+
+                            <a href="{% url 'account_change_password' %}"
+                               class="action-card flex items-center justify-between p-3 md:p-4 transition-all">
+                                <div class="flex items-center">
+                                    <i class="fas fa-key text-accent-600 dark:text-accent-400 mr-3 text-sm md:text-base"></i>
+                                    <div>
+                                        <p class="text-gray-900 dark:text-white font-medium text-sm md:text-base">Change Password</p>
+                                        <p class="text-gray-600 dark:text-gray-400 text-xs md:text-sm">Update your account password</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                            </a>
+
+                            <button onclick="showDeleteModal()"
+                                    class="delete-action action-card flex items-center justify-between w-full p-3 md:p-4 transition-all">
+                                <div class="flex items-center">
+                                    <i class="fas fa-trash text-red-600 dark:text-red-400 mr-3 text-sm md:text-base"></i>
+                                    <div class="text-left">
+                                        <p class="text-gray-900 dark:text-white font-medium text-sm md:text-base">Delete Account</p>
+                                        <p class="text-gray-600 dark:text-gray-400 text-xs md:text-sm">Permanently delete your account</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="profile-card p-4 md:p-6 max-w-md w-full mx-4">
+            <div class="text-center">
+                <div class="w-12 h-12 md:w-16 md:h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400 text-xl md:text-2xl"></i>
+                </div>
+                <h3 class="text-lg md:text-xl font-semibold text-gray-900 dark:text-white mb-2">Delete Account?</h3>
+                <p class="text-gray-600 dark:text-gray-400 text-sm md:text-base mb-4 md:mb-6">This action cannot be undone. All your data will be permanently deleted.</p>
+
+                <div class="flex gap-3 md:gap-4">
+                    <button onclick="hideDeleteModal()"
+                            class="flex-1 py-2 px-3 md:py-2 md:px-4 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-xl transition-colors text-sm md:text-base">
+                        Cancel
+                    </button>
+                    <button class="flex-1 py-2 px-3 md:py-2 md:px-4 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors text-sm md:text-base">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('profile-preview');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Profile Preview" class="profile-picture">`;
+                };
+
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function showDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function hideDeleteModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
+        }
+
+        // Phone number formatting
+        document.getElementById('id_phone_number')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.startsWith('880')) {
+                value = '+880' + value.substring(3);
+            } else if (value.startsWith('01')) {
+                value = '+880' + value.substring(1);
+            } else if (value.length === 11 && value.startsWith('1')) {
+                value = '+880' + value;
+            }
+            e.target.value = value;
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('deleteModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideDeleteModal();
+            }
+        });
+
+        // Handle HTMX after swap to prevent duplication
+        document.addEventListener('htmx:afterSwap', function(event) {
+            // Re-initialize event listeners after HTMX swap
+            const phoneInput = document.getElementById('id_phone_number');
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.startsWith('880')) {
+                        value = '+880' + value.substring(3);
+                    } else if (value.startsWith('01')) {
+                        value = '+880' + value.substring(1);
+                    } else if (value.length === 11 && value.startsWith('1')) {
+                        value = '+880' + value;
+                    }
+                    e.target.value = value;
+                });
+            }
+        });
+    </script>
+{% endblock %}

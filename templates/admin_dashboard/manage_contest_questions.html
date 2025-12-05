@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Questions - {{ contest.title }} - JPapp Admin{% endblock %}
+{% block description %}Add, remove and organize questions for {{ contest.title }} contest{% endblock %}
+{% block keywords %}contest questions, manage questions, {{ contest.title }}, admin{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .question-item {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .question-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.15);
+        }
+        .drag-handle {
+            cursor: grab;
+            transition: color 0.3s ease;
+        }
+        .drag-handle:hover {
+            color: #14b8a6;
+        }
+        .question-pool .question-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .question-pool .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(20, 184, 166, 0.1);
+        }
+        .sortable-placeholder {
+            background: rgba(20, 184, 166, 0.1);
+            border: 2px dashed #14b8a6;
+            border-radius: 8px;
+            height: 80px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-dark-900 pt-8 pb-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{% url 'admin_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home mr-2"></i>Admin Dashboard
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-500 mx-2"></i>
+                        <a href="{% url 'contest_management' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            Contest Management
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-500 mx-2"></i>
+                        <a href="{% url 'contest_detail' contest.id %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            {{ contest.title }}
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-500 mx-2"></i>
+                        <span class="text-primary-400 font-medium">Manage Questions</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="glass-effect rounded-xl p-6 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gradient mb-2">Manage Contest Questions</h1>
+                    <p class="text-gray-400">{{ contest.title }}</p>
+                </div>
+                <div class="mt-4 lg:mt-0">
+                    <a href="{% url 'contest_detail' contest.id %}"
+                       class="btn-primary px-6 py-3 rounded-lg font-medium inline-flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Contest
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Current Contest Questions -->
+            <div class="glass-effect rounded-xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-white">Contest Questions ({{ contest_questions.count }})</h2>
+                    <span class="text-sm text-gray-400">Drag to reorder</span>
+                </div>
+
+                {% if contest_questions %}
+                    <form method="post" id="reorderForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_order">
+                        <div id="sortable-questions" class="space-y-4">
+                            {% for cq in contest_questions %}
+                                <div class="question-item border border-gray-700 rounded-lg p-4" data-question-id="{{ cq.id }}">
+                                    <div class="flex items-start gap-4">
+                                        <div class="drag-handle text-gray-500 mt-1">
+                                            <i class="fas fa-grip-vertical"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-2">
+                                        <span class="bg-primary-500/20 text-primary-400 px-2 py-1 rounded text-xs font-medium">
+                                            Q{{ cq.order }}
+                                        </span>
+                                                <span class="px-2 py-1 rounded text-xs
+                                            {% if cq.question.difficulty == 'easy' %}bg-green-500/20 text-green-400
+                                            {% elif cq.question.difficulty == 'medium' %}bg-yellow-500/20 text-yellow-400
+                                            {% else %}bg-red-500/20 text-red-400{% endif %}">
+                                            {{ cq.question.get_difficulty_display }}
+                                        </span>
+                                                <span class="text-gray-400 text-xs">{{ cq.points }} points</span>
+                                            </div>
+                                            <p class="text-gray-300 text-sm mb-2">{{ cq.question.question_text|truncatechars:120 }}</p>
+                                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                                {% for category in cq.question.categories.all %}
+                                                    <span class="bg-gray-700 px-2 py-1 rounded">{{ category.name }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <form method="post" class="inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="remove_question">
+                                            <input type="hidden" name="contest_question_id" value="{{ cq.id }}">
+                                            <button type="submit" onclick="return confirm('Remove this question from contest?')"
+                                                    class="text-red-400 hover:text-red-300 p-2 rounded transition-colors">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <input type="hidden" name="question_id" value="{{ cq.id }}">
+                                    <input type="hidden" name="question_order" value="{{ cq.order }}" class="order-input">
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn-primary mt-4 px-4 py-2 rounded-lg text-sm">
+                            <i class="fas fa-save mr-2"></i>Save Order
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-question-circle text-4xl text-gray-600 mb-4"></i>
+                        <p class="text-gray-400">No questions added to this contest yet</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Available Questions Pool -->
+            <div class="glass-effect rounded-xl p-6 question-pool">
+                <h2 class="text-xl font-bold text-white mb-6">Available Questions</h2>
+
+                <!-- Search and Filters -->
+                <form method="get" class="mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <label>
+                            <input type="text"
+                                   name="q"
+                                   value="{{ search_query }}"
+                                   placeholder="Search questions..."
+                                   class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus-ring">
+                        </label>
+
+                        <label>
+                            <select name="category" class="w-full bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus-ring">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if category_filter == category.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ category.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <label>
+                            <select name="difficulty" class="flex-1 bg-dark-800 border border-gray-600 rounded-lg px-4 py-2 text-white focus-ring">
+                                <option value="">All Difficulties</option>
+                                <option value="easy" {% if difficulty_filter == 'easy' %}selected{% endif %}>Easy</option>
+                                <option value="medium" {% if difficulty_filter == 'medium' %}selected{% endif %}>Medium</option>
+                                <option value="hard" {% if difficulty_filter == 'hard' %}selected{% endif %}>Hard</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg">
+                            <i class="fas fa-search mr-2"></i>Search
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Add Questions Form -->
+                {% if available_questions %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_questions">
+
+                        <div class="mb-4">
+                            <label class="flex items-center text-sm text-gray-300">
+                                <input type="checkbox" id="selectAll" class="mr-2 rounded bg-dark-800 border-gray-600 text-primary-500 focus-ring">
+                                Select All Visible Questions
+                            </label>
+                        </div>
+
+                        <div class="space-y-3 mb-6 max-h-96 overflow-y-auto">
+                            {% for question in available_questions %}
+                                <div class="question-card border border-gray-700 rounded-lg p-3">
+                                    <label class="flex items-start gap-3 cursor-pointer">
+                                        <input type="checkbox"
+                                               name="questions"
+                                               value="{{ question.id }}"
+                                               class="mt-1 rounded bg-dark-800 border-gray-600 text-primary-500 focus-ring question-checkbox">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-2">
+                                        <span class="px-2 py-1 rounded text-xs
+                                            {% if question.difficulty == 'easy' %}bg-green-500/20 text-green-400
+                                            {% elif question.difficulty == 'medium' %}bg-yellow-500/20 text-yellow-400
+                                            {% else %}bg-red-500/20 text-red-400{% endif %}">
+                                            {{ question.get_difficulty_display }}
+                                        </span>
+                                                <span class="text-gray-400 text-xs">{{ question.points }} points</span>
+                                            </div>
+                                            <p class="text-gray-300 text-sm mb-2">{{ question.question_text|truncatechars:100 }}</p>
+                                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                                {% for category in question.categories.all %}
+                                                    <span class="bg-gray-700 px-2 py-1 rounded">{{ category.name }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <button type="submit" class="w-full btn-primary py-3 rounded-lg font-medium">
+                            <i class="fas fa-plus mr-2"></i>Add Selected Questions
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-search text-4xl text-gray-600 mb-4"></i>
+                        <p class="text-gray-400">No questions found with current filters</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize sortable
+            const sortableElement = document.getElementById('sortable-questions');
+            if (sortableElement) {
+                const sortable = Sortable.create(sortableElement, {
+                    animation: 150,
+                    ghostClass: 'sortable-placeholder',
+                    onEnd: function() {
+                        // Update order inputs
+                        const items = sortableElement.querySelectorAll('.question-item');
+                        items.forEach((item, index) => {
+                            const orderInput = item.querySelector('.order-input');
+                            if (orderInput) {
+                                orderInput.value = index + 1;
+                            }
+                        });
+                    }
+                });
+            }
+
+            // Select all functionality
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const questionCheckboxes = document.querySelectorAll('.question-checkbox');
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    questionCheckboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+            }
+
+            // Update select all when individual checkboxes change
+            questionCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const checkedBoxes = document.querySelectorAll('.question-checkbox:checked');
+                    selectAllCheckbox.checked = checkedBoxes.length === questionCheckboxes.length;
+                    selectAllCheckbox.indeterminate = checkedBoxes.length > 0 && checkedBoxes.length < questionCheckboxes.length;
+                });
+            });
+
+            // Enhanced animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-slide-up');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.question-item, .question-card').forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+{% endblock %}

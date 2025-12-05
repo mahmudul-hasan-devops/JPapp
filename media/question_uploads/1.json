@@ -1,0 +1,2648 @@
+[
+  {
+    "question_text": "'কেন পান্থ ক্ষান্ত হও হেরি দীর্ঘ?' - কার লেখা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "এই বিখ্যাত পংক্তিটি কৃষ্ণ চন্দ্র মজুমদারের লেখা। তিনি উনিশ শতকের একজন বিশিষ্ট বাঙালি কবি ছিলেন।",
+    "tags": "bengali_literature,poetry,author",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কৃষ্ণ চন্দ্র মজুমদার",
+        "is_correct": true
+      },
+      {
+        "option_text": "ঈশ্বরচন্দ্র গুপ্ত",
+        "is_correct": false
+      },
+      {
+        "option_text": "কামিনী রায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "যতীন্দ্র মোহন বাগচী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কোন চরণটি সঠিক?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'ধন ধান্যে পুষ্পে ভরা' হল সঠিক চরণ। এটি দ্বিজেন্দ্রলাল রায়ের লেখা বিখ্যাত দেশাত্মবোধক গান 'ধন ধান্যে পুষ্পে ভরা আমাদের এই বসুন্ধরা' এর প্রথম লাইন।",
+    "tags": "bengali_literature,poetry,patriotic_song",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ধন ধান্যে পুষ্পে ভরা",
+        "is_correct": true
+      },
+      {
+        "option_text": "ধন্য ধান্যে পুষ্পে ভরা",
+        "is_correct": false
+      },
+      {
+        "option_text": "ধন্যে ধান্যে পুষ্পে ভরা",
+        "is_correct": false
+      },
+      {
+        "option_text": "ধন্যে ধান্য পুষ্পে ভরা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'তুমি আসবে বলে হে স্বাধীনতা সখিনা বিবির কপাল বাঙল।'- এটি কোন বাক্য?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "এটি একটি মিশ্র বা জটিল বাক্য। কারণ এখানে 'তুমি আসবে বলে' একটি অধীন খণ্ডবাক্য এবং 'সখিনা বিবির কপাল বাঙল' প্রধান খণ্ডবাক্য। শামসুর রাহমানের 'স্বাধীনতা তুমি' কবিতার এই লাইনে একটি প্রধান ও একটি অধীন খণ্ডবাক্য আছে।",
+    "tags": "bengali_grammar,sentence_type,poetry",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "সরল",
+        "is_correct": false
+      },
+      {
+        "option_text": "মিশ্র বা জটিল",
+        "is_correct": true
+      },
+      {
+        "option_text": "যৌগিক",
+        "is_correct": false
+      },
+      {
+        "option_text": "সংযুক্ত",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা সাহিত্যের অন্যতম বিশিষ্ট পত্রিকা 'কল্লোল' কত সালে প্রথম প্রকাশিত হয়?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'কল্লোল' পত্রিকা ১৯২৩ সালে প্রথম প্রকাশিত হয়। এটি বাংলা সাহিত্যের আধুনিকতাবাদী আন্দোলনের মুখপত্র ছিল এবং 'কল্লোল যুগ' নামে একটি সাহিত্য যুগের সূচনা করেছিল।",
+    "tags": "bengali_literature,magazine,kallol",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৯২৩ সালে",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৯২৪ সালে",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯২৫ সালে",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯২৭ সালে",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কোন গ্রন্থটি সুকান্ত ভট্টাচার্য কর্তৃক রচিত?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'হরতাল' সুকান্ত ভট্টাচার্যের একটি বিখ্যাত কাব্যগ্রন্থ। তিনি ছিলেন বাংলা সাহিত্যের কিশোর কবি যিনি মাত্র ২১ বছর বয়সে মৃত্যুবরণ করেন।",
+    "tags": "bengali_literature,poetry,sukanta",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "হরতাল",
+        "is_correct": true
+      },
+      {
+        "option_text": "পালাবদল",
+        "is_correct": false
+      },
+      {
+        "option_text": "উত্তীর্ণ পঞ্চাশে",
+        "is_correct": false
+      },
+      {
+        "option_text": "অভিষ্ট স্বদেশ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের 'বিষবৃক্ষ' উপন্যাসের চরিত্র কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "কুন্দনন্দিনী বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের 'বিষবৃক্ষ' উপন্যাসের একটি প্রধান নারী চরিত্র। এই উপন্যাসটি ১৮৭৩ সালে প্রকাশিত হয়।",
+    "tags": "bengali_literature,novel,bankim,character",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কুন্দনন্দিনী",
+        "is_correct": true
+      },
+      {
+        "option_text": "শ্যামাসুন্দরী",
+        "is_correct": false
+      },
+      {
+        "option_text": "বিমলা",
+        "is_correct": false
+      },
+      {
+        "option_text": "রোহিনী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "গীতাঞ্জলীর ইংরেজি অনুবাদ সম্পাদনা করেছেন-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ডবলিউ বি. ইয়েটস রবীন্দ্রনাথ ঠাকুরের 'গীতাঞ্জলী'র ইংরেজি অনুবাদ সম্পাদনা করেছিলেন। এই ইংরেজি সংস্করণের জন্যই রবীন্দ্রনাথ ১৯১৩ সালে নোবেল পুরস্কার পান।",
+    "tags": "bengali_literature,gitanjali,translation,nobel",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "এজরা পাউন্ড",
+        "is_correct": false
+      },
+      {
+        "option_text": "টি. এস. এলিয়ট",
+        "is_correct": false
+      },
+      {
+        "option_text": "ডবলিউ বি. ইয়েটস",
+        "is_correct": true
+      },
+      {
+        "option_text": "কীটস",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'The Origin and Development of Bengali Language' গ্রন্থটি রচনা করেছেন-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ড. সুনীতি কুমার চট্টোপাধ্যায় 'The Origin and Development of Bengali Language' গ্রন্থটি রচনা করেন। এটি বাংলা ভাষার উৎপত্তি ও বিকাশ সম্পর্কে একটি গুরুত্বপূর্ণ গবেষণা গ্রন্থ।",
+    "tags": "bengali_language,linguistics,research",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ড. মুহম্মদ শহীদুল্লাহ",
+        "is_correct": false
+      },
+      {
+        "option_text": "ড. সুনীতি কুমার চট্টোপাধ্যায়",
+        "is_correct": true
+      },
+      {
+        "option_text": "হরপ্রসাদ শাস্ত্রী",
+        "is_correct": false
+      },
+      {
+        "option_text": "স্যার জর্জ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'শূন্যপুরাণ' রচনা করেছেন-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "রামাই পণ্ডিত 'শূন্যপুরাণ' রচনা করেছেন। এটি মধ্যযুগের বাংলা সাহিত্যের একটি গুরুত্বপূর্ণ ধর্মীয় কাব্য।",
+    "tags": "bengali_literature,medieval,religious_text",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "রামাই পণ্ডিত",
+        "is_correct": true
+      },
+      {
+        "option_text": "শ্রীকর নন্দী",
+        "is_correct": false
+      },
+      {
+        "option_text": "বিজয় গুপ্ত",
+        "is_correct": false
+      },
+      {
+        "option_text": "লোচন দাস",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'পালামৌ' ভ্রমণকাহিনীটি কার রচনা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'পালামৌ' সঞ্জীব চন্দ্র চট্টোপাধ্যায়ের একটি বিখ্যাত ভ্রমণকাহিনী। এটি বাংলা সাহিত্যের প্রথম দিকের ভ্রমণ সাহিত্যের একটি উৎকৃষ্ট নিদর্শন।",
+    "tags": "bengali_literature,travel_writing,sanjib",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "শরৎচন্দ্র চট্টোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "সুনীল গঙ্গোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "সঞ্জীব চন্দ্র চট্টোপাধ্যায়",
+        "is_correct": true
+      },
+      {
+        "option_text": "তারাশঙ্কর বন্দ্যোপাধ্যায়",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'দিবারাত্রির কাব্য' কার লেখা উপন্যাস?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'দিবারাত্রির কাব্য' মানিক বন্দ্যোপাধ্যায়ের একটি বিখ্যাত উপন্যাস। তিনি বাংলা সাহিত্যের অন্যতম শ্রেষ্ঠ ঔপন্যাসিক।",
+    "tags": "bengali_literature,novel,manik",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "তারাশঙ্কর বন্দ্যোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "শ্রীকুমার বন্দ্যোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "ঈশান চন্দ্র বন্দ্যোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "মানিক বন্দ্যোপাধ্যায়",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "কাজী নজরুল ইসলাম রচিত গল্প কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'পদ্মগোখরা' কাজী নজরুল ইসলামের একটি ছোটগল্প। নজরুল প্রধানত কবি হিসেবে পরিচিত হলেও তিনি অনেক গল্প, উপন্যাস ও নাটকও রচনা করেছেন।",
+    "tags": "bengali_literature,short_story,nazrul",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "পদ্মরাগ",
+        "is_correct": false
+      },
+      {
+        "option_text": "পদ্মগোখরা",
+        "is_correct": true
+      },
+      {
+        "option_text": "পদ্মপুরাণ",
+        "is_correct": false
+      },
+      {
+        "option_text": "পদ্মবতী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'আনোয়ারা' গ্রন্থটি কার রচনা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'আনোয়ারা' মোহাম্মদ নজিবর রহমানের একটি উপন্যাস। তিনি বাংলা সাহিত্যের প্রথম দিকের মুসলিম ঔপন্যাসিকদের একজন।",
+    "tags": "bengali_literature,novel,muslim_writer",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কাজী এমদাদুল হক",
+        "is_correct": false
+      },
+      {
+        "option_text": "মীর মশাররফ হোসেন",
+        "is_correct": false
+      },
+      {
+        "option_text": "মোহাম্মদ নজিবর রহমান",
+        "is_correct": true
+      },
+      {
+        "option_text": "ইসমাইল হোসেন সিরাজী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'বীরবল' ছদ্মনামে কে লিখতেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "প্রমথ চৌধুরী 'বীরবল' ছদ্মনামে লিখতেন। তিনি বাংলা গদ্যে চলিত রীতির প্রবর্তক এবং 'সবুজপত্র' পত্রিকার সম্পাদক ছিলেন।",
+    "tags": "bengali_literature,pseudonym,pramatha",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "রবীন্দ্রনাথ ঠাকুর",
+        "is_correct": false
+      },
+      {
+        "option_text": "মুনীর চৌধুরী",
+        "is_correct": false
+      },
+      {
+        "option_text": "সমরেশ বসু",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রমথ চৌধুরী",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'তুমি অধম, তাই বলে আমি উত্তম হব না কেন?' এই প্রবাদটির রচয়িতা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "এই বিখ্যাত উক্তিটি বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের 'কপালকুণ্ডলা' উপন্যাস থেকে নেওয়া। এটি বাংলা সাহিত্যের একটি অমর উক্তি।",
+    "tags": "bengali_literature,quote,bankim",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মীর মশাররফ হোসেন",
+        "is_correct": false
+      },
+      {
+        "option_text": "রোকেয়া সাখাওয়াত হোসেন",
+        "is_correct": false
+      },
+      {
+        "option_text": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+        "is_correct": true
+      },
+      {
+        "option_text": "রবীন্দ্রনাথ ঠাকুর",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "ভাষা আন্দোলন বিষয়ক উপন্যাস কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'আরেক ফাল্গুন' জহির রায়হানের লেখা ভাষা আন্দোলন বিষয়ক একটি বিখ্যাত উপন্যাস। এটি ১৯৫২ সালের ভাষা আন্দোলনের পটভূমিতে রচিত।",
+    "tags": "bengali_literature,novel,language_movement",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আরেক ফাল্গুন",
+        "is_correct": true
+      },
+      {
+        "option_text": "জীবন ঘষে আগুন",
+        "is_correct": false
+      },
+      {
+        "option_text": "নন্দিত নরকে",
+        "is_correct": false
+      },
+      {
+        "option_text": "পিঙ্গল আকাশ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মুক্তিযুদ্ধ নির্ভর রচনা কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'একাত্তরের দিনগুলি' জাহানারা ইমামের লেখা মুক্তিযুদ্ধ বিষয়ক একটি বিখ্যাত দিনলিপি। এটি ১৯৭১ সালের মুক্তিযুদ্ধের প্রত্যক্ষ অভিজ্ঞতার বর্ণনা।",
+    "tags": "bengali_literature,liberation_war,diary",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "এইসব দিন রাত্রি",
+        "is_correct": false
+      },
+      {
+        "option_text": "নূরলদীনের সারা জীবন",
+        "is_correct": false
+      },
+      {
+        "option_text": "একাত্তরের দিনগুলি",
+        "is_correct": true
+      },
+      {
+        "option_text": "সৎ মানুষের খোঁজে",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা গদ্যের জনক কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ঈশ্বরচন্দ্র বিদ্যাসাগরকে বাংলা গদ্যের জনক বলা হয়। তিনি বাংলা গদ্যকে সুসংবদ্ধ ও সুললিত করে তোলেন এবং যতিচিহ্নের যথাযথ ব্যবহার প্রবর্তন করেন।",
+    "tags": "bengali_literature,prose,vidyasagar",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+        "is_correct": true
+      },
+      {
+        "option_text": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "উইলিয়াম কেরী",
+        "is_correct": false
+      },
+      {
+        "option_text": "রবীন্দ্রনাথ ঠাকুর",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'আনন্দমঠ' উপন্যাসের লেখক কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'আনন্দমঠ' বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের একটি বিখ্যাত উপন্যাস। এই উপন্যাসেই 'বন্দে মাতরম্' সংগীতটি রয়েছে যা পরবর্তীতে ভারতের জাতীয় সংগীত হয়।",
+    "tags": "bengali_literature,novel,bankim,anandamath",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+        "is_correct": true
+      },
+      {
+        "option_text": "তারাশঙ্কর বন্দ্যোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "শরৎচন্দ্র চট্টোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "আনন্দমোহন বাগচী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'বিদ্রোহী' কবিতা কোন কাব্যের অন্তর্গত?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বিদ্রোহী' কবিতা কাজী নজরুল ইসলামের 'অগ্নিবীণা' কাব্যগ্রন্থের অন্তর্গত। এটি বাংলা সাহিত্যের সবচেয়ে বিখ্যাত কবিতাগুলির একটি।",
+    "tags": "bengali_literature,poetry,nazrul,bidrohi",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "দোলনচাঁপা",
+        "is_correct": false
+      },
+      {
+        "option_text": "বিষের বাঁশী",
+        "is_correct": false
+      },
+      {
+        "option_text": "সাম্যবাদী",
+        "is_correct": false
+      },
+      {
+        "option_text": "অগ্নিবীণা",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "তাম্বুলখানা গ্রামে জন্মগ্রহণ করেন কোন কবি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "জসীমউদদীন তাম্বুলখানা গ্রামে জন্মগ্রহণ করেন। তিনি পল্লীকবি নামে পরিচিত এবং বাংলা লোকসাহিত্যের একজন শ্রেষ্ঠ কবি।",
+    "tags": "bengali_literature,poet,jasimuddin,birthplace",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "জসীমউদদীন",
+        "is_correct": true
+      },
+      {
+        "option_text": "ফররুখ আহমদ",
+        "is_correct": false
+      },
+      {
+        "option_text": "আবুল হাসান",
+        "is_correct": false
+      },
+      {
+        "option_text": "শহীদ কাদরী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'ছিন্নপত্রে'র অধিকাংশ পত্র কাকে উদ্দেশ্য করে লেখা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'ছিন্নপত্র' রবীন্দ্রনাথ ঠাকুরের পত্র সংকলন যার অধিকাংশ পত্র তার ভ্রাতুষ্পুত্রী ইন্দিরা দেবীকে উদ্দেশ্য করে লেখা। এই পত্রগুলি রবীন্দ্রনাথের জীবন ও সাহিত্য চিন্তার গুরুত্বপূর্ণ দলিল।",
+    "tags": "bengali_literature,letters,tagore,chhinnapatra",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ইন্দিরা দেবী",
+        "is_correct": true
+      },
+      {
+        "option_text": "কাদম্বরী দেবী",
+        "is_correct": false
+      },
+      {
+        "option_text": "মৃণালিনী দেবী",
+        "is_correct": false
+      },
+      {
+        "option_text": "মৈত্রেয়ী দেবী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মাইকেল মধুসূদন দত্তের 'বীরাঙ্গনা কাব্য' কোন ধরনের কাব্য?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বীরাঙ্গনা কাব্য' একটি পত্রকাব্য। এতে পৌরাণিক নারী চরিত্রদের কাল্পনিক পত্র সংকলিত হয়েছে। এটি বাংলা সাহিত্যের প্রথম সার্থক পত্রকাব্য।",
+    "tags": "bengali_literature,poetry,michael,birangana",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মহাকাব্য",
+        "is_correct": false
+      },
+      {
+        "option_text": "সনেট",
+        "is_correct": false
+      },
+      {
+        "option_text": "পত্রকাব্য",
+        "is_correct": true
+      },
+      {
+        "option_text": "গীতিকাব্য",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "আলাওলের 'তোহফা' কোন ধরনের কাব্য?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'তোহফা' আলাওলের একটি নীতিকাব্য। এতে নৈতিক উপদেশ ও জীবনদর্শন সম্পর্কিত বিষয়বস্তু রয়েছে। আলাওল মধ্যযুগের একজন বিশিষ্ট কবি।",
+    "tags": "bengali_literature,medieval,alaol,tohfa",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আত্মজীবনী",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রণয়কাব্য",
+        "is_correct": false
+      },
+      {
+        "option_text": "নীতিকাব্য",
+        "is_correct": true
+      },
+      {
+        "option_text": "জঙ্গনামা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "অশোক সৈয়দ কার ছদ্মনাম?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "অশোক সৈয়দ আবদুল মান্নান সৈয়দের ছদ্মনাম। তিনি একজন বিশিষ্ট কবি, সাহিত্য সমালোচক ও গবেষক।",
+    "tags": "bengali_literature,pseudonym,abdul_mannan",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আবদুল মান্নান সৈয়দ",
+        "is_correct": true
+      },
+      {
+        "option_text": "সৈয়দ আজিজুল হক",
+        "is_correct": false
+      },
+      {
+        "option_text": "আবু সয়ীদ আইয়ুব",
+        "is_correct": false
+      },
+      {
+        "option_text": "সৈয়দ শামসুল হক",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'পরাগলী মহাভারত' খ্যাত গ্রন্থের অনুবাদকের নাম কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "কবীন্দ্র পরমেশ্বর 'পরাগলী মহাভারত' এর অনুবাদক। এটি মধ্যযুগের বাংলা সাহিত্যের একটি গুরুত্বপূর্ণ অনুবাদ কর্ম।",
+    "tags": "bengali_literature,translation,mahabharata,medieval",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "সঞ্চয়",
+        "is_correct": false
+      },
+      {
+        "option_text": "কবীন্দ্র পরমেশ্বর",
+        "is_correct": true
+      },
+      {
+        "option_text": "শ্রীকর নন্দী",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাশীরাম দাস",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'বটতলার উপন্যাস' গ্রন্থের লেখকের নাম কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বটতলার উপন্যাস' রাজিয়া খানের একটি গবেষণা গ্রন্থ। এতে উনিশ শতকের বটতলার প্রকাশনা সম্পর্কে আলোচনা করা হয়েছে।",
+    "tags": "bengali_literature,research,battala,razia_khan",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "দিলারা হাশেম",
+        "is_correct": false
+      },
+      {
+        "option_text": "রাজিয়া খান",
+        "is_correct": true
+      },
+      {
+        "option_text": "রিজিয়া রহমান",
+        "is_correct": false
+      },
+      {
+        "option_text": "সেলিনা হোসেন",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "সাহিত্যে অলঙ্কার প্রধানত কত প্রকার?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "সাহিত্যে অলঙ্কার প্রধানত ২ প্রকার - শব্দালঙ্কার ও অর্থালঙ্কার। শব্দালঙ্কার শব্দের ধ্বনিগত সৌন্দর্য সৃষ্টি করে এবং অর্থালঙ্কার অর্থগত সৌন্দর্য সৃষ্টি করে।",
+    "tags": "bengali_literature,rhetoric,figure_of_speech",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "৬",
+        "is_correct": false
+      },
+      {
+        "option_text": "২",
+        "is_correct": true
+      },
+      {
+        "option_text": "৪",
+        "is_correct": false
+      },
+      {
+        "option_text": "৫",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'গাড়ি চলে না, চলে না, চলে না রে....' গানের গীতিকার কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "এই বিখ্যাত গানটির গীতিকার শাহ আবদুল করিম। তিনি একজন প্রখ্যাত বাউল সাধক ও গীতিকার।",
+    "tags": "bengali_literature,song,shah_abdul_karim,baul",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "সঞ্জীব চৌধুরী",
+        "is_correct": false
+      },
+      {
+        "option_text": "বাপ্পা মজুমদার",
+        "is_correct": false
+      },
+      {
+        "option_text": "শাহ আবদুল করিম",
+        "is_correct": true
+      },
+      {
+        "option_text": "দাশরথি রায়",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "অধ্যাপক আহমদ শরীফের মৃত্যু সন কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "অধ্যাপক আহমদ শরীফ ১৯৯৯ সালে মৃত্যুবরণ করেন। তিনি একজন বিশিষ্ট শিক্ষাবিদ, গবেষক ও প্রগতিশীল চিন্তাবিদ ছিলেন।",
+    "tags": "bengali_literature,scholar,ahmad_sharif,death",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৯৯৭",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯৯৮",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯৯৯",
+        "is_correct": true
+      },
+      {
+        "option_text": "২০০০",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'পূর্বাশা' পত্রিকার সম্পাদক ছিলেন-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "সঞ্জয় ভট্টাচার্য 'পূর্বাশা' পত্রিকার সম্পাদক ছিলেন। এটি একটি গুরুত্বপূর্ণ সাহিত্য পত্রিকা ছিল।",
+    "tags": "bengali_literature,magazine,purbasha,editor",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মুন্সী মেহেরুল্লা",
+        "is_correct": false
+      },
+      {
+        "option_text": "সঞ্জয় ভট্টাচার্য",
+        "is_correct": true
+      },
+      {
+        "option_text": "কামিনী রায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "মোজাম্মেল হক",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'পাহাড়তলী' গ্রামে জন্মগ্রহণ করেন-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "মুকুন্দরাম চক্রবর্তী 'পাহাড়তলী' গ্রামে জন্মগ্রহণ করেন। তিনি মধ্যযুগের একজন বিখ্যাত কবি এবং 'চণ্ডীমঙ্গল' কাব্যের রচয়িতা।",
+    "tags": "bengali_literature,medieval,mukundaram,birthplace",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মুকুন্দরাম চক্রবর্তী",
+        "is_correct": true
+      },
+      {
+        "option_text": "সৈয়দ শামসুল হক",
+        "is_correct": false
+      },
+      {
+        "option_text": "শামসুর রহমান",
+        "is_correct": false
+      },
+      {
+        "option_text": "সেলিম আল দীন",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "রবীন্দ্রনাথের 'সোনার তরী' কবিতা কোন ছন্দে রচিত?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'সোনার তরী' কবিতা মাত্রাবৃত্ত ছন্দে রচিত। এটি রবীন্দ্রনাথ ঠাকুরের একটি বিখ্যাত কবিতা যা 'সোনার তরী' কাব্যগ্রন্থের নাম কবিতা।",
+    "tags": "bengali_literature,poetry,tagore,prosody",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "স্বরবৃত্ত",
+        "is_correct": false
+      },
+      {
+        "option_text": "অক্ষরবৃত্ত",
+        "is_correct": false
+      },
+      {
+        "option_text": "মান্দাক্রান্তা",
+        "is_correct": false
+      },
+      {
+        "option_text": "মাত্রাবৃত্ত",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "নিচের কোনটি মীর মশাররফ হোসেনের জন্ম-মৃত্যু সাল?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "মীর মশাররফ হোসেন ১৮৪৭ সালে জন্মগ্রহণ করেন এবং ১৯১১ সালে মৃত্যুবরণ করেন। তিনি 'বিষাদ সিন্ধু' উপন্যাসের রচয়িতা।",
+    "tags": "bengali_literature,mir_mosharraf,birth_death",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৮৪৭-১৯১১",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৮৫২-১৯১২",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৮৫৭-১৯১১",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৮৪৭-১৯১২",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'কাঁঠালপাড়ায়' জন্মগ্রহণ করেন কোন লেখক?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "বঙ্কিমচন্দ্র চট্টোপাধ্যায় কাঁঠালপাড়ায় জন্মগ্রহণ করেন। এটি বর্তমান উত্তর ২৪ পরগনা জেলায় অবস্থিত।",
+    "tags": "bengali_literature,bankim,birthplace",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "শরৎচন্দ্র চট্টোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "সুভাষ মুখোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাজী ইমদাদুল হক",
+        "is_correct": false
+      },
+      {
+        "option_text": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা ভাষার ছন্দ প্রধানত কত প্রকার?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "বাংলা ভাষার ছন্দ প্রধানত ৩ প্রকার - স্বরবৃত্ত, মাত্রাবৃত্ত ও অক্ষরবৃত্ত। এই তিন প্রকার ছন্দই বাংলা কবিতায় ব্যবহৃত হয়।",
+    "tags": "bengali_literature,prosody,types",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "২ প্রকার",
+        "is_correct": false
+      },
+      {
+        "option_text": "৪ প্রকার",
+        "is_correct": false
+      },
+      {
+        "option_text": "৩ প্রকার",
+        "is_correct": true
+      },
+      {
+        "option_text": "৫ প্রকার",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'ঠাকুরমার ঝুলি' কী জাতীয় রচনার সংকলন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'ঠাকুরমার ঝুলি' দক্ষিণারঞ্জন মিত্র মজুমদার সংকলিত রূপকথার সংকলন। এটি বাংলা শিশুসাহিত্যের একটি অমূল্য সম্পদ।",
+    "tags": "bengali_literature,folklore,thakurmar_jhuli",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "রূপকথা",
+        "is_correct": true
+      },
+      {
+        "option_text": "ছোটগল্প",
+        "is_correct": false
+      },
+      {
+        "option_text": "গ্রাম্যগীতিকা",
+        "is_correct": false
+      },
+      {
+        "option_text": "রূপকথা-উপকথা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "\"সকালে উঠিয়া আমি মনে মনে বলি সারাদিন আমি যেন ভাল হয়ে চলি।\" এই চরণদ্বয়ের লেখক-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "এই বিখ্যাত শিশুতোষ কবিতাটি মদনমোহন তর্কালঙ্কারের লেখা। এটি বাংলা শিশুসাহিত্যের একটি জনপ্রিয় কবিতা।",
+    "tags": "bengali_literature,children_poetry,madanmohan",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "রবীন্দ্রনাথ ঠাকুর",
+        "is_correct": false
+      },
+      {
+        "option_text": "কুসুমকুমারী দাশ",
+        "is_correct": false
+      },
+      {
+        "option_text": "মদনমোহন তর্কালঙ্কার",
+        "is_correct": true
+      },
+      {
+        "option_text": "কৃষ্ণচন্দ্র মজুমদার",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কোন কবি নিজেকে বাঙালি বলে পরিচয় দিয়েছেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ভুসুকুপা চর্যাপদে নিজেকে বাঙালি বলে পরিচয় দিয়েছেন। তাঁর বিখ্যাত উক্তি 'আজি ভুসুকু বঙ্গালী ভইলী'।",
+    "tags": "bengali_literature,charyapada,bhusuku",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "গোবিন্দ দাস",
+        "is_correct": false
+      },
+      {
+        "option_text": "কায়কোবাদ",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাহ্নপা",
+        "is_correct": false
+      },
+      {
+        "option_text": "ভুসুকুপা",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "নিচের কোনটি শরৎচন্দ্র চট্টোপাধ্যায়ের ছদ্মনাম?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "শরৎচন্দ্র চট্টোপাধ্যায় 'অনিলাদেবী' ছদ্মনামে লিখতেন। তিনি এই নামে কিছু রচনা প্রকাশ করেছিলেন।",
+    "tags": "bengali_literature,pseudonym,sarat_chandra",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বীরবল",
+        "is_correct": false
+      },
+      {
+        "option_text": "ভিমরুল",
+        "is_correct": false
+      },
+      {
+        "option_text": "অনিলাদেবী",
+        "is_correct": true
+      },
+      {
+        "option_text": "যাযাবর",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা ভাষার আদি নিদর্শন চর্যাপদ আবিষ্কৃত হয় কত সালে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "চর্যাপদ ১৯০৭ সালে হরপ্রসাদ শাস্ত্রী কর্তৃক নেপালের রাজদরবারের গ্রন্থাগার থেকে আবিষ্কৃত হয়। এটি বাংলা ভাষার প্রাচীনতম নিদর্শন।",
+    "tags": "bengali_literature,charyapada,discovery",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "২০০৭",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯০৭",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৯০৯",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯১৬",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা সাহিত্যের আদি কবি কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "লুইপা বাংলা সাহিত্যের আদি কবি। তিনি চর্যাপদের প্রথম পদের রচয়িতা এবং চর্যাকারদের মধ্যে প্রাচীনতম।",
+    "tags": "bengali_literature,charyapada,luipa",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কাহ্নপা",
+        "is_correct": false
+      },
+      {
+        "option_text": "ঢেণ্ডনপা",
+        "is_correct": false
+      },
+      {
+        "option_text": "লুইপা",
+        "is_correct": true
+      },
+      {
+        "option_text": "ভুসুকুপা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা ভাষায় প্রথম ব্যাকরণ রচনা করেন কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "রাজা রামমোহন রায় বাংলা ভাষায় প্রথম ব্যাকরণ রচনা করেন। তাঁর 'গৌড়ীয় ব্যাকরণ' (১৮৩৩) বাংলা ভাষায় রচিত প্রথম ব্যাকরণ গ্রন্থ।",
+    "tags": "bengali_language,grammar,raja_rammohan",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "অক্ষয় দত্ত",
+        "is_correct": false
+      },
+      {
+        "option_text": "মার্সম্যান",
+        "is_correct": false
+      },
+      {
+        "option_text": "ব্রাসি হ্যালহেড",
+        "is_correct": false
+      },
+      {
+        "option_text": "রাজা রামমোহন",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "ফররুখ আহমদের শ্রেষ্ঠ কাব্যগ্রন্থের নাম কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'সাত সাগরের মাঝি' ফররুখ আহমদের শ্রেষ্ঠ কাব্যগ্রন্থ। এটি ১৯৪৪ সালে প্রকাশিত হয় এবং এতে ইসলামী ভাবধারা ও রোমান্টিক কল্পনার সমন্বয় ঘটেছে।",
+    "tags": "bengali_literature,poetry,farrukh_ahmad",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "সাত সাগরের মাঝি",
+        "is_correct": true
+      },
+      {
+        "option_text": "পাখির বাসা",
+        "is_correct": false
+      },
+      {
+        "option_text": "হাতেমতাই",
+        "is_correct": false
+      },
+      {
+        "option_text": "নৌফেল ও হাতেম",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "প্রাচীনতম বাঙালি মুসলমান কবি কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "শাহ মুহম্মদ সগীর প্রাচীনতম বাঙালি মুসলমান কবি। তিনি পঞ্চদশ শতাব্দীতে 'ইউসুফ-জুলেখা' কাব্য রচনা করেন।",
+    "tags": "bengali_literature,muslim_poet,shah_muhammad_sagir",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আলাওল",
+        "is_correct": false
+      },
+      {
+        "option_text": "সৈয়দ সুলতান",
+        "is_correct": false
+      },
+      {
+        "option_text": "মুহম্মদ খান",
+        "is_correct": false
+      },
+      {
+        "option_text": "শাহ মুহম্মদ সগীর",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'চাচা কাহিনীর' লেখক কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'চাচা কাহিনী' সৈয়দ মুজতবা আলীর একটি বিখ্যাত ভ্রমণকাহিনী। এতে তাঁর কাবুল অবস্থানকালীন অভিজ্ঞতা বর্ণিত হয়েছে।",
+    "tags": "bengali_literature,travel_writing,syed_mujtaba_ali",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "সৈয়দ শামসুল হক",
+        "is_correct": false
+      },
+      {
+        "option_text": "শওকত ওসমান",
+        "is_correct": false
+      },
+      {
+        "option_text": "সৈয়দ মুজতবা আলী",
+        "is_correct": true
+      },
+      {
+        "option_text": "ফররুখ আহমদ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মুসলমান নারী জাগরণের কবি-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "বেগম রোকেয়াকে মুসলমান নারী জাগরণের অগ্রদূত বলা হয়। তিনি নারী শিক্ষা ও নারী মুক্তি আন্দোলনের পথিকৃৎ।",
+    "tags": "bengali_literature,women_writer,begum_rokeya",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ফজিলাতুন্নেছা",
+        "is_correct": false
+      },
+      {
+        "option_text": "ফয়জুন্নেছা",
+        "is_correct": false
+      },
+      {
+        "option_text": "বেগম রোকেয়া",
+        "is_correct": true
+      },
+      {
+        "option_text": "সামসুন্নাহার",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'শ্রীকৃষ্ণকীর্তন' এর রচয়িতা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'শ্রীকৃষ্ণকীর্তন' বড়ু চণ্ডীদাসের রচনা। এটি মধ্যযুগের বাংলা সাহিত্যের একটি গুরুত্বপূর্ণ কাব্য যা ১৯০৯ সালে আবিষ্কৃত হয়।",
+    "tags": "bengali_literature,medieval,srikrishnakirtan,boru_chandidas",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "জ্ঞানদাস",
+        "is_correct": false
+      },
+      {
+        "option_text": "দীন চণ্ডীদাস",
+        "is_correct": false
+      },
+      {
+        "option_text": "বড়ু চণ্ডীদাস",
+        "is_correct": true
+      },
+      {
+        "option_text": "দীনহীন চণ্ডীদাস",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কবি আলাওলের জন্মস্থান কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "কবি আলাওল ১৬০৭ সালে চট্টগ্রামের জোবরা গ্রামে জন্মগ্রহণ করেন। তিনি মধ্যযুগের বাংলা সাহিত্যের একজন বিশিষ্ট কবি ছিলেন।",
+    "tags": "bengali_literature,medieval_period,poet",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ফরিদপুরের সুরেশ্বর",
+        "is_correct": false
+      },
+      {
+        "option_text": "চট্টগ্রামের জোবরা",
+        "is_correct": true
+      },
+      {
+        "option_text": "বার্মার আরাকান",
+        "is_correct": false
+      },
+      {
+        "option_text": "চট্টগ্রামের পটিয়া",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'অনল প্রবাহ' রচনা করেন-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "সৈয়দ ইসমাইল হোসেন সিরাজী 'অনল প্রবাহ' উপন্যাসটি রচনা করেন। এটি তাঁর একটি বিখ্যাত ঐতিহাসিক উপন্যাস।",
+    "tags": "bengali_literature,novel,modern_period",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "সৈয়দ ইসমাইল হোসেন সিরাজী",
+        "is_correct": true
+      },
+      {
+        "option_text": "মোজাম্মেল হক",
+        "is_correct": false
+      },
+      {
+        "option_text": "এয়াকুব আলী চৌধুরী",
+        "is_correct": false
+      },
+      {
+        "option_text": "মুনিরুজ্জামান ইসলামাবাদি",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'অগ্নিবীণা' কাব্যের প্রথম কবিতা কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "কাজী নজরুল ইসলামের 'অগ্নিবীণা' কাব্যগ্রন্থের প্রথম কবিতা 'প্রলয়োল্লাস'। যদিও 'বিদ্রোহী' কবিতাটি সবচেয়ে বিখ্যাত, এটি প্রথম কবিতা নয়।",
+    "tags": "bengali_literature,poetry,nazrul",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ধূমকেতু",
+        "is_correct": false
+      },
+      {
+        "option_text": "বিদ্রোহী",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রলয়োল্লাস",
+        "is_correct": true
+      },
+      {
+        "option_text": "অগ্রপথিক",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা সাহিত্যে কথ্যরীতির প্রচলনে কোন পত্রিকার অবদান বেশি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "প্রমথ চৌধুরী সম্পাদিত 'সবুজপত্র' পত্রিকা বাংলা সাহিত্যে চলিত ভাষা বা কথ্যরীতির প্রচলনে গুরুত্বপূর্ণ ভূমিকা পালন করে।",
+    "tags": "bengali_literature,magazine,language_movement",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কল্লোল",
+        "is_correct": false
+      },
+      {
+        "option_text": "সবুজপত্র",
+        "is_correct": true
+      },
+      {
+        "option_text": "বঙ্গদর্শন",
+        "is_correct": false
+      },
+      {
+        "option_text": "কালিকলম",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'একাত্তরের চিঠি' - কোন জাতীয় রচনা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'একাত্তরের চিঠি' মূলত ১৯৭১ সালের মুক্তিযুদ্ধের সময় লেখা চিঠিপত্রের সংকলন। এতে মুক্তিযোদ্ধাদের পরিবারের সাথে আদান-প্রদান করা চিঠি সংকলিত হয়েছে।",
+    "tags": "bengali_literature,liberation_war,letters",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মুক্তিযুদ্ধের বিবরণ",
+        "is_correct": false
+      },
+      {
+        "option_text": "মুক্তিযুদ্ধভিত্তিক উপন্যাস",
+        "is_correct": false
+      },
+      {
+        "option_text": "মুক্তিযোদ্ধাদের পত্র সংকলন",
+        "is_correct": true
+      },
+      {
+        "option_text": "ভিন্নধর্মী ডায়েরি",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা একাডেমি কোন বছর প্রতিষ্ঠিত হয়?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "বাংলা একাডেমি ১৯৫৫ সালের ৩ ডিসেম্বর প্রতিষ্ঠিত হয়। এটি বাংলা ভাষা ও সাহিত্যের উন্নয়নে কাজ করে।",
+    "tags": "bengali_literature,institution,history",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৯৫৫ খ্রিঃ",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৩৫৫ খ্রিঃ",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯৫২ খ্রিঃ",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৩৫২ খ্রিঃ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'সনেট' কবিতার প্রবর্তক কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "মাইকেল মধুসূদন দত্ত বাংলা সাহিত্যে সনেট কবিতার প্রবর্তক। তিনি ইতালীয় সনেটের আদলে বাংলায় সনেট রচনা করেন।",
+    "tags": "bengali_literature,poetry,sonnet",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "দ্বিজেন্দ্র লাল রায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "রজনীকান্ত সেন",
+        "is_correct": false
+      },
+      {
+        "option_text": "মাইকেল মধুসূদন দত্ত",
+        "is_correct": true
+      },
+      {
+        "option_text": "অতুলপ্রসাদ সেন",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'আব্দুল্লাহ' উপন্যাসের রচয়িতা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "কাজী ইমদাদুল হক 'আব্দুল্লাহ' উপন্যাসটি রচনা করেন। এটি একটি সামাজিক উপন্যাস যা মুসলিম সমাজের চিত্র তুলে ধরে।",
+    "tags": "bengali_literature,novel,muslim_literature",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মোহাম্মদ নজীবর রহমান",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাজী ইমদাদুল হক",
+        "is_correct": true
+      },
+      {
+        "option_text": "শেখ ফজলুল করিম",
+        "is_correct": false
+      },
+      {
+        "option_text": "মমতাজউদ্দিন আহমেদ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বঙ্কিমচন্দ্রের প্রথম উপন্যাসের নাম-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের প্রথম উপন্যাস 'দুর্গেশনন্দিনী' (১৮৬৫)। এটি বাংলা সাহিত্যের প্রথম সার্থক উপন্যাস হিসেবে বিবেচিত।",
+    "tags": "bengali_literature,novel,bankim",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "দুর্গেশনন্দিনী",
+        "is_correct": true
+      },
+      {
+        "option_text": "কপালকুণ্ডলা",
+        "is_correct": false
+      },
+      {
+        "option_text": "কৃষ্ণকান্তের উইল",
+        "is_correct": false
+      },
+      {
+        "option_text": "রজনী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "চর্যাপদ আবিষ্কৃত হয় কোথা থেকে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "হরপ্রসাদ শাস্ত্রী ১৯০৭ সালে নেপালের রাজগ্রন্থশালা থেকে চর্যাপদ আবিষ্কার করেন। এটি বাংলা ভাষার প্রাচীনতম নিদর্শন।",
+    "tags": "bengali_literature,ancient_literature,charyapada",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বাঁকুড়ার এক গৃহস্থের গোয়াল ঘর থেকে",
+        "is_correct": false
+      },
+      {
+        "option_text": "আরাকান রাজগ্রন্থাগার থেকে",
+        "is_correct": false
+      },
+      {
+        "option_text": "নেপালের রাজগ্রন্থশালা থেকে",
+        "is_correct": true
+      },
+      {
+        "option_text": "সুদূর চীন দেশ থেকে",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মঙ্গলযুগের সর্বশেষ কবির নাম কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ভারতচন্দ্র রায়গুণাকর মঙ্গলকাব্য যুগের সর্বশেষ এবং শ্রেষ্ঠ কবি। তাঁর 'অন্নদামঙ্গল' কাব্য মঙ্গলকাব্যের শ্রেষ্ঠ নিদর্শন।",
+    "tags": "bengali_literature,medieval_period,mangalkavya",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বিজয় গুপ্ত",
+        "is_correct": false
+      },
+      {
+        "option_text": "ভারতচন্দ্র রায়গুণাকর",
+        "is_correct": true
+      },
+      {
+        "option_text": "মুকুন্দরাম চক্রবর্তী",
+        "is_correct": false
+      },
+      {
+        "option_text": "কানাহরি দত্ত",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বিদ্যাপতি কোথাকার কবি ছিলেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "বিদ্যাপতি মিথিলার কবি ছিলেন। তিনি মৈথিলী ভাষায় রাধাকৃষ্ণের প্রেম বিষয়ক পদাবলী রচনা করেন।",
+    "tags": "bengali_literature,medieval_period,padavali",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "নবদ্বীপের",
+        "is_correct": false
+      },
+      {
+        "option_text": "মিথিলার",
+        "is_correct": true
+      },
+      {
+        "option_text": "বৃন্দাবনের",
+        "is_correct": false
+      },
+      {
+        "option_text": "বর্ধমানের",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "শ্রীকৃষ্ণকীর্তন কাব্যের বড়ায়ি কী ধরনের চরিত্র?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "শ্রীকৃষ্ণকীর্তন কাব্যে বড়ায়ি রাধা ও কৃষ্ণের প্রেমের দূতী হিসেবে কাজ করে। সে তাদের মিলনে সহায়তা করে।",
+    "tags": "bengali_literature,medieval_period,character",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "শ্রী রাধার ননদিনী",
+        "is_correct": false
+      },
+      {
+        "option_text": "শ্রী রাধার শাশুড়ি",
+        "is_correct": false
+      },
+      {
+        "option_text": "রাধাকৃষ্ণের প্রেমের দূতী",
+        "is_correct": true
+      },
+      {
+        "option_text": "জনৈক গোপবালা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "লোকসাহিত্য কাকে বলে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "লোকসাহিত্য হলো লোকমুখে প্রচলিত সাহিত্য যা মৌখিক ঐতিহ্যের মাধ্যমে প্রজন্ম থেকে প্রজন্মে স্থানান্তরিত হয়। এতে গান, কাহিনী, ছড়া, প্রবাদ ইত্যাদি অন্তর্ভুক্ত।",
+    "tags": "bengali_literature,folk_literature,definition",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "গ্রামীণ নরনারীর প্রণয়সংবলিত উপাখ্যানকে",
+        "is_correct": false
+      },
+      {
+        "option_text": "লোক সাধারণের কল্যাণে দেবতার স্তুতিমূলক রচনাকে",
+        "is_correct": false
+      },
+      {
+        "option_text": "লোকের মুখে মুখে প্রচলিত কাহিনী, গান, ছড়া ইত্যাদিকে",
+        "is_correct": true
+      },
+      {
+        "option_text": "গ্রামের অশিক্ষিত ও অখ্যাত লোকের সৃষ্ট রচনাকে",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা সাহিত্যে কখন গদ্যের সূচনা হয়?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "বাংলা সাহিত্যে গদ্যের সূচনা হয় উনিশ শতকে। ফোর্ট উইলিয়াম কলেজের পণ্ডিতদের প্রচেষ্টায় এবং রামমোহন রায়ের হাত ধরে বাংলা গদ্য বিকশিত হয়।",
+    "tags": "bengali_literature,prose,history",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "নবম শতকে",
+        "is_correct": false
+      },
+      {
+        "option_text": "ত্রয়োদশ শতকে",
+        "is_correct": false
+      },
+      {
+        "option_text": "ষোড়শ শতকে",
+        "is_correct": false
+      },
+      {
+        "option_text": "উনিশ শতকে",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা ভাষার প্রথম সাময়িকপত্র কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'দিগদর্শন' বাংলা ভাষার প্রথম সাময়িকপত্র। এটি ১৮১৮ সালে শ্রীরামপুর মিশন থেকে প্রকাশিত হয়।",
+    "tags": "bengali_literature,magazine,history",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "দিগদর্শন",
+        "is_correct": true
+      },
+      {
+        "option_text": "সংবাদ প্রভাকর",
+        "is_correct": false
+      },
+      {
+        "option_text": "তত্ত্ববোধিনী",
+        "is_correct": false
+      },
+      {
+        "option_text": "বঙ্গদর্শন",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "ইয়ংবেঙ্গল কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ইয়ংবেঙ্গল ছিল ইংরেজি শিক্ষায় শিক্ষিত বাঙালি যুবকদের একটি দল যারা পাশ্চাত্য ভাবধারায় প্রভাবিত ছিল। হেনরি ডিরোজিও ছিলেন এই আন্দোলনের নেতা।",
+    "tags": "bengali_literature,movement,history",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বাংলাভাষা শিক্ষার্থী ইংরেজ",
+        "is_correct": false
+      },
+      {
+        "option_text": "ইংরেজি ভাবধারাপুষ্ট বাঙালি যুবক",
+        "is_correct": true
+      },
+      {
+        "option_text": "একটি সাহিত্যিক গোষ্ঠীর নাম",
+        "is_correct": false
+      },
+      {
+        "option_text": "একটি সাময়িক পত্রের নাম",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "দীনবন্ধু মিত্রের প্রহসন কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বিয়ে পাগলা বুড়ো' দীনবন্ধু মিত্রের একটি বিখ্যাত প্রহসন। এতে তৎকালীন সমাজের বৃদ্ধ বিবাহের সমস্যা তুলে ধরা হয়েছে।",
+    "tags": "bengali_literature,drama,comedy",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বুড়ো সালিকের ঘাড়ে রোঁ",
+        "is_correct": false
+      },
+      {
+        "option_text": "বিয়ে পাগলা বুড়ো",
+        "is_correct": true
+      },
+      {
+        "option_text": "কিঞ্চিত জলযোগ",
+        "is_correct": false
+      },
+      {
+        "option_text": "কল্কি অবতার",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মীর মশাররফ হোসেনের নাটক কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বেহুলা গীতাভিনয়' মীর মশাররফ হোসেনের একটি নাটক। তিনি মূলত উপন্যাসের জন্য বিখ্যাত হলেও নাটকও রচনা করেছেন।",
+    "tags": "bengali_literature,drama,muslim_writer",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "নটির পূজা",
+        "is_correct": false
+      },
+      {
+        "option_text": "বেহুলা গীতাভিনয়",
+        "is_correct": true
+      },
+      {
+        "option_text": "নবীন তপস্বিনী",
+        "is_correct": false
+      },
+      {
+        "option_text": "কৃষ্ণকুমারী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কলকাতায় প্রথম রঙ্গমঞ্চ তৈরি হয় কত সালে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "কলকাতায় প্রথম রঙ্গমঞ্চ তৈরি হয় ১৭৫৩ সালে। এটি ছিল বাংলা নাট্যচর্চার ইতিহাসে একটি গুরুত্বপূর্ণ মাইলফলক।",
+    "tags": "bengali_literature,theatre,history",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৮১৭ সালে",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৮৩২ সালে",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৮৫২ সালে",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৭৫৩ সালে",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "রবীন্দ্রনাথ ঠাকুরের অতিপ্রাকৃত গল্প কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'ক্ষুধিত পাষাণ' রবীন্দ্রনাথ ঠাকুরের একটি বিখ্যাত অতিপ্রাকৃত গল্প। এতে একটি পুরনো প্রাসাদের রহস্যময় কাহিনী বর্ণিত হয়েছে।",
+    "tags": "bengali_literature,short_story,tagore",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "একরাত্রি",
+        "is_correct": false
+      },
+      {
+        "option_text": "নষ্টনীড়",
+        "is_correct": false
+      },
+      {
+        "option_text": "ক্ষুধিত পাষাণ",
+        "is_correct": true
+      },
+      {
+        "option_text": "মধ্যবর্তিনী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা সাহিত্যের প্রথম মুসলিম ঔপন্যাসিকের নাম কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "মীর মশাররফ হোসেন বাংলা সাহিত্যের প্রথম মুসলিম ঔপন্যাসিক। তাঁর 'বিষাদ সিন্ধু' একটি কালজয়ী উপন্যাস।",
+    "tags": "bengali_literature,novel,muslim_writer",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মোতাহের হোসেন",
+        "is_correct": false
+      },
+      {
+        "option_text": "ইসমাইল হোসেন সিরাজী",
+        "is_correct": false
+      },
+      {
+        "option_text": "মীর মশাররফ হোসেন",
+        "is_correct": true
+      },
+      {
+        "option_text": "ফররুখ আহমদ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "নজরুল ইসলামের সম্পাদিত পত্রিকা কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "কাজী নজরুল ইসলাম 'ধূমকেতু' পত্রিকা সম্পাদনা করেন। এটি একটি সাপ্তাহিক পত্রিকা ছিল যা ব্রিটিশ বিরোধী লেখার জন্য বিখ্যাত ছিল।",
+    "tags": "bengali_literature,magazine,nazrul",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মাহেনও",
+        "is_correct": false
+      },
+      {
+        "option_text": "সওগাত",
+        "is_correct": false
+      },
+      {
+        "option_text": "ধূমকেতু",
+        "is_correct": true
+      },
+      {
+        "option_text": "কালিকলম",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "জীবনানন্দ দাশের প্রবন্ধ গ্রন্থ কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'কবিতার কথা' জীবনানন্দ দাশের একমাত্র প্রবন্ধ গ্রন্থ। এতে কবিতা সম্পর্কে তাঁর চিন্তাভাবনা প্রকাশিত হয়েছে।",
+    "tags": "bengali_literature,essay,jibanananda",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "ধূসর পাণ্ডুলিপি",
+        "is_correct": false
+      },
+      {
+        "option_text": "কবিতার কথা",
+        "is_correct": true
+      },
+      {
+        "option_text": "ঝরা পালক",
+        "is_correct": false
+      },
+      {
+        "option_text": "দুর্দিনের যাত্রী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'সাত সাগরের মাঝি' কাব্যগ্রন্থের রচয়িতা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ফররুখ আহমদ 'সাত সাগরের মাঝি' কাব্যগ্রন্থের রচয়িতা। এটি তাঁর প্রথম এবং সবচেয়ে বিখ্যাত কাব্যগ্রন্থ।",
+    "tags": "bengali_literature,poetry,farrukh",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কাজী নজরুল ইসলাম",
+        "is_correct": false
+      },
+      {
+        "option_text": "ফররুখ আহমদ",
+        "is_correct": true
+      },
+      {
+        "option_text": "আব্দুল কাদির",
+        "is_correct": false
+      },
+      {
+        "option_text": "বন্দে আলী মিয়া",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলাদেশের ভাষা আন্দোলনভিত্তিক উপন্যাস কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'আরেক ফাল্গুন' জহির রায়হানের ভাষা আন্দোলনভিত্তিক উপন্যাস। এতে ১৯৫২ সালের ভাষা আন্দোলনের ঘটনা বর্ণিত হয়েছে।",
+    "tags": "bengali_literature,novel,language_movement",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "অগ্নিসাক্ষী",
+        "is_correct": false
+      },
+      {
+        "option_text": "চিলেকোঠার সেপাই",
+        "is_correct": false
+      },
+      {
+        "option_text": "আরেক ফাল্গুন",
+        "is_correct": true
+      },
+      {
+        "option_text": "অনেক সূর্যের আশা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মুক্তিযুদ্ধভিত্তিক উপন্যাস কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'জাহান্নাম হইতে বিদায়' শওকত ওসমানের মুক্তিযুদ্ধভিত্তিক উপন্যাস। এতে ১৯৭১ সালের মুক্তিযুদ্ধের বাস্তব চিত্র ফুটে উঠেছে।",
+    "tags": "bengali_literature,novel,liberation_war",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "শঙ্খনীল কারাগার",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাঁটাতারে প্রজাপতি",
+        "is_correct": false
+      },
+      {
+        "option_text": "জাহান্নাম হতে বিদায়",
+        "is_correct": true
+      },
+      {
+        "option_text": "আর্তনাদ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "শওকত ওসমান কোন উপন্যাসের জন্য আদমজী পুরস্কার লাভ করেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "শওকত ওসমান 'ক্রীতদাসের হাসি' উপন্যাসের জন্য আদমজী পুরস্কার লাভ করেন। এটি তাঁর একটি উল্লেখযোগ্য সামাজিক উপন্যাস।",
+    "tags": "bengali_literature,novel,award",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বনী আদম",
+        "is_correct": false
+      },
+      {
+        "option_text": "জননী",
+        "is_correct": false
+      },
+      {
+        "option_text": "চৌরসন্ধি",
+        "is_correct": false
+      },
+      {
+        "option_text": "ক্রীতদাসের হাসি",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "কোনটি উপন্যাস?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'কন্যা কুমারী' একটি উপন্যাস। অন্যগুলো হলো: 'নতুন চাঁদ' (কাব্যগ্রন্থ), 'গড্ডলিকা' (প্রবন্ধ), 'নেমেসিস' (নাটক)।",
+    "tags": "bengali_literature,novel,identification",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "নতুন চাঁদ",
+        "is_correct": false
+      },
+      {
+        "option_text": "কন্যা কুমারী",
+        "is_correct": true
+      },
+      {
+        "option_text": "গড্ডলিকা",
+        "is_correct": false
+      },
+      {
+        "option_text": "নেমেসিস",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "লৌকিক কাহিনীর প্রথম রচয়িতা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "দৌলত কাজী লৌকিক কাহিনীর প্রথম রচয়িতা। তিনি 'সতীময়না ও লোরচন্দ্রানী' কাব্য রচনা করেন।",
+    "tags": "bengali_literature,folk_tale,medieval_period",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আলাওল",
+        "is_correct": false
+      },
+      {
+        "option_text": "কোরেশী মাগন ঠাকুর",
+        "is_correct": false
+      },
+      {
+        "option_text": "দৌলত কাজী",
+        "is_correct": true
+      },
+      {
+        "option_text": "সৈয়দ সুলতান",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "সাপ্তাহিক 'সুধাকর' -এর সম্পাদক কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "শেখ আব্দুর রহিম সাপ্তাহিক 'সুধাকর' পত্রিকার সম্পাদক ছিলেন। এটি একটি গুরুত্বপূর্ণ সাময়িকপত্র ছিল।",
+    "tags": "bengali_literature,magazine,editor",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মুন্সি মোহাম্মদ রিয়াজউদ্দিন আহমদ",
+        "is_correct": false
+      },
+      {
+        "option_text": "মুন্সি মোহাম্মদ মেহের উল্লাহ",
+        "is_correct": false
+      },
+      {
+        "option_text": "শেখ আব্দুর রহিম",
+        "is_correct": true
+      },
+      {
+        "option_text": "ইসমাইল হোসেন সিরাজী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "মাসিক মোহাম্মদী কোন সালে প্রকাশিত হয়?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "মাসিক মোহাম্মদী ১৯২৭ সালে প্রকাশিত হয়। এটি মুসলিম সাহিত্য ও সংস্কৃতির একটি গুরুত্বপূর্ণ পত্রিকা ছিল।",
+    "tags": "bengali_literature,magazine,history",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৯২৬",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯২৭",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৯২৮",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯২৯",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কোন পত্রিকাটি ১৯২৩ সালে প্রকাশিত হয়?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'কল্লোল' পত্রিকা ১৯২৩ সালে প্রকাশিত হয়। এটি আধুনিক বাংলা সাহিত্যের বিকাশে গুরুত্বপূর্ণ ভূমিকা পালন করে।",
+    "tags": "bengali_literature,magazine,modern_period",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "কালিকলম",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রগতি",
+        "is_correct": false
+      },
+      {
+        "option_text": "কল্লোল",
+        "is_correct": true
+      },
+      {
+        "option_text": "সবুজপত্র",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "ঢাকা থেকে প্রকাশিত হয় কোন পত্রিকাটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'ক্রান্তি' পত্রিকাটি ঢাকা থেকে প্রকাশিত হয়। এটি পূর্ব বাংলার সাহিত্য চর্চায় গুরুত্বপূর্ণ ভূমিকা পালন করে।",
+    "tags": "bengali_literature,magazine,dhaka",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "অরণি",
+        "is_correct": false
+      },
+      {
+        "option_text": "পরিচয়",
+        "is_correct": false
+      },
+      {
+        "option_text": "নবশক্তি",
+        "is_correct": false
+      },
+      {
+        "option_text": "ক্রান্তি",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'শিশুরাজ্যে এই মেয়েটি একটি ছোটখাট বর্গির উপদ্রব বলিলেই হয়।' - রবীন্দ্রনাথ ঠাকুরের কোন গল্পের সংলাপ?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "এই সংলাপটি রবীন্দ্রনাথ ঠাকুরের 'সমাপ্তি' গল্পের। গল্পে মৃন্ময়ী নামক চঞ্চল মেয়েটির বর্ণনায় এই কথা বলা হয়েছে।",
+    "tags": "bengali_literature,short_story,tagore",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "একরাত্রি",
+        "is_correct": false
+      },
+      {
+        "option_text": "শুভা",
+        "is_correct": false
+      },
+      {
+        "option_text": "সমাপ্তি",
+        "is_correct": true
+      },
+      {
+        "option_text": "পোস্টমাস্টার",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা সাহিত্যের প্রথম ইতিহাস গ্রন্থ কোনটি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "দীনেশচন্দ্র সেনের 'বঙ্গভাষা ও সাহিত্য' বাংলা সাহিত্যের প্রথম ইতিহাস গ্রন্থ। এটি ১৮৯৬ সালে প্রকাশিত হয়।",
+    "tags": "bengali_literature,history,book",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বাঙ্গালা সাহিত্যের ইতিহাস",
+        "is_correct": false
+      },
+      {
+        "option_text": "বঙ্গভাষা ও সাহিত্য",
+        "is_correct": true
+      },
+      {
+        "option_text": "বাংলা সাহিত্যের কথা",
+        "is_correct": false
+      },
+      {
+        "option_text": "বাংলা সাহিত্যের রূপরেখা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কত সালে শরৎচন্দ্র চট্টোপাধ্যায় কলকাতা বিশ্ববিদ্যালয়ের 'জগত্তারিণী' পদক লাভ করেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "শরৎচন্দ্র চট্টোপাধ্যায় ১৯২৩ সালে কলকাতা বিশ্ববিদ্যালয়ের 'জগত্তারিণী' স্বর্ণপদক লাভ করেন সাহিত্যে অবদানের জন্য।",
+    "tags": "bengali_literature,award,sharatchandra",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৯১৬",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯২৩",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৯৩৩",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৯০৩",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "রাজা রামমোহন রচিত বাংলা ব্যাকরণের নাম কী?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "রাজা রামমোহন রায় 'গৌড়ীয় ব্যাকরণ' রচনা করেন। এটি বাংলা ভাষার একটি গুরুত্বপূর্ণ ব্যাকরণ গ্রন্থ।",
+    "tags": "bengali_literature,grammar,rammohan",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মাগধীয় ব্যাকরণ",
+        "is_correct": false
+      },
+      {
+        "option_text": "গৌড়ীয় ব্যাকরণ",
+        "is_correct": true
+      },
+      {
+        "option_text": "মাতৃভাষা ব্যাকরণ",
+        "is_correct": false
+      },
+      {
+        "option_text": "ভাষা ও ব্যাকরণ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বাংলা মৌলিক নাটকের যাত্রা শুরু হয় কোন নাট্যকারের হাতে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "রামনারায়ণ তর্করত্নের হাতে বাংলা মৌলিক নাটকের যাত্রা শুরু হয়। তাঁর 'কুলীনকুল সর্বস্ব' (১৮৫৪) প্রথম মৌলিক বাংলা নাটক।",
+    "tags": "bengali_literature,drama,history",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মধুসূদন দত্ত",
+        "is_correct": false
+      },
+      {
+        "option_text": "দীনবন্ধু মিত্র",
+        "is_correct": false
+      },
+      {
+        "option_text": "জ্যোতিরিন্দ্রনাথ ঠাকুর",
+        "is_correct": false
+      },
+      {
+        "option_text": "রামনারায়ণ তর্করত্ন",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'পাখি সব করে রব রাতি পোহাইল' পঙক্তির রচয়িতা-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "মদনমোহন তর্কালঙ্কার এই বিখ্যাত পঙক্তিটির রচয়িতা। এটি 'শিশু শিক্ষা' গ্রন্থের একটি কবিতার অংশ।",
+    "tags": "bengali_literature,poetry,famous_line",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "রামনারায়ণ তর্করত্ন",
+        "is_correct": false
+      },
+      {
+        "option_text": "বিহারীলাল চক্রবর্তী",
+        "is_correct": false
+      },
+      {
+        "option_text": "কৃষ্ণচন্দ্র মজুমদার",
+        "is_correct": false
+      },
+      {
+        "option_text": "মদনমোহন তর্কালঙ্কার",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_text": "'আমি কিংবদন্তীর কথা বলছি' এর রচয়িতা কে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "আবু জাফর ওবায়দুল্লাহ 'আমি কিংবদন্তীর কথা বলছি' কবিতাটির রচয়িতা। এটি বাংলাদেশের একটি বিখ্যাত আধুনিক কবিতা।",
+    "tags": "bengali_literature,poetry,bangladesh",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "সিকানদার আবু জাফর",
+        "is_correct": false
+      },
+      {
+        "option_text": "আবু জাফর ওবায়দুল্লাহ",
+        "is_correct": true
+      },
+      {
+        "option_text": "ফররুখ আহমদ",
+        "is_correct": false
+      },
+      {
+        "option_text": "আহসান হাবীব",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'জীবনে জ্যাঠামি ও সাহিত্যে ন্যাকামি' সহ্য করতে পারতেন না-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "প্রমথ চৌধুরী 'জীবনে জ্যাঠামি ও সাহিত্যে ন্যাকামি' সহ্য করতে পারতেন না। তিনি চলিত ভাষার প্রবক্তা ছিলেন।",
+    "tags": "bengali_literature,writer,quote",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+        "is_correct": false
+      },
+      {
+        "option_text": "সৈয়দ মুজতবা আলী",
+        "is_correct": false
+      },
+      {
+        "option_text": "প্রমথ চৌধুরী",
+        "is_correct": true
+      },
+      {
+        "option_text": "প্রমথনাথ বিশী",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "ফোর্ট উইলিয়াম কলেজে বাংলা বিভাগ খোলা হয় কত সালে?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ফোর্ট উইলিয়াম কলেজে বাংলা বিভাগ খোলা হয় ১৮০১ সালে। এটি বাংলা গদ্য সাহিত্যের বিকাশে গুরুত্বপূর্ণ ভূমিকা পালন করে।",
+    "tags": "bengali_literature,institution,history",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "১৮০০ সালে",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৮০১ সালে",
+        "is_correct": true
+      },
+      {
+        "option_text": "১৮০২ সালে",
+        "is_correct": false
+      },
+      {
+        "option_text": "১৮০৪ সালে",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'উদাসীন পথিকের মনের কথা' কোন জাতীয় রচনা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'উদাসীন পথিকের মনের কথা' মীর মশাররফ হোসেনের একটি আত্মজৈবনিক উপন্যাস। এতে তাঁর জীবনের বিভিন্ন অভিজ্ঞতা বর্ণিত হয়েছে।",
+    "tags": "bengali_literature,novel,autobiography",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "নাটক",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাব্য",
+        "is_correct": false
+      },
+      {
+        "option_text": "আত্মজৈবনিক উপন্যাস",
+        "is_correct": true
+      },
+      {
+        "option_text": "গীতিকবিতার সংকলন",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "ভারতচন্দ্র রায়গুণাকর কোন রাজসভার কবি?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "ভারতচন্দ্র রায়গুণাকর কৃষ্ণনগর রাজসভার কবি ছিলেন। রাজা কৃষ্ণচন্দ্রের পৃষ্ঠপোষকতায় তিনি 'অন্নদামঙ্গল' কাব্য রচনা করেন।",
+    "tags": "bengali_literature,medieval_period,court_poet",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "আরাকান রাজসভা",
+        "is_correct": false
+      },
+      {
+        "option_text": "কৃষ্ণনগর রাজসভা",
+        "is_correct": true
+      },
+      {
+        "option_text": "রাজা গণেশের রাজসভা",
+        "is_correct": false
+      },
+      {
+        "option_text": "লক্ষ্মণ সেনের রাজসভা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'মহুয়া' পালাটির রচয়িতা-",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "দ্বিজ কানাই 'মহুয়া' পালার রচয়িতা। এটি মৈমনসিংহ গীতিকার একটি বিখ্যাত পালা।",
+    "tags": "bengali_literature,folk_literature,mymensingh_gitika",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "দ্বিজ কানাই",
+        "is_correct": true
+      },
+      {
+        "option_text": "মনসুর বয়াতী",
+        "is_correct": false
+      },
+      {
+        "option_text": "নয়নচাঁদ ঘোষ",
+        "is_correct": false
+      },
+      {
+        "option_text": "দ্বিজ ঈশান",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "কোন গ্রন্থটি মহাকাব্য?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'বৃত্রসংহার' মাইকেল মধুসূদন দত্তের রচিত একটি মহাকাব্য। এটি হিন্দু পুরাণের ইন্দ্র-বৃত্র যুদ্ধের কাহিনী অবলম্বনে রচিত।",
+    "tags": "bengali_literature,epic,michael",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "অবকাশ রঞ্জিনী",
+        "is_correct": false
+      },
+      {
+        "option_text": "বৃত্রসংহার",
+        "is_correct": true
+      },
+      {
+        "option_text": "বিরহ বিলাপ",
+        "is_correct": false
+      },
+      {
+        "option_text": "বীরাঙ্গনা",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "বত্রিশ সিংহাসন কার রচনা?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "মৃত্যুঞ্জয় বিদ্যালঙ্কার 'বত্রিশ সিংহাসন' রচনা করেন। এটি ফোর্ট উইলিয়াম কলেজের পাঠ্যপুস্তক হিসেবে রচিত হয়।",
+    "tags": "bengali_literature,prose,fort_william",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মৃত্যুঞ্জয় বিদ্যালঙ্কার",
+        "is_correct": true
+      },
+      {
+        "option_text": "রামরাম বসু",
+        "is_correct": false
+      },
+      {
+        "option_text": "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+        "is_correct": false
+      },
+      {
+        "option_text": "রাজীব লোচন মুখোপাধ্যায়",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'ঠকচাচা' চরিত্রটি কোন উপন্যাসের?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "'ঠকচাচা' চরিত্রটি প্যারীচাঁদ মিত্রের 'আলালের ঘরের দুলাল' উপন্যাসের। এটি বাংলা সাহিত্যের প্রথম উপন্যাস।",
+    "tags": "bengali_literature,novel,character",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "হুতোম প্যাঁচার নকশা",
+        "is_correct": false
+      },
+      {
+        "option_text": "আলালের ঘরের দুলাল",
+        "is_correct": true
+      },
+      {
+        "option_text": "সধবার একাদশী",
+        "is_correct": false
+      },
+      {
+        "option_text": "বুড়ো সালিকের ঘাড়ে রোঁ",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_text": "'তাজকেরাতুল আউলিয়া' অবলম্বনে 'তাপসমালা' কে রচনা করেন?",
+    "question_type": "single",
+    "difficulty": "easy",
+    "points": 1,
+    "explanation": "গিরিশচন্দ্র সেন 'তাজকেরাতুল আউলিয়া' অবলম্বনে 'তাপসমালা' রচনা করেন। তিনি বাংলায় কোরআন অনুবাদকও ছিলেন।",
+    "tags": "bengali_literature,translation,religious_text",
+    "category_ids": [4],
+    "options": [
+      {
+        "option_text": "মুন্সী আব্দুল লতিফ",
+        "is_correct": false
+      },
+      {
+        "option_text": "কাজী আকরাম হোসেন",
+        "is_correct": false
+      },
+      {
+        "option_text": "গিরিশচন্দ্র সেন",
+        "is_correct": true
+      },
+      {
+        "option_text": "শেখ আব্দুল জব্বার",
+        "is_correct": false
+      }
+    ]
+  }
+]

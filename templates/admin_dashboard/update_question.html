@@ -1,0 +1,388 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - JPapp Admin{% endblock %}
+
+{% block description %}{{ title }} in JPapp admin dashboard - Create or update questions with multiple options and categories{% endblock %}
+
+{% block keywords %}admin, question management, create question, edit question, MCQ, options, categories{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-black py-8">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb Navigation -->
+            <nav class="flex mb-8" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'admin_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <a href="{% url 'question_management' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Questions</a>
+                        </div>
+                    </li>
+                    <li aria-current="page">
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <span class="text-primary-400">{{ title }}</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gradient mb-2">{{ title }}</h1>
+                <p class="text-gray-400">Create or update question with multiple choice options</p>
+            </div>
+
+            <!-- Question Form -->
+            <div class="glass-effect rounded-xl p-6 border border-dark-700">
+                <form id="questionForm" method="post" enctype="multipart/form-data" class="space-y-6">
+                    {% csrf_token %}
+
+                    <!-- Basic Information -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="lg:col-span-2">
+                            <label for="question_text" class="block text-sm font-medium text-white mb-2">
+                                Question Text <span class="text-red-400">*</span>
+                            </label>
+                            <textarea
+                                    id="question_text"
+                                    name="question_text"
+                                    rows="4"
+                                    required
+                                    class="w-full px-4 py-3 bg-dark-800 border border-dark-600 rounded-lg text-white placeholder-gray-400 focus-ring"
+                                    placeholder="Enter the question text...">{% if question %}{{ question.question_text }}{% endif %}</textarea>
+                        </div>
+
+                        <div>
+                            <label for="question_type" class="block text-sm font-medium text-white mb-2">
+                                Question Type <span class="text-red-400">*</span>
+                            </label>
+                            <select
+                                    id="question_type"
+                                    name="question_type"
+                                    required
+                                    class="w-full px-4 py-3 bg-dark-800 border border-dark-600 rounded-lg text-white focus-ring">
+                                <option value="single" {% if question and question.question_type == 'single' %}selected{% endif %}>Single Choice</option>
+                                <option value="multiple" {% if question and question.question_type == 'multiple' %}selected{% endif %}>Multiple Choice</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="difficulty" class="block text-sm font-medium text-white mb-2">
+                                Difficulty <span class="text-red-400">*</span>
+                            </label>
+                            <select
+                                    id="difficulty"
+                                    name="difficulty"
+                                    required
+                                    class="w-full px-4 py-3 bg-dark-800 border border-dark-600 rounded-lg text-white focus-ring">
+                                <option value="easy" {% if question and question.difficulty == 'easy' %}selected{% endif %}>Easy</option>
+                                <option value="medium" {% if question and question.difficulty == 'medium' %}selected{% endif %}>Medium</option>
+                                <option value="hard" {% if question and question.difficulty == 'hard' %}selected{% endif %}>Hard</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="points" class="block text-sm font-medium text-white mb-2">Points</label>
+                            <input
+                                    type="number"
+                                    id="points"
+                                    name="points"
+                                    min="1"
+                                    max="10"
+                                    value="{% if question %}{{ question.points }}{% else %}1{% endif %}"
+                                    class="w-full px-4 py-3 bg-dark-800 border border-dark-600 rounded-lg text-white focus-ring">
+                        </div>
+
+                        <div>
+                            <label for="image" class="block text-sm font-medium text-white mb-2">Question Image</label>
+                            <input
+                                    type="file"
+                                    id="image"
+                                    name="image"
+                                    accept="image/*"
+                                    class="w-full px-4 py-3 bg-dark-800 border border-dark-600 rounded-lg text-white focus-ring">
+                            {% if question and question.image %}
+                                <p class="text-sm text-gray-400 mt-2">Current: {{ question.image.name }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Categories -->
+                    <div>
+                        <label class="block text-sm font-medium text-white mb-3">Categories</label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-48 overflow-y-auto bg-dark-800 p-4 rounded-lg border border-dark-600">
+                            {% for category in categories %}
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input
+                                            type="checkbox"
+                                            name="categories"
+                                            value="{{ category.id }}"
+                                            {% if category.id in selected_categories %}checked{% endif %}
+                                            class="w-4 h-4 text-primary-500 bg-dark-700 border-dark-600 rounded focus:ring-primary-500">
+                                    <span class="text-sm text-white">{{ category.name }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Options -->
+                    <div>
+                        <label class="block text-sm font-medium text-white mb-3">
+                            Answer Options <span class="text-red-400">*</span>
+                        </label>
+                        <div id="optionsContainer" class="space-y-3">
+                            {% for option in options %}
+                                <div class="option-item flex items-center space-x-3 p-3 bg-dark-800 rounded-lg border border-dark-600">
+                                    <label>
+                                        <input
+                                                type="checkbox"
+                                                name="option_correct"
+                                                value="{{ forloop.counter0 }}"
+                                                {% if option.is_correct %}checked{% endif %}
+                                                class="w-4 h-4 text-green-500 bg-dark-700 border-dark-600 rounded focus:ring-green-500">
+                                    </label>
+                                    <label>
+                                        <input
+                                                type="text"
+                                                name="option_text"
+                                                value="{{ option.option_text }}"
+                                                placeholder="Enter option text..."
+                                                class="flex-1 px-4 py-2 bg-dark-700 border border-dark-600 rounded text-white placeholder-gray-400 focus-ring">
+                                    </label>
+                                    <button
+                                            type="button"
+                                            onclick="removeOption(this)"
+                                            class="text-red-400 hover:text-red-300 transition-colors">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            {% empty %}
+                                <div class="option-item flex items-center space-x-3 p-3 bg-dark-800 rounded-lg border border-dark-600">
+                                    <label>
+                                        <input
+                                                type="checkbox"
+                                                name="option_correct"
+                                                value="0"
+                                                class="w-4 h-4 text-green-500 bg-dark-700 border-dark-600 rounded focus:ring-green-500">
+                                    </label>
+                                    <label>
+                                        <input
+                                                type="text"
+                                                name="option_text"
+                                                placeholder="Enter option text..."
+                                                class="flex-1 px-4 py-2 bg-dark-700 border border-dark-600 rounded text-white placeholder-gray-400 focus-ring">
+                                    </label>
+                                    <button
+                                            type="button"
+                                            onclick="removeOption(this)"
+                                            class="text-red-400 hover:text-red-300 transition-colors">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="option-item flex items-center space-x-3 p-3 bg-dark-800 rounded-lg border border-dark-600">
+                                    <label>
+                                        <input
+                                                type="checkbox"
+                                                name="option_correct"
+                                                value="1"
+                                                class="w-4 h-4 text-green-500 bg-dark-700 border-dark-600 rounded focus:ring-green-500">
+                                    </label>
+                                    <label>
+                                        <input
+                                                type="text"
+                                                name="option_text"
+                                                placeholder="Enter option text..."
+                                                class="flex-1 px-4 py-2 bg-dark-700 border border-dark-600 rounded text-white placeholder-gray-400 focus-ring">
+                                    </label>
+                                    <button
+                                            type="button"
+                                            onclick="removeOption(this)"
+                                            class="text-red-400 hover:text-red-300 transition-colors">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <button
+                                type="button"
+                                onclick="addOption()"
+                                class="mt-3 btn-accent text-dark-900 px-4 py-2 rounded-lg transition-all duration-300 hover:scale-105">
+                            <i class="fas fa-plus mr-2"></i>Add Option
+                        </button>
+                    </div>
+
+                    <!-- Explanation -->
+                    <div>
+                        <label for="explanation" class="block text-sm font-medium text-white mb-2">Explanation (Optional)</label>
+                        <textarea
+                                id="explanation"
+                                name="explanation"
+                                rows="3"
+                                class="w-full px-4 py-3 bg-dark-800 border border-dark-600 rounded-lg text-white placeholder-gray-400 focus-ring"
+                                placeholder="Enter explanation for the correct answer...">{% if question %}{{ question.explanation }}{% endif %}</textarea>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="flex items-center space-x-2">
+                        <input
+                                type="checkbox"
+                                id="is_active"
+                                name="is_active"
+                                {% if not question or question.is_active %}checked{% endif %}
+                                class="w-4 h-4 text-primary-500 bg-dark-700 border-dark-600 rounded focus:ring-primary-500">
+                        <label for="is_active" class="text-sm text-white">Active (visible to users)</label>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-dark-700">
+                        <button
+                                type="submit"
+                                class="btn-primary text-white px-6 py-3 rounded-lg transition-all duration-300 hover:scale-105">
+                            <i class="fas fa-save mr-2"></i>
+                            {% if question %}Update Question{% else %}Create Question{% endif %}
+                        </button>
+                        <a
+                                href="{% url 'question_management' %}"
+                                class="glass-light text-white px-6 py-3 rounded-lg transition-all duration-300 hover:scale-105 text-center">
+                            <i class="fas fa-arrow-left mr-2"></i>Back to Questions
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let optionIndex = {{ options|length|default:2 }};
+
+        function addOption() {
+            const container = document.getElementById('optionsContainer');
+            const optionHtml = `
+        <div class="option-item flex items-center space-x-3 p-3 bg-dark-800 rounded-lg border border-dark-600 animate-slide-down">
+            <input
+                type="checkbox"
+                name="option_correct"
+                value="${optionIndex}"
+                class="w-4 h-4 text-green-500 bg-dark-700 border-dark-600 rounded focus:ring-green-500">
+            <input
+                type="text"
+                name="option_text"
+                placeholder="Enter option text..."
+                class="flex-1 px-4 py-2 bg-dark-700 border border-dark-600 rounded text-white placeholder-gray-400 focus-ring">
+            <button
+                type="button"
+                onclick="removeOption(this)"
+                class="text-red-400 hover:text-red-300 transition-colors">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `;
+            container.insertAdjacentHTML('beforeend', optionHtml);
+            optionIndex++;
+            updateOptionValues();
+        }
+
+        function removeOption(button) {
+            const container = document.getElementById('optionsContainer');
+            if (container.children.length > 2) {
+                button.closest('.option-item').remove();
+                updateOptionValues();
+            } else {
+                showToast('At least 2 options are required', 'warning');
+            }
+        }
+
+        function updateOptionValues() {
+            const options = document.querySelectorAll('.option-item');
+            options.forEach((option, index) => {
+                const checkbox = option.querySelector('input[name="option_correct"]');
+                checkbox.value = index;
+            });
+        }
+
+        // Form validation
+        document.getElementById('questionForm').addEventListener('submit', function(e) {
+            const questionText = document.getElementById('question_text').value.trim();
+            const options = document.querySelectorAll('input[name="option_text"]');
+            const correctOptions = document.querySelectorAll('input[name="option_correct"]:checked');
+
+            let validOptions = 0;
+            options.forEach(option => {
+                if (option.value.trim()) validOptions++;
+            });
+
+            if (!questionText) {
+                e.preventDefault();
+                showToast('Question text is required', 'error');
+                return;
+            }
+
+            if (validOptions < 2) {
+                e.preventDefault();
+                showToast('At least 2 options are required', 'error');
+                return;
+            }
+
+            if (correctOptions.length === 0) {
+                e.preventDefault();
+                showToast('At least one correct option must be selected', 'error');
+
+            }
+        });
+
+        // Auto-save to localStorage
+        function autoSave() {
+            const formData = new FormData(document.getElementById('questionForm'));
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                if (data[key]) {
+                    if (Array.isArray(data[key])) {
+                        data[key].push(value);
+                    } else {
+                        data[key] = [data[key], value];
+                    }
+                } else {
+                    data[key] = value;
+                }
+            }
+            localStorage.setItem('questionFormDraft', JSON.stringify(data));
+        }
+
+        // Save draft every 30 seconds
+        setInterval(autoSave, 30000);
+
+        // Load draft on page load
+        window.addEventListener('load', function() {
+            const draft = localStorage.getItem('questionFormDraft');
+            if (draft && !{{ question|yesno:"true,false" }}) {
+                const data = JSON.parse(draft);
+                for (let key in data) {
+                    const element = document.querySelector(`[name="${key}"]`);
+                    if (element && element.type !== 'file') {
+                        if (Array.isArray(data[key])) {
+                            data[key].forEach(value => {
+                                const el = document.querySelector(`[name="${key}"][value="${value}"]`);
+                                if (el) el.checked = true;
+                            });
+                        } else {
+                            element.value = data[key];
+                        }
+                    }
+                }
+            }
+        });
+
+        // Clear draft on successful submission
+        document.getElementById('questionForm').addEventListener('submit', function() {
+            localStorage.removeItem('questionFormDraft');
+        });
+    </script>
+{% endblock %}

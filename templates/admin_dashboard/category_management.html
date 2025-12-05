@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Category Management - JPapp Admin{% endblock %}
+
+{% block description %}Manage categories, create hierarchical structures, and organize questions in the JPapp admin dashboard.{% endblock %}
+
+{% block keywords %}category management, admin, hierarchy, organization, JPapp{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 pt-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-6" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'admin_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Admin Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <span class="text-white">Category Management</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="glass-effect rounded-xl p-6 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gradient mb-2">Category Management</h1>
+                        <p class="text-gray-400">Organize and manage question categories with hierarchical structure</p>
+                    </div>
+                    <a href="{% url 'add_category' %}" class="mt-4 md:mt-0 btn-primary px-6 py-3 rounded-lg font-medium inline-flex items-center">
+                        <i class="fas fa-plus mr-2"></i>Add Category
+                    </a>
+                </div>
+            </div>
+
+            <!-- Categories Tree -->
+            <div class="glass-effect rounded-xl p-6">
+                <h3 class="text-xl font-bold text-white mb-6">Category Hierarchy</h3>
+
+                {% if root_categories %}
+                    <div class="space-y-4">
+                        {% for category in root_categories %}
+                            <div class="category-item">
+                                <!-- Root Category -->
+                                <div class="flex items-center justify-between p-4 bg-dark-800/50 rounded-lg border border-gray-700 hover:border-primary-500/50 transition-colors">
+                                    <div class="flex items-center space-x-4">
+                                        {% if category.image %}
+                                            <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-12 h-12 rounded-lg object-cover">
+                                        {% else %}
+                                            <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-folder text-white"></i>
+                                            </div>
+                                        {% endif %}
+
+                                        <div>
+                                            <h4 class="text-white font-semibold">{{ category.name }}</h4>
+                                            <p class="text-gray-400 text-sm">{{ category.description|truncatewords:10 }}</p>
+                                            <div class="flex items-center space-x-4 mt-2">
+                                            <span class="text-xs text-gray-500">
+                                                <i class="fas fa-question-circle mr-1"></i>{{ category.questions.count }} questions
+                                            </span>
+                                                <span class="text-xs text-gray-500">
+                                                <i class="fas fa-folder mr-1"></i>{{ category.children.count }} subcategories
+                                            </span>
+                                                {% if category.requires_subscription %}
+                                                    <span class="px-2 py-1 bg-accent-500/20 text-accent-400 rounded-full text-xs">
+                                                    <i class="fas fa-crown mr-1"></i>Premium
+                                                </span>
+                                                {% endif %}
+                                                {% if not category.is_active %}
+                                                    <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded-full text-xs">
+                                                    <i class="fas fa-eye-slash mr-1"></i>Inactive
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center space-x-2">
+                                        <a href="{% url 'edit_category' category.id %}"
+                                           class="text-primary-400 hover:text-primary-300 transition-colors p-2" title="Edit Category">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% if category.children.exists %}
+                                            <button onclick="toggleSubcategories({{ category.id }})"
+                                                    class="text-gray-400 hover:text-white transition-colors p-2" title="Toggle Subcategories">
+                                                <i class="fas fa-chevron-down transform transition-transform" id="chevron-{{ category.id }}"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Subcategories -->
+                                {% if category.children.exists %}
+                                    <div id="subcategories-{{ category.id }}" class="hidden ml-8 mt-4 space-y-3">
+                                        {% for subcategory in category.children.all %}
+                                            <div class="flex items-center justify-between p-3 bg-dark-800/30 rounded-lg border border-gray-700/50 hover:border-primary-500/30 transition-colors">
+                                                <div class="flex items-center space-x-3">
+                                                    {% if subcategory.image %}
+                                                        <img src="{{ subcategory.image.url }}" alt="{{ subcategory.name }}" class="w-8 h-8 rounded object-cover">
+                                                    {% else %}
+                                                        <div class="w-8 h-8 bg-gradient-to-r from-primary-400 to-accent-300 rounded flex items-center justify-center">
+                                                            <i class="fas fa-folder-open text-white text-sm"></i>
+                                                        </div>
+                                                    {% endif %}
+
+                                                    <div>
+                                                        <h5 class="text-white font-medium">{{ subcategory.name }}</h5>
+                                                        <div class="flex items-center space-x-3 mt-1">
+                                                        <span class="text-xs text-gray-500">
+                                                            <i class="fas fa-question-circle mr-1"></i>{{ subcategory.questions.count }} questions
+                                                        </span>
+                                                            {% if subcategory.children.exists %}
+                                                                <span class="text-xs text-gray-500">
+                                                                <i class="fas fa-folder mr-1"></i>{{ subcategory.children.count }} subcategories
+                                                            </span>
+                                                            {% endif %}
+                                                            {% if subcategory.requires_subscription %}
+                                                                <span class="px-2 py-1 bg-accent-500/20 text-accent-400 rounded-full text-xs">
+                                                                <i class="fas fa-crown mr-1"></i>Premium
+                                                            </span>
+                                                            {% endif %}
+                                                            {% if not subcategory.is_active %}
+                                                                <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded-full text-xs">Inactive</span>
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="flex items-center space-x-2">
+                                                    <a href="{% url 'edit_category' subcategory.id %}"
+                                                       class="text-primary-400 hover:text-primary-300 transition-colors p-1" title="Edit Subcategory">
+                                                        <i class="fas fa-edit text-sm"></i>
+                                                    </a>
+                                                    {% if subcategory.children.exists %}
+                                                        <button onclick="toggleSubcategories({{ subcategory.id }})"
+                                                                class="text-gray-400 hover:text-white transition-colors p-1" title="Toggle Sub-subcategories">
+                                                            <i class="fas fa-chevron-down transform transition-transform text-sm" id="chevron-{{ subcategory.id }}"></i>
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+
+                                            <!-- Sub-subcategories -->
+                                            {% if subcategory.children.exists %}
+                                                <div id="subcategories-{{ subcategory.id }}" class="hidden ml-6 mt-2 space-y-2">
+                                                    {% for subsubcategory in subcategory.children.all %}
+                                                        <div class="flex items-center justify-between p-3 bg-dark-800/20 rounded-lg border border-gray-700/30 hover:border-primary-500/20 transition-colors">
+                                                            <div class="flex items-center space-x-3">
+                                                                <div class="w-6 h-6 bg-gradient-to-r from-primary-300 to-accent-200 rounded flex items-center justify-center">
+                                                                    <i class="fas fa-file text-white text-xs"></i>
+                                                                </div>
+                                                                <div>
+                                                                    <h6 class="text-white font-medium text-sm">{{ subsubcategory.name }}</h6>
+                                                                    <span class="text-xs text-gray-500">
+                                                                    <i class="fas fa-question-circle mr-1"></i>{{ subsubcategory.questions.count }} questions
+                                                                </span>
+                                                                </div>
+                                                            </div>
+                                                            <a href="{% url 'edit_category' subsubcategory.id %}"
+                                                               class="text-primary-400 hover:text-primary-300 transition-colors p-1" title="Edit Category">
+                                                                <i class="fas fa-edit text-sm"></i>
+                                                            </a>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-folder-open text-6xl text-gray-600 mb-4"></i>
+                        <h3 class="text-xl text-white mb-2">No Categories Found</h3>
+                        <p class="text-gray-400 mb-6">Start by creating your first category to organize questions.</p>
+                        <a href="{% url 'add_category' %}" class="btn-primary px-6 py-3 rounded-lg font-medium inline-flex items-center">
+                            <i class="fas fa-plus mr-2"></i>Create First Category
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSubcategories(categoryId) {
+            const subcategoriesDiv = document.getElementById(`subcategories-${categoryId}`);
+            const chevron = document.getElementById(`chevron-${categoryId}`);
+
+            if (subcategoriesDiv.classList.contains('hidden')) {
+                subcategoriesDiv.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+            } else {
+                subcategoriesDiv.classList.add('hidden');
+                chevron.classList.remove('rotate-180');
+            }
+        }
+    </script>
+{% endblock %}

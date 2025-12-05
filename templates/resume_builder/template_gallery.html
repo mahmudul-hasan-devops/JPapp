@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if doc_type == 'resume' %}Resume{% else %}Cover Letter{% endif %} Templates - JPapp{% endblock %}
+{% block description %}Choose from professional {% if doc_type == 'resume' %}resume{% else %}cover letter{% endif %} templates to create stunning documents.{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 py-8">
+        <!-- Breadcrumb -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-2 text-sm">
+                <li><a href="{% url 'home' %}" class="text-primary-400 hover:text-primary-300">Home</a></li>
+                <li class="text-dark-400">/</li>
+                <li><a href="{% url 'resume_dashboard' %}" class="text-primary-400 hover:text-primary-300">Resume Builder</a></li>
+                <li class="text-dark-400">/</li>
+                <li class="text-white">{% if doc_type == 'resume' %}Resume{% else %}Cover Letter{% endif %} Templates</li>
+            </ol>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gradient mb-2">
+                    {% if doc_type == 'resume' %}Resume{% else %}Cover Letter{% endif %} Templates
+                </h1>
+                <p class="text-dark-300 max-w-2xl mx-auto">
+                    Choose from our collection of professional templates designed to help you stand out
+                </p>
+            </div>
+
+            <!-- Template Type Toggle -->
+            <div class="flex justify-center mb-8">
+                <div class="glass-effect rounded-lg p-1 flex">
+                    <a href="{% url 'template_gallery' doc_type='resume' %}"
+                       class="px-6 py-2 rounded-md transition-all duration-300 {% if doc_type == 'resume' %}bg-primary-500 text-white{% else %}text-dark-300 hover:text-white{% endif %}">
+                        <i class="fas fa-file-alt mr-2"></i>Resumes
+                    </a>
+                    <a href="{% url 'template_gallery' doc_type='cover_letter' %}"
+                       class="px-6 py-2 rounded-md transition-all duration-300 {% if doc_type == 'cover_letter' %}bg-primary-500 text-white{% else %}text-dark-300 hover:text-white{% endif %}">
+                        <i class="fas fa-envelope mr-2"></i>Cover Letters
+                    </a>
+                </div>
+            </div>
+
+            <!-- Subscription Status -->
+            {% if not is_subscriber %}
+                <div class="glass-effect rounded-xl p-6 mb-8 border-l-4 border-accent-400">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-2">Unlock Premium Templates</h3>
+                            <p class="text-dark-300">Get access to all premium templates with a subscription</p>
+                        </div>
+                        <a href="{% url 'subscription_plans' %}"
+                           class="btn-accent px-6 py-2 rounded-lg">
+                            <i class="fas fa-crown mr-2"></i>Upgrade
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Templates Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for template in templates %}
+                    <div class="glass-effect rounded-xl overflow-hidden hover:scale-105 transition-all duration-300 group">
+                        <!-- Template Preview -->
+                        <div class="aspect-[3/4] bg-gradient-to-br from-dark-800 to-dark-700 relative overflow-hidden">
+                            {% if template.preview_image %}
+                                <img src="{{ template.preview_image.url }}"
+                                     alt="{{ template.name }}"
+                                     class="w-full h-full object-cover">
+                            {% else %}
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <i class="fas fa-file-alt text-6xl text-dark-600"></i>
+                                </div>
+                            {% endif %}
+
+                            <!-- Premium Badge -->
+                            {% if template.is_premium %}
+                                <div class="absolute top-4 right-4">
+                        <span class="bg-gradient-to-r from-accent-500 to-orange-400 text-white px-3 py-1 rounded-full text-sm font-semibold flex items-center">
+                            <i class="fas fa-crown mr-1"></i>Premium
+                        </span>
+                                </div>
+                            {% endif %}
+
+                            <!-- Overlay -->
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button onclick="previewTemplate('{{ template.id }}')"
+                                        class="btn-primary px-4 py-2 rounded-lg mr-2">
+                                    <i class="fas fa-eye mr-2"></i>Preview
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Template Info -->
+                        <div class="p-6">
+                            <h3 class="text-lg font-semibold text-white mb-2">{{ template.name }}</h3>
+                            <p class="text-dark-300 text-sm mb-4">{{ template.description }}</p>
+
+                            <!-- Template Actions -->
+                            <div class="flex items-center justify-between">
+                                {% if template.is_premium and not is_subscriber %}
+                                    {% if user_coins >= template.coin_cost %}
+                                        <div class="text-sm">
+                                <span class="text-accent-400">
+                                    <i class="fas fa-coins mr-1"></i>{{ template.coin_cost }} coins
+                                </span>
+                                        </div>
+                                        <a href="{% if doc_type == 'resume' %}{% url 'create_resume' template_id=template.id %}{% else %}{% url 'create_cover_letter' template_id=template.id %}{% endif %}"
+                                           class="btn-accent px-4 py-2 rounded-lg text-sm">
+                                            Use Template
+                                        </a>
+                                    {% else %}
+                                        <div class="text-sm text-red-400">
+                                            <i class="fas fa-coins mr-1"></i>Need {{ template.coin_cost }} coins
+                                        </div>
+                                        <a href="{% url 'coin_packages' %}"
+                                           class="btn-primary px-4 py-2 rounded-lg text-sm">
+                                            Buy Coins
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="text-sm text-green-400">
+                                        <i class="fas fa-check mr-1"></i>Free to use
+                                    </div>
+                                    <a href="{% if doc_type == 'resume' %}{% url 'create_resume' template_id=template.id %}{% else %}{% url 'create_cover_letter' template_id=template.id %}{% endif %}"
+                                       class="btn-primary px-4 py-2 rounded-lg text-sm">
+                                        Use Template
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-span-full text-center py-16">
+                        <i class="fas fa-file-alt text-6xl text-dark-600 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-white mb-2">No templates available</h3>
+                        <p class="text-dark-300">Check back later for new templates</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Features Section -->
+            <div class="glass-effect rounded-xl p-8 mt-12">
+                <h2 class="text-2xl font-bold text-white text-center mb-8">Why Choose Our Templates?</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-primary-500 to-accent-400 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-magic text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">Professional Design</h3>
+                        <p class="text-dark-300">Carefully crafted by design professionals to make you stand out</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-accent-500 to-primary-400 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">ATS Optimized</h3>
+                        <p class="text-dark-300">Compatible with Applicant Tracking Systems used by employers</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-400 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-download text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">Easy Export</h3>
+                        <p class="text-dark-300">Download as PDF or print directly from your browser</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Preview Modal -->
+    <div id="previewModal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-effect rounded-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <div class="flex items-center justify-between p-6 border-b border-dark-700">
+                <h3 class="text-xl font-semibold text-white">Template Preview</h3>
+                <button onclick="closePreview()" class="text-dark-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="previewContent" class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                <!-- Preview content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function previewTemplate(templateId) {
+            document.getElementById('previewModal').classList.remove('hidden');
+            // Load template preview - in a real app, this would fetch preview data
+            document.getElementById('previewContent').innerHTML = `
+        <div class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-3xl text-primary-400 mb-4"></i>
+            <p class="text-white">Loading preview...</p>
+        </div>
+    `;
+        }
+
+        function closePreview() {
+            document.getElementById('previewModal').classList.add('hidden');
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,672 @@
+{% extends 'base.html' %}
+{% load user_tags %}
+{% load static %}
+
+{% block title %}1 vs 1 Battle Mode - JP MCQ Platform{% endblock %}
+{% block meta_description %}Challenge yourself in real-time 1v1 MCQ battles. Compete against other users or AI opponents on JP MCQ Platform.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .battle-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(239, 68, 68, 0.03) 0%,
+            rgba(245, 158, 11, 0.03) 50%,
+            rgba(20, 184, 166, 0.03) 100%);
+        }
+
+        .dark .battle-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(239, 68, 68, 0.08) 0%,
+            rgba(245, 158, 11, 0.08) 50%,
+            rgba(20, 184, 166, 0.08) 100%);
+        }
+
+        .battle-hero-icon {
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+        }
+
+        .battle-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .battle-card {
+            background: rgba(31, 41, 55, 0.9);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .battle-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark .battle-card:hover {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+        }
+
+        .quick-battle-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(245, 158, 11, 0.05));
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .dark .quick-battle-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(245, 158, 11, 0.1));
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .stats-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .stats-card {
+            background: rgba(31, 41, 55, 0.9);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .battle-btn {
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            color: white;
+            font-weight: 700;
+            padding: 16px 24px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .battle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .victory-badge {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .dark .victory-badge {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .defeat-badge {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .dark .defeat-badge {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .mobile-hero {
+                padding: 2rem 1rem;
+            }
+
+            .mobile-hero-icon {
+                width: 80px;
+                height: 80px;
+            }
+
+            .mobile-stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.75rem;
+            }
+
+            .mobile-stats-card {
+                padding: 1rem;
+            }
+
+            .mobile-battle-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .mobile-features-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .mobile-history-table {
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Desktop specific styles */
+        @media (min-width: 769px) {
+            .desktop-hero {
+                padding: 4rem 2rem;
+            }
+
+            .desktop-stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+
+            .desktop-battle-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+
+            .desktop-features-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 battle-gradient-bg">
+        <!-- Mobile Layout -->
+        <div class="lg:hidden">
+            <div class="container mx-auto px-4 py-6">
+                <!-- Breadcrumb Mobile -->
+                <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-6">
+                    <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home"></i>
+                    </a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <a href="{% url 'dashboard' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Dashboard</a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <span class="text-gray-900 dark:text-white font-medium">1 vs 1 Battle</span>
+                </nav>
+
+                <!-- Hero Section Mobile -->
+                <div class="text-center mobile-hero mb-8">
+                    <div class="battle-hero-icon mobile-hero-icon rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-sword text-white text-2xl"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-3">
+                        1 vs 1 Battle
+                    </h1>
+                    <p class="text-gray-600 dark:text-gray-400 text-base leading-relaxed">
+                        Challenge your knowledge in fast-paced head-to-head battles. 15 questions, 5 minutes, winner takes glory!
+                    </p>
+                </div>
+
+                <!-- Game Stats Mobile -->
+                <div class="grid mobile-stats-grid mb-8">
+                    <div class="stats-card mobile-stats-card text-center">
+                        <div class="w-10 h-10 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-clock text-red-500 text-lg"></i>
+                        </div>
+                        <div class="text-lg font-bold text-gray-900 dark:text-white mb-1">5 Min</div>
+                        <div class="text-gray-500 dark:text-gray-400 text-xs">Duration</div>
+                    </div>
+
+                    <div class="stats-card mobile-stats-card text-center">
+                        <div class="w-10 h-10 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-question-circle text-orange-500 text-lg"></i>
+                        </div>
+                        <div class="text-lg font-bold text-gray-900 dark:text-white mb-1">15 Qs</div>
+                        <div class="text-gray-500 dark:text-gray-400 text-xs">Questions</div>
+                    </div>
+
+                    <div class="stats-card mobile-stats-card text-center">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-trophy text-primary-500 text-lg"></i>
+                        </div>
+                        <div class="text-lg font-bold text-gray-900 dark:text-white mb-1">Real-time</div>
+                        <div class="text-gray-500 dark:text-gray-400 text-xs">Competition</div>
+                    </div>
+                </div>
+
+                <!-- Main Action Area Mobile -->
+                <div class="grid mobile-battle-grid mb-8">
+                    <!-- Start Battle Card Mobile -->
+                    <div class="battle-card quick-battle-card p-6">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-r from-red-500 to-orange-500 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-bolt text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Quick Battle</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Jump into action now!</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-primary-500 mr-2 text-xs"></i>
+                                Instant AI opponent
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-primary-500 mr-2 text-xs"></i>
+                                Random questions
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-primary-500 mr-2 text-xs"></i>
+                                5-minute time limit
+                            </div>
+                        </div>
+
+                        {% if can_play %}
+                            <a href="{% url 'start_one_vs_one' %}"
+                               class="battle-btn w-full text-center block">
+                                <i class="fas fa-play mr-2"></i>
+                                Start Battle
+                            </a>
+                        {% else %}
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-4 py-3 rounded-xl font-bold text-center">
+                                <i class="fas fa-lock mr-2"></i>
+                                Daily Limit Reached
+                            </div>
+                            {% if not is_subscriber %}
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 text-center">
+                                    <a href="{% url 'subscription_plans' %}" class="text-primary-600 dark:text-primary-400 hover:underline">Subscribe</a> for unlimited battles
+                                </p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Game Rules Mobile -->
+                    <div class="battle-card p-6">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-500 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-info-circle text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900 dark:text-white">How It Works</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Battle rules & scoring</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center text-white text-xs font-bold mt-0.5">1</div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white text-sm">Get Matched</h4>
+                                    <p class="text-gray-500 dark:text-gray-400 text-xs">AI opponent instantly</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center text-white text-xs font-bold mt-0.5">2</div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white text-sm">Answer Questions</h4>
+                                    <p class="text-gray-500 dark:text-gray-400 text-xs">15 MCQs in 5 minutes</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center text-white text-xs font-bold mt-0.5">3</div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white text-sm">See Results</h4>
+                                    <p class="text-gray-500 dark:text-gray-400 text-xs">Most correct answers wins</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Matches -->
+                {% if recent_matches %}
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Recent Battle History</h3>
+                            <div class="text-primary-600 dark:text-primary-400">
+                                <i class="fas fa-history" aria-hidden="true"></i>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                <tr class="border-b border-gray-200 dark:border-gray-600">
+                                    <th class="text-left py-3 text-gray-600 dark:text-gray-400 font-medium">Date</th>
+                                    <th class="text-center py-3 text-gray-600 dark:text-gray-400 font-medium">Questions</th>
+                                    <th class="text-center py-3 text-gray-600 dark:text-gray-400 font-medium">Correct</th>
+                                    <th class="text-center py-3 text-gray-600 dark:text-gray-400 font-medium">Accuracy</th>
+                                    <th class="text-right py-3 text-gray-600 dark:text-gray-400 font-medium">Result</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for match in recent_matches %}
+                                    <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200">
+                                        <td class="py-4 text-gray-900 dark:text-white font-medium">{{ match.created_at__date|date:"M d, Y" }}</td>
+                                        <td class="py-4 text-center text-gray-700 dark:text-gray-300">{{ match.count }}</td>
+                                        <td class="py-4 text-center text-green-600 dark:text-green-400 font-medium">{{ match.correct }}</td>
+                                        <td class="py-4 text-center text-gray-900 dark:text-white font-bold">
+                                            {% widthratio match.correct match.count 100 %}%
+                                        </td>
+                                        <td class="py-4 text-right">
+                                            {% if match.correct|mul:100|div:match.count >= 60 %}
+                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-800">
+                                    <i class="fas fa-trophy mr-1" aria-hidden="true"></i>
+                                    Victory
+                                </span>
+                                            {% else %}
+                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border border-red-200 dark:border-red-800">
+                                    <i class="fas fa-times mr-1" aria-hidden="true"></i>
+                                    Defeat
+                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Features Grid Mobile -->
+                <div class="grid mobile-features-grid">
+                    <div class="battle-card p-4 text-center">
+                        <div class="feature-icon bg-gradient-to-r from-red-500 to-orange-500 mx-auto mb-3">
+                            <i class="fas fa-zap text-white"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">Fast-Paced</h4>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">5-minute battles test speed & knowledge</p>
+                    </div>
+
+                    <div class="battle-card p-4 text-center">
+                        <div class="feature-icon bg-gradient-to-r from-primary-500 to-accent-500 mx-auto mb-3">
+                            <i class="fas fa-brain text-white"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">Smart AI</h4>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">Intelligent opponents adapt to you</p>
+                    </div>
+
+                    <div class="battle-card p-4 text-center">
+                        <div class="feature-icon bg-gradient-to-r from-accent-500 to-primary-500 mx-auto mb-3">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">Track Progress</h4>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs">Monitor improvement over time</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Layout -->
+        <div class="hidden lg:block">
+            <div class="container mx-auto px-6 py-8">
+                <!-- Breadcrumb Desktop -->
+                <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-8">
+                    <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home"></i>
+                    </a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <a href="{% url 'dashboard' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Dashboard</a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <span class="text-gray-900 dark:text-white font-medium">1 vs 1 Battle</span>
+                </nav>
+
+                <!-- Hero Section Desktop -->
+                <div class="text-center desktop-hero mb-12">
+                    <div class="battle-hero-icon rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-sword text-white text-3xl"></i>
+                    </div>
+                    <h1 class="text-5xl font-bold text-gray-900 dark:text-white mb-4">
+                        1 vs 1 Battle
+                    </h1>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
+                        Challenge your knowledge in fast-paced head-to-head battles. 15 questions, 5 minutes, winner takes glory!
+                    </p>
+                </div>
+
+                <!-- Game Stats Desktop -->
+                <div class="grid desktop-stats-grid mb-12">
+                    <div class="stats-card p-8 text-center">
+                        <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-clock text-red-500 text-2xl"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900 dark:text-white mb-2">5 Minutes</div>
+                        <div class="text-gray-500 dark:text-gray-400">Battle Duration</div>
+                    </div>
+
+                    <div class="stats-card p-8 text-center">
+                        <div class="w-16 h-16 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-question-circle text-orange-500 text-2xl"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900 dark:text-white mb-2">15 Questions</div>
+                        <div class="text-gray-500 dark:text-gray-400">Per Battle</div>
+                    </div>
+
+                    <div class="stats-card p-8 text-center">
+                        <div class="w-16 h-16 bg-primary-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-trophy text-primary-500 text-2xl"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Real-time</div>
+                        <div class="text-gray-500 dark:text-gray-400">Competition</div>
+                    </div>
+                </div>
+
+                <!-- Main Action Area Desktop -->
+                <div class="grid desktop-battle-grid mb-12">
+                    <!-- Start Battle Card Desktop -->
+                    <div class="battle-card quick-battle-card p-8">
+                        <div class="flex items-center space-x-6 mb-6">
+                            <div class="w-20 h-20 bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-bolt text-white text-3xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">Quick Battle</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Jump into action now!</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 mb-6">
+                            <div class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-primary-500 mr-3"></i>
+                                Instant matchmaking with AI opponent
+                            </div>
+                            <div class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-primary-500 mr-3"></i>
+                                Random questions from all categories
+                            </div>
+                            <div class="flex items-center text-gray-600 dark:text-gray-300">
+                                <i class="fas fa-check text-primary-500 mr-3"></i>
+                                5-minute time limit
+                            </div>
+                        </div>
+
+                        {% if can_play %}
+                            <a href="{% url 'start_one_vs_one' %}"
+                               class="battle-btn w-full text-center block text-lg">
+                                <i class="fas fa-play mr-3"></i>
+                                Start Battle Now
+                            </a>
+                        {% else %}
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-6 py-4 rounded-xl font-bold text-lg text-center">
+                                <i class="fas fa-lock mr-3"></i>
+                                Daily Limit Reached
+                            </div>
+                            {% if not is_subscriber %}
+                                <p class="text-gray-500 dark:text-gray-400 mt-3 text-center">
+                                    <a href="{% url 'subscription_plans' %}" class="text-primary-600 dark:text-primary-400 hover:underline font-medium">Subscribe</a> for unlimited battles
+                                </p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Game Rules Desktop -->
+                    <div class="battle-card p-8">
+                        <div class="flex items-center space-x-6 mb-6">
+                            <div class="w-20 h-20 bg-gradient-to-r from-primary-500 to-accent-500 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-info-circle text-white text-3xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">How It Works</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Battle rules & scoring</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4 mb-6">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold mt-0.5">1</div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white text-lg">Get Matched</h4>
+                                    <p class="text-gray-500 dark:text-gray-400">System finds you an AI opponent instantly</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-4">
+                                <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold mt-0.5">2</div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white text-lg">Answer Questions</h4>
+                                    <p class="text-gray-500 dark:text-gray-400">15 random MCQs within 5 minutes</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-4">
+                                <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold mt-0.5">3</div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white text-lg">See Results</h4>
+                                    <p class="text-gray-500 dark:text-gray-400">Most correct answers wins the battle</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Free vs Premium -->
+                        <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+                            <div class="grid grid-cols-2 gap-6">
+                                <div>
+                                    <h5 class="font-semibold text-gray-700 dark:text-gray-300 mb-2">Free Users</h5>
+                                    <div class="text-gray-500 dark:text-gray-400">1 battle per day</div>
+                                </div>
+                                <div>
+                                    <h5 class="font-semibold text-primary-600 dark:text-primary-400 mb-2">Subscribers</h5>
+                                    <div class="text-primary-500 dark:text-primary-300">Unlimited battles</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Matches Desktop -->
+                {% if recent_matches %}
+                    <div class="battle-card p-8 mb-12">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white">Recent Battle History</h3>
+                            <i class="fas fa-history text-primary-500 text-xl"></i>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                <tr class="border-b border-gray-200 dark:border-gray-700">
+                                    <th class="text-left py-4 text-gray-500 dark:text-gray-400 font-medium">Date</th>
+                                    <th class="text-center py-4 text-gray-500 dark:text-gray-400 font-medium">Questions</th>
+                                    <th class="text-center py-4 text-gray-500 dark:text-gray-400 font-medium">Correct</th>
+                                    <th class="text-center py-4 text-gray-500 dark:text-gray-400 font-medium">Accuracy</th>
+                                    <th class="text-right py-4 text-gray-500 dark:text-gray-400 font-medium">Result</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for match in recent_matches %}
+                                    <tr class="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                                        <td class="py-4 text-gray-900 dark:text-white font-medium">{{ match.created_at__date|date:"M d, Y" }}</td>
+                                        <td class="py-4 text-center text-gray-600 dark:text-gray-300">{{ match.count }}</td>
+                                        <td class="py-4 text-center text-green-600 dark:text-green-400 font-medium">{{ match.correct }}</td>
+                                        <td class="py-4 text-center text-gray-900 dark:text-white font-bold">
+                                            {% widthratio match.correct match.count 100 %}%
+                                        </td>
+                                        <td class="py-4 text-right">
+                                            {% if match.correct|mul:100|div:match.count >= 60 %}
+                                                <span class="victory-badge inline-flex items-center px-4 py-2 rounded-full text-sm font-medium">
+                                                <i class="fas fa-trophy mr-2"></i>
+                                                Victory
+                                            </span>
+                                            {% else %}
+                                                <span class="defeat-badge inline-flex items-center px-4 py-2 rounded-full text-sm font-medium">
+                                                <i class="fas fa-times mr-2"></i>
+                                                Defeat
+                                            </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Features Grid Desktop -->
+                <div class="grid desktop-features-grid">
+                    <div class="battle-card p-6 text-center">
+                        <div class="feature-icon bg-gradient-to-r from-red-500 to-orange-500 mx-auto mb-4">
+                            <i class="fas fa-zap text-white text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Fast-Paced Action</h4>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Quick 5-minute battles that test your knowledge and speed</p>
+                    </div>
+
+                    <div class="battle-card p-6 text-center">
+                        <div class="feature-icon bg-gradient-to-r from-primary-500 to-accent-500 mx-auto mb-4">
+                            <i class="fas fa-brain text-white text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Smart AI Opponents</h4>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Battle against intelligent AI that adapts to your skill level</p>
+                    </div>
+
+                    <div class="battle-card p-6 text-center">
+                        <div class="feature-icon bg-gradient-to-r from-accent-500 to-primary-500 mx-auto mb-4">
+                            <i class="fas fa-chart-line text-white text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Track Progress</h4>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Monitor your battle history and improvement over time</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add entrance animations for desktop
+            if (window.innerWidth >= 1024) {
+                const elements = document.querySelectorAll('.battle-card, .stats-card');
+                elements.forEach((element, index) => {
+                    setTimeout(() => {
+                        element.style.opacity = '0';
+                        element.style.transform = 'translateY(20px)';
+                        element.style.transition = 'all 0.6s ease';
+
+                        setTimeout(() => {
+                            element.style.opacity = '1';
+                            element.style.transform = 'translateY(0)';
+                        }, 50);
+                    }, index * 150);
+                });
+            }
+
+            // Add hover effects to battle history rows
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                row.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(8px)';
+                    this.style.transition = 'transform 0.2s ease';
+                });
+
+                row.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+        });
+    </script>
+{% endblock %}

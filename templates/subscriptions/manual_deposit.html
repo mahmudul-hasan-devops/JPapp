@@ -1,0 +1,994 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manual Deposit - JP MCQ Platform{% endblock %}
+{% block meta_description %}Add funds to your JP MCQ Platform wallet through manual deposit using bKash, Nagad, Rocket, or bank transfer.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .deposit-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.03) 0%,
+            rgba(245, 158, 11, 0.03) 50%,
+            rgba(139, 92, 246, 0.03) 100%);
+        }
+
+        .dark .deposit-gradient-bg {
+            background: linear-gradient(135deg,
+            rgba(20, 184, 166, 0.08) 0%,
+            rgba(245, 158, 11, 0.08) 50%,
+            rgba(139, 92, 246, 0.08) 100%);
+        }
+
+        .deposit-card {
+            background: white;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .deposit-card {
+            background: rgba(31, 41, 55, 0.95);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .deposit-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark .deposit-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .payment-method-card {
+            border: 2px solid rgba(229, 231, 235, 0.8);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dark .payment-method-card {
+            border: 2px solid rgba(55, 65, 81, 0.8);
+            background: rgba(31, 41, 55, 0.8);
+        }
+
+        .payment-method-card:hover {
+            border-color: #14b8a6;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(20, 184, 166, 0.15);
+        }
+
+        .dark .payment-method-card:hover {
+            border-color: #14b8a6;
+            box-shadow: 0 8px 25px rgba(20, 184, 166, 0.3);
+        }
+
+        .payment-method-card.selected {
+            border-color: #14b8a6;
+            background: rgba(20, 184, 166, 0.05);
+        }
+
+        .dark .payment-method-card.selected {
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        .deposit-btn {
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            color: white;
+            font-weight: 700;
+            padding: 16px 24px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(20, 184, 166, 0.3);
+        }
+
+        .deposit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(20, 184, 166, 0.4);
+        }
+
+        .deposit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+            font-weight: 600;
+            padding: 16px 24px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .dark .secondary-btn {
+            background: rgba(31, 41, 55, 0.8);
+            color: #d1d5db;
+            border: 2px solid #4b5563;
+        }
+
+        .secondary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .secondary-btn:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .mobile-deposit-container {
+                padding: 1rem;
+            }
+
+            .mobile-header {
+                margin-bottom: 2rem;
+            }
+
+            .mobile-payment-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .mobile-payment-card {
+                padding: 1.5rem;
+            }
+
+            .mobile-form-card {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .mobile-instructions-card {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .mobile-notes-card {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .mobile-actions {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .mobile-btn {
+                width: 100%;
+                padding: 1rem 1.5rem;
+            }
+        }
+
+        /* Desktop specific styles */
+        @media (min-width: 769px) {
+            .desktop-deposit-container {
+                padding: 2rem;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .desktop-header {
+                margin-bottom: 3rem;
+            }
+
+            .desktop-payment-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .desktop-payment-card {
+                padding: 2rem;
+            }
+
+            .desktop-form-card {
+                padding: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .desktop-instructions-card {
+                padding: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .desktop-notes-card {
+                padding: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .desktop-actions {
+                gap: 1rem;
+            }
+
+            .desktop-btn {
+                padding: 1rem 2rem;
+            }
+        }
+
+        /* Animation keyframes */
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .animate-slide-in-right {
+            animation: slideInRight 0.3s ease-out;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 deposit-gradient-bg">
+        <!-- Mobile Layout -->
+        <div class="lg:hidden mobile-deposit-container">
+            <!-- Breadcrumb Mobile -->
+            <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-6">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home"></i>
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="{% url 'wallet' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Wallet</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 dark:text-white font-medium">Deposit</span>
+            </nav>
+
+            <!-- Header Mobile -->
+            <div class="text-center mobile-header">
+                <div class="w-16 h-16 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-money-bill-wave text-white text-2xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                    Manual <span class="text-primary-600 dark:text-primary-400">Deposit</span>
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">
+                    Add funds via bKash, Nagad, Rocket, or Bank Transfer
+                </p>
+            </div>
+
+            <!-- Payment Methods Mobile -->
+            <div class="grid mobile-payment-grid">
+                <!-- bKash -->
+                <div class="deposit-card mobile-payment-card payment-method-card" data-method="bkash">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-pink-500 to-pink-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-mobile-alt text-white text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">bKash</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Mobile Banking</p>
+                        </div>
+                        <button onclick="copyToClipboard('01712345678')"
+                                class="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-800/30 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-copy text-primary-600 dark:text-primary-400 text-sm"></i>
+                        </button>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                        <div class="space-y-2">
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Account Number:</div>
+                                <div class="font-mono font-bold text-gray-900 dark:text-white text-lg">01712345678</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Transaction Type:</div>
+                                <div class="text-sm text-gray-700 dark:text-gray-300">Send Money (Personal)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nagad -->
+                <div class="deposit-card mobile-payment-card payment-method-card" data-method="nagad">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-mobile-alt text-white text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Nagad</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Mobile Banking</p>
+                        </div>
+                        <button onclick="copyToClipboard('01723456789')"
+                                class="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-800/30 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-copy text-primary-600 dark:text-primary-400 text-sm"></i>
+                        </button>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                        <div class="space-y-2">
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Account Number:</div>
+                                <div class="font-mono font-bold text-gray-900 dark:text-white text-lg">01723456789</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Transaction Type:</div>
+                                <div class="text-sm text-gray-700 dark:text-gray-300">Send Money (Personal)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rocket -->
+                <div class="deposit-card mobile-payment-card payment-method-card" data-method="rocket">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-mobile-alt text-white text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Rocket</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Mobile Banking</p>
+                        </div>
+                        <button onclick="copyToClipboard('017234567891')"
+                                class="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-800/30 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-copy text-primary-600 dark:text-primary-400 text-sm"></i>
+                        </button>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                        <div class="space-y-2">
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Account Number:</div>
+                                <div class="font-mono font-bold text-gray-900 dark:text-white text-lg">017234567891</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Transaction Type:</div>
+                                <div class="text-sm text-gray-700 dark:text-gray-300">Send Money (Personal)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bank Transfer -->
+                <div class="deposit-card mobile-payment-card payment-method-card" data-method="bank_transfer">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-university text-white text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Bank Transfer</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Dutch Bangla Bank</p>
+                        </div>
+                        <button onclick="copyToClipboard('1234567890123456')"
+                                class="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-800/30 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-copy text-primary-600 dark:text-primary-400 text-sm"></i>
+                        </button>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                        <div class="space-y-3">
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Account Number:</div>
+                                <div class="font-mono font-bold text-gray-900 dark:text-white text-lg">1234567890123456</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Account Name:</div>
+                                <div class="text-sm text-gray-700 dark:text-gray-300 font-medium">JP MCQ Platform Limited</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Branch:</div>
+                                <div class="text-sm text-gray-700 dark:text-gray-300 font-medium">Dhanmondi Branch</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deposit Form Mobile -->
+            <div class="deposit-card mobile-form-card">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-money-bill-wave text-primary-600 dark:text-primary-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Deposit Form</h2>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Fill in your deposit details</p>
+                    </div>
+                </div>
+
+                <form method="post" hx-post="{% url 'manual_deposit' %}" hx-target="body" hx-swap="outerHTML">
+                    {% csrf_token %}
+
+                    <div class="space-y-4">
+                        <!-- Amount -->
+                        <div>
+                            <label for="amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Amount (BDT) *
+                            </label>
+                            <input type="number" name="amount" id="amount" required min="10" step="0.01"
+                                   placeholder="Enter amount (minimum ৳10)"
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Minimum deposit: ৳10</p>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div>
+                            <label for="payment_method" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Payment Method *
+                            </label>
+                            <select name="payment_method" id="payment_method" required
+                                    class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                                <option value="">Select Payment Method</option>
+                                <option value="bkash">bKash (01712345678)</option>
+                                <option value="nagad">Nagad (01723456789)</option>
+                                <option value="rocket">Rocket (017234567891)</option>
+                                <option value="bank_transfer">Bank Transfer (DBBL)</option>
+                            </select>
+                        </div>
+
+                        <!-- Transaction ID -->
+                        <div>
+                            <label for="transaction_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Transaction ID *
+                            </label>
+                            <input type="text" name="transaction_id" id="transaction_id" required
+                                   placeholder="Enter transaction ID"
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Transaction ID from your payment confirmation</p>
+                        </div>
+
+                        <!-- Sender Number -->
+                        <div>
+                            <label for="sender_number" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Your Phone/Account Number *
+                            </label>
+                            <input type="text" name="sender_number" id="sender_number" required
+                                   placeholder="Your mobile/account number"
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Number you sent money from (for verification)</p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="deposit-btn w-full text-center mt-6">
+                        <i class="fas fa-paper-plane mr-2"></i>
+                        Submit Deposit Request
+                    </button>
+                </form>
+            </div>
+
+            <!-- Instructions Mobile -->
+            <div class="deposit-card mobile-instructions-card">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-info-circle text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Payment Instructions</h2>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Follow these steps to complete your deposit</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                            1
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900 dark:text-white text-sm">Choose Payment Method</h4>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Select your preferred payment method from the account details above.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                            2
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900 dark:text-white text-sm">Send Money</h4>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Send the exact amount to the provided account number.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                            3
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900 dark:text-white text-sm">Fill Form</h4>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Complete the deposit form with your payment details and transaction ID.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                            4
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900 dark:text-white text-sm">Wait for Approval</h4>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Our team will verify and approve your deposit within 24 hours.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Important Notes Mobile -->
+            <div class="deposit-card mobile-notes-card">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Important Notes</h2>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Please read carefully before proceeding</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-check text-white text-xs"></i>
+                        </div>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Minimum deposit amount is ৳10</span>
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-check text-white text-xs"></i>
+                        </div>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Processing time: Usually within 24 hours</span>
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-check text-white text-xs"></i>
+                        </div>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Send exact amount to avoid discrepancies</span>
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <div class="w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-exclamation text-white text-xs"></i>
+                        </div>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Keep transaction ID safe for reference</span>
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <div class="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-times text-white text-xs"></i>
+                        </div>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Wrong account numbers may cause delays or loss of funds</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons Mobile -->
+            <div class="flex mobile-actions">
+                <a href="{% url 'wallet' %}" class="secondary-btn mobile-btn text-center">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Wallet
+                </a>
+                <a href="{% url 'deposit_history' %}" class="deposit-btn mobile-btn text-center">
+                    <i class="fas fa-history mr-2"></i>
+                    View History
+                </a>
+            </div>
+        </div>
+
+        <!-- Desktop Layout -->
+        <div class="hidden lg:block desktop-deposit-container">
+            <!-- Breadcrumb Desktop -->
+            <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-8">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home"></i>
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="{% url 'wallet' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Wallet</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 dark:text-white font-medium">Manual Deposit</span>
+            </nav>
+
+            <!-- Header Desktop -->
+            <div class="text-center desktop-header">
+                <div class="w-20 h-20 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-money-bill-wave text-white text-3xl"></i>
+                </div>
+                <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                    Manual <span class="text-primary-600 dark:text-primary-400">Deposit</span>
+                </h1>
+                <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                    Add funds to your wallet via bKash, Nagad, Rocket, or Bank Transfer
+                </p>
+            </div>
+
+            <!-- Main Content Grid Desktop -->
+            <div class="grid grid-cols-3 gap-8">
+                <!-- Left Column: Payment Methods & Form -->
+                <div class="col-span-2 space-y-8">
+                    <!-- Payment Methods Desktop -->
+                    <div class="grid desktop-payment-grid">
+                        <!-- bKash -->
+                        <div class="deposit-card desktop-payment-card payment-method-card" data-method="bkash">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="w-14 h-14 bg-gradient-to-r from-pink-500 to-pink-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">bKash</h3>
+                                    <p class="text-gray-500 dark:text-gray-400">Mobile Banking</p>
+                                </div>
+                                <button onclick="copyToClipboard('01712345678')"
+                                        class="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-800/30 rounded-xl flex items-center justify-center transition-colors">
+                                    <i class="fas fa-copy text-primary-600 dark:text-primary-400"></i>
+                                </button>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                                <div class="space-y-3">
+                                    <div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">Account Number:</div>
+                                        <div class="font-mono font-bold text-gray-900 dark:text-white text-xl">01712345678</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">Transaction Type:</div>
+                                        <div class="text-gray-700 dark:text-gray-300">Send Money (Personal)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nagad -->
+                        <div class="deposit-card desktop-payment-card payment-method-card" data-method="nagad">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="w-14 h-14 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Nagad</h3>
+                                    <p class="text-gray-500 dark:text-gray-400">Mobile Banking</p>
+                                </div>
+                                <button onclick="copyToClipboard('01723456789')"
+                                        class="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-800/30 rounded-xl flex items-center justify-center transition-colors">
+                                    <i class="fas fa-copy text-primary-600 dark:text-primary-400"></i>
+                                </button>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                                <div class="space-y-3">
+                                    <div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">Account Number:</div>
+                                        <div class="font-mono font-bold text-gray-900 dark:text-white text-xl">01723456789</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">Transaction Type:</div>
+                                        <div class="text-gray-700 dark:text-gray-300">Send Money (Personal)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rocket -->
+                        <div class="deposit-card desktop-payment-card payment-method-card" data-method="rocket">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="w-14 h-14 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Rocket</h3>
+                                    <p class="text-gray-500 dark:text-gray-400">Mobile Banking</p>
+                                </div>
+                                <button onclick="copyToClipboard('017234567891')"
+                                        class="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-800/30 rounded-xl flex items-center justify-center transition-colors">
+                                    <i class="fas fa-copy text-primary-600 dark:text-primary-400"></i>
+                                </button>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                                <div class="space-y-3">
+                                    <div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">Account Number:</div>
+                                        <div class="font-mono font-bold text-gray-900 dark:text-white text-xl">017234567891</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">Transaction Type:</div>
+                                        <div class="text-gray-700 dark:text-gray-300">Send Money (Personal)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bank Transfer -->
+                        <div class="deposit-card desktop-payment-card payment-method-card" data-method="bank_transfer">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="w-14 h-14 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-university text-white text-2xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Bank Transfer</h3>
+                                    <p class="text-gray-500 dark:text-gray-400">Dutch Bangla Bank</p>
+                                </div>
+                                <button onclick="copyToClipboard('1234567890123456')"
+                                        class="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-800/30 rounded-xl flex items-center justify-center transition-colors">
+                                    <i class="fas fa-copy text-primary-600 dark:text-primary-400"></i>
+                                </button>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">Account Number:</div>
+                                        <div class="font-mono font-bold text-gray-900 dark:text-white text-xl">1234567890123456</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">Account Name:</div>
+                                        <div class="text-gray-700 dark:text-gray-300 font-medium">JP MCQ Platform Limited</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">Branch:</div>
+                                        <div class="text-gray-700 dark:text-gray-300 font-medium">Dhanmondi Branch</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deposit Form Desktop -->
+                    <div class="deposit-card desktop-form-card">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <div class="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-money-bill-wave text-primary-600 dark:text-primary-400 text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Deposit Form</h2>
+                                <p class="text-gray-500 dark:text-gray-400">Fill in your deposit details</p>
+                            </div>
+                        </div>
+
+                        <form method="post" hx-post="{% url 'manual_deposit' %}" hx-target="body" hx-swap="outerHTML">
+                            {% csrf_token %}
+
+                            <div class="grid grid-cols-2 gap-6">
+                                <!-- Amount -->
+                                <div class="col-span-2">
+                                    <label for="amount_desktop" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Amount (BDT) *
+                                    </label>
+                                    <input type="number" name="amount" id="amount_desktop" required min="10" step="0.01"
+                                           placeholder="Enter amount (minimum ৳10)"
+                                           class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Minimum deposit: ৳10</p>
+                                </div>
+
+                                <!-- Payment Method -->
+                                <div class="col-span-2">
+                                    <label for="payment_method_desktop" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Payment Method *
+                                    </label>
+                                    <select name="payment_method" id="payment_method_desktop" required
+                                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                                        <option value="">Select Payment Method</option>
+                                        <option value="bkash">bKash (01712345678)</option>
+                                        <option value="nagad">Nagad (01723456789)</option>
+                                        <option value="rocket">Rocket (017234567891)</option>
+                                        <option value="bank_transfer">Bank Transfer (DBBL)</option>
+                                    </select>
+                                </div>
+
+                                <!-- Transaction ID -->
+                                <div class="col-span-2">
+                                    <label for="transaction_id_desktop" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Transaction ID *
+                                    </label>
+                                    <input type="text" name="transaction_id" id="transaction_id_desktop" required
+                                           placeholder="Enter transaction ID"
+                                           class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Transaction ID from your payment confirmation</p>
+                                </div>
+
+                                <!-- Sender Number -->
+                                <div class="col-span-2">
+                                    <label for="sender_number_desktop" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Your Phone/Account Number *
+                                    </label>
+                                    <input type="text" name="sender_number" id="sender_number_desktop" required
+                                           placeholder="Your mobile/account number"
+                                           class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Number you sent money from (for verification)</p>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="deposit-btn w-full text-center mt-8 text-lg">
+                                <i class="fas fa-paper-plane mr-3"></i>
+                                Submit Deposit Request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right Column: Instructions & Notes -->
+                <div class="space-y-8">
+                    <!-- Instructions Desktop -->
+                    <div class="deposit-card desktop-instructions-card">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-info-circle text-blue-600 dark:text-blue-400 text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Payment Instructions</h2>
+                                <p class="text-gray-500 dark:text-gray-400">Follow these steps to complete your deposit</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                                    1
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">Choose Payment Method</h4>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Select your preferred payment method from the account details above.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-4">
+                                <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                                    2
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">Send Money</h4>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Send the exact amount to the provided account number.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-4">
+                                <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                                    3
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">Fill Form</h4>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Complete the deposit form with your payment details and transaction ID.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-4">
+                                <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                                    4
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">Wait for Approval</h4>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Our team will verify and approve your deposit within 24 hours.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Important Notes Desktop -->
+                    <div class="deposit-card desktop-notes-card">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <div class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Important Notes</h2>
+                                <p class="text-gray-500 dark:text-gray-400">Please read carefully before proceeding</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-check text-white text-sm"></i>
+                                </div>
+                                <span class="text-gray-700 dark:text-gray-300">Minimum deposit amount is ৳10</span>
+                            </div>
+
+                            <div class="flex items-center space-x-4">
+                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-check text-white text-sm"></i>
+                                </div>
+                                <span class="text-gray-700 dark:text-gray-300">Processing time: Usually within 24 hours</span>
+                            </div>
+
+                            <div class="flex items-center space-x-4">
+                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-check text-white text-sm"></i>
+                                </div>
+                                <span class="text-gray-700 dark:text-gray-300">Send exact amount to avoid discrepancies</span>
+                            </div>
+
+                            <div class="flex items-center space-x-4">
+                                <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-exclamation text-white text-sm"></i>
+                                </div>
+                                <span class="text-gray-700 dark:text-gray-300">Keep transaction ID safe for reference</span>
+                            </div>
+
+                            <div class="flex items-center space-x-4">
+                                <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-times text-white text-sm"></i>
+                                </div>
+                                <span class="text-gray-700 dark:text-gray-300">Wrong account numbers may cause delays or loss of funds</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons Desktop -->
+                    <div class="flex desktop-actions">
+                        <a href="{% url 'wallet' %}" class="secondary-btn desktop-btn text-center flex-1">
+                            <i class="fas fa-arrow-left mr-3"></i>
+                            Back to Wallet
+                        </a>
+                        <a href="{% url 'deposit_history' %}" class="deposit-btn desktop-btn text-center flex-1">
+                            <i class="fas fa-history mr-3"></i>
+                            View History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                // Create temporary toast notification
+                const toast = document.createElement('div');
+                toast.className = 'fixed top-20 right-4 bg-primary-500 text-white px-4 py-3 rounded-xl z-50 animate-slide-in-right shadow-lg';
+                toast.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-check mr-3"></i>
+                    <span class="text-sm font-medium">Copied: ${text}</span>
+                </div>
+            `;
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }).catch(function() {
+                alert('Failed to copy: ' + text);
+            });
+        }
+
+        // Add payment method selection functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const paymentCards = document.querySelectorAll('.payment-method-card');
+
+            paymentCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const method = this.dataset.method;
+                    const selectElement = document.getElementById('payment_method') || document.getElementById('payment_method_desktop');
+
+                    if (selectElement) {
+                        selectElement.value = method;
+                    }
+
+                    // Remove selected class from all cards
+                    paymentCards.forEach(c => c.classList.remove('selected'));
+                    // Add selected class to clicked card
+                    this.classList.add('selected');
+                });
+            });
+
+            // Form validation
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const amount = this.querySelector('input[name="amount"]');
+                    const paymentMethod = this.querySelector('select[name="payment_method"]');
+                    const transactionId = this.querySelector('input[name="transaction_id"]');
+                    const senderNumber = this.querySelector('input[name="sender_number"]');
+
+                    if (!amount.value || !paymentMethod.value || !transactionId.value || !senderNumber.value) {
+                        e.preventDefault();
+                        alert('Please fill in all required fields.');
+                        return;
+                    }
+
+                    if (parseFloat(amount.value) < 10) {
+                        e.preventDefault();
+                        alert('Minimum deposit amount is ৳10.');
+                        return;
+                    }
+
+                    // Show loading state
+                    const submitButton = this.querySelector('button[type="submit"]');
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+                });
+            });
+        });
+    </script>
+{% endblock %}

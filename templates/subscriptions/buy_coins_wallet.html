@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Buy Coins with Wallet - JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Purchase coins using your wallet balance on JP MCQ Platform. Secure wallet transactions for buying coins instantly.{% endblock %}
+
+{% block meta_keywords %}buy coins, wallet purchase, online coins, mcq platform wallet, instant coins, secure transaction{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                    <i class="fas fa-wallet mr-3 text-primary-600 dark:text-primary-400"></i>Buy with Wallet
+                </h1>
+                <p class="text-gray-600 dark:text-gray-300 text-sm sm:text-base">
+                    Purchase coins using your wallet balance
+                </p>
+            </div>
+
+            <!-- Purchase Form -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 sm:p-8 border border-gray-200 dark:border-gray-700 shadow-lg">
+                <!-- Package Details -->
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-primary-500 to-primary-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-coins text-white text-3xl"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ package.name }}</h2>
+                    <div class="text-3xl sm:text-4xl font-bold text-primary-600 dark:text-primary-400 mb-4">
+                        {{ package.coins }}
+                        <span class="text-sm text-gray-500 dark:text-gray-400 block">Coins</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+                        ৳{{ package.price }}
+                        <span class="text-sm text-gray-500 dark:text-gray-400 block">BDT</span>
+                    </div>
+                </div>
+
+                <!-- Balance Check -->
+                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 sm:p-6 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Your Wallet Balance</h3>
+                            <div class="flex items-center">
+                                <i class="fas fa-money-bill text-green-500 dark:text-green-400 mr-2"></i>
+                                <span class="text-xl font-bold text-gray-900 dark:text-white">৳{{ user_wallet_bdt }}</span>
+                            </div>
+                        </div>
+                        <div class="text-sm">
+                            {% if user_wallet_bdt >= package.price %}
+                                <div class="bg-green-50 dark:bg-green-900/20 px-4 py-2 rounded-full border border-green-200 dark:border-green-800">
+                                    <i class="fas fa-check-circle text-green-600 dark:text-green-400 mr-2"></i>
+                                    <span class="text-green-600 dark:text-green-400 font-medium">Sufficient Balance</span>
+                                </div>
+                            {% else %}
+                                <div class="bg-red-50 dark:bg-red-900/20 px-4 py-2 rounded-full border border-red-200 dark:border-red-800">
+                                    <i class="fas fa-exclamation-circle text-red-600 dark:text-red-400 mr-2"></i>
+                                    <span class="text-red-600 dark:text-red-400 font-medium">Insufficient Balance</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction Details -->
+                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 sm:p-6 mb-6">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Transaction Details</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-gray-600 dark:text-gray-400">Package:</span>
+                            <span class="text-gray-900 dark:text-white font-medium">{{ package.name }}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-gray-600 dark:text-gray-400">Coins:</span>
+                            <span class="text-gray-900 dark:text-white font-medium">{{ package.coins }}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-gray-600 dark:text-gray-400">Price:</span>
+                            <span class="text-gray-900 dark:text-white font-medium">৳{{ package.price }}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-gray-600 dark:text-gray-400">Payment Method:</span>
+                            <span class="text-gray-900 dark:text-white font-medium">
+                            <i class="fas fa-wallet mr-1 text-primary-600 dark:text-primary-400"></i>Wallet Balance
+                        </span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-gray-600 dark:text-gray-400">Remaining Balance:</span>
+                            <span class="text-gray-900 dark:text-white font-medium">৳{{ remaining_balance|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <form method="post" class="space-y-4" x-data="{ loading: false }" @submit="loading = true">
+                    {% csrf_token %}
+                    {% if user_wallet_bdt >= package.price %}
+                        <button type="submit"
+                                :disabled="loading"
+                                class="w-full bg-primary-600 hover:bg-primary-700 text-white px-6 py-4 rounded-lg text-base font-medium inline-flex items-center justify-center transition-all duration-300 hover:scale-[1.02] disabled:opacity-70 disabled:cursor-not-allowed">
+                            <i class="fas fa-shopping-cart mr-2" :class="loading ? 'hidden' : ''"></i>
+                            <i class="fas fa-spinner fa-spin mr-2" :class="loading ? '' : 'hidden'"></i>
+                            <span x-text="loading ? 'Processing...' : 'Confirm Purchase'"></span>
+                        </button>
+                    {% else %}
+                        <div class="text-center">
+                            <p class="text-red-600 dark:text-red-400 mb-4 text-sm sm:text-base">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>
+                                You need ৳{{ required_amount|floatformat:2 }} more to purchase this package
+                            </p>
+                            <a href="{% url 'manual_deposit' %}"
+                               class="w-full bg-accent-600 hover:bg-accent-700 text-white px-6 py-4 rounded-lg text-base font-medium inline-flex items-center justify-center transition-all duration-300 hover:scale-[1.02]">
+                                <i class="fas fa-plus mr-2"></i>
+                                <span>Add Funds to Wallet</span>
+                            </a>
+                        </div>
+                    {% endif %}
+                </form>
+
+                <!-- Alternative Options -->
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <a href="{% url 'buy_coins_with_deposit' package.id %}"
+                           class="flex-1 bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white px-4 py-3 rounded-lg text-sm font-medium inline-flex items-center justify-center transition-all duration-300 hover:bg-gray-200 dark:hover:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:border-accent-400 dark:hover:border-accent-400">
+                            <i class="fas fa-money-bill mr-2"></i>
+                            <span>Pay with Manual Deposit</span>
+                        </a>
+                        <a href="{% url 'coin_packages' %}"
+                           class="flex-1 bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white px-4 py-3 rounded-lg text-sm font-medium inline-flex items-center justify-center transition-all duration-300 hover:bg-gray-200 dark:hover:bg-gray-800 border border-gray-300 dark:border-gray-600">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            <span>Back to Packages</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 sm:p-6 mt-8 border border-blue-200 dark:border-blue-800">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-shield-alt text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Secure Transaction</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">
+                            Your payment is processed securely and coins will be added to your account instantly upon successful payment.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": "{{ package.name }}",
+    "description": "Purchase {{ package.coins }} coins for ৳{{ package.price }} using wallet balance",
+    "offers": {
+        "@type": "Offer",
+        "price": "{{ package.price }}",
+        "priceCurrency": "BDT",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+            "@type": "Organization",
+            "name": "JP MCQ Platform"
+        }
+    }
+}
+    </script>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle form submission feedback
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    // Validation logic can be added here if needed
+                    console.log('Form submitted for wallet purchase');
+                });
+            }
+
+            // Update page title with package name for better UX
+            document.title = "Buy {{ package.name }} - {{ package.coins }} Coins | JP MCQ Platform";
+        });
+    </script>
+{% endblock %}

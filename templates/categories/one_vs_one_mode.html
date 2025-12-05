@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}1 vs 1 Challenge - {{ category.name }} - JPapp{% endblock %}
+
+{% block description %}Challenge another player in {{ category.name }} with our exciting 1 vs 1 mode. Test your knowledge in real-time competition.{% endblock %}
+
+{% block keywords %}1v1 challenge, quiz competition, {{ category.name }}, real-time quiz, competitive learning{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 py-8">
+        <!-- Breadcrumb Navigation -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-2 text-sm">
+                <li><a href="{% url 'home' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Home</a></li>
+                <li class="text-gray-500">/</li>
+                <li><a href="{% url 'category_list' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Categories</a></li>
+                <li class="text-gray-500">/</li>
+                <li><a href="{% url 'category_detail' category.slug %}" class="text-gray-400 hover:text-primary-400 transition-colors">{{ category.name }}</a></li>
+                <li class="text-gray-500">/</li>
+                <li class="text-primary-400 font-medium">1 vs 1 Challenge</li>
+            </ol>
+        </nav>
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-gradient mb-4">1 vs 1 Challenge</h1>
+                <h2 class="text-xl text-primary-400 mb-2">{{ category.name }}</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Compete head-to-head with another player in real-time</p>
+            </div>
+
+            <!-- Challenge Setup -->
+            <div class="glass-effect rounded-xl p-8 mb-8">
+                <div class="text-center mb-8">
+                    <div class="w-24 h-24 bg-gradient-to-r from-primary-500 to-accent-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-trophy text-white text-3xl" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Challenge Rules</h3>
+                    <p class="text-gray-400">15 questions • 5 minutes • Real-time competition</p>
+                </div>
+
+                <!-- Rules List -->
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="space-y-4">
+                        <h4 class="text-lg font-semibold text-primary-400 mb-4">How it works:</h4>
+                        <div class="flex items-start space-x-3">
+                            <div class="w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <span class="text-white text-sm font-bold">1</span>
+                            </div>
+                            <p class="text-gray-300">Answer 15 questions as fast as you can</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <div class="w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <span class="text-white text-sm font-bold">2</span>
+                            </div>
+                            <p class="text-gray-300">Compete against another player or AI bot</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <div class="w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <span class="text-white text-sm font-bold">3</span>
+                            </div>
+                            <p class="text-gray-300">Most correct answers wins the match</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h4 class="text-lg font-semibold text-accent-400 mb-4">Scoring:</h4>
+                        <div class="flex items-center justify-between text-gray-300">
+                            <span>Correct Answer:</span>
+                            <span class="text-green-400 font-bold">+1 Point</span>
+                        </div>
+                        <div class="flex items-center justify-between text-gray-300">
+                            <span>Wrong Answer:</span>
+                            <span class="text-red-400 font-bold">0 Points</span>
+                        </div>
+                        <div class="flex items-center justify-between text-gray-300">
+                            <span>Time Limit:</span>
+                            <span class="text-yellow-400 font-bold">5 Minutes</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if not is_subscriber and not can_attempt %}
+                    <!-- Access Restricted -->
+                    <div class="bg-red-500/10 border border-red-500/20 rounded-lg p-6 text-center">
+                        <i class="fas fa-lock text-red-400 text-3xl mb-4" aria-hidden="true"></i>
+                        <h3 class="text-xl font-bold text-red-400 mb-2">Daily Limit Reached</h3>
+                        <p class="text-gray-300 mb-4">You've used all your daily 1v1 attempts. Subscribe for unlimited access!</p>
+                        <a href="{% url 'subscription_plans' %}"
+                           class="btn-accent px-6 py-3 rounded-lg text-white font-medium inline-flex items-center">
+                            <i class="fas fa-crown mr-2" aria-hidden="true"></i>
+                            View Subscription Plans
+                        </a>
+                    </div>
+                {% else %}
+                    <!-- Start Challenge Button -->
+                    <div class="text-center">
+                        <form method="post" action="{% url 'start_one_vs_one' %}" class="inline-block">
+                            {% csrf_token %}
+                            <input type="hidden" name="category" value="{{ category.id }}">
+                            <button type="submit"
+                                    class="btn-primary px-8 py-4 rounded-lg text-white font-bold text-lg inline-flex items-center">
+                                <i class="fas fa-play mr-3" aria-hidden="true"></i>
+                                Start Challenge
+                            </button>
+                        </form>
+                    </div>
+
+                    {% if not is_subscriber %}
+                        <div class="mt-6 text-center">
+                            <p class="text-sm text-gray-400">
+                                Free users: {{ attempts_remaining }} attempts remaining today
+                            </p>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <!-- Recent Matches -->
+            {% if recent_matches %}
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-white mb-6 flex items-center">
+                        <i class="fas fa-history mr-3 text-primary-400" aria-hidden="true"></i>
+                        Recent Matches
+                    </h3>
+
+                    <div class="space-y-3">
+                        {% for match in recent_matches %}
+                            <div class="flex items-center justify-between p-4 bg-dark-800/50 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-accent-400 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-user text-white" aria-hidden="true"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-white font-medium">vs Bot Player</p>
+                                        <p class="text-sm text-gray-400">{{ match.created_at__date }}</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-lg font-bold {% if match.correct >= 8 %}text-green-400{% elif match.correct >= 5 %}text-yellow-400{% else %}text-red-400{% endif %}">
+                                        {{ match.correct }}/{{ match.count }}
+                                    </p>
+                                    <p class="text-sm text-gray-400">
+                                        {{ match.correct|floatformat:0 }}/{{ match.count|floatformat:0 }} correct
+                                    </p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

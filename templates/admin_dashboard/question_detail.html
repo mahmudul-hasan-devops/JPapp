@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Question Detail - JPapp Admin{% endblock %}
+
+{% block description %}View detailed information about question including statistics and answer distribution.{% endblock %}
+
+{% block keywords %}question detail, admin, statistics, analysis, JPapp{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 pt-6">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav class="flex mb-6" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="{% url 'admin_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-2"></i>Admin Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <a href="{% url 'question_management' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Question Management</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-gray-600 mx-2"></i>
+                            <span class="text-white">Question Detail</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="glass-effect rounded-xl p-6 mb-6">
+                <div class="flex flex-col md:flex-row md:items-start md:justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center mb-4">
+                            <h1 class="text-2xl font-bold text-white mr-4">Question #{{ question.id }}</h1>
+                            <div class="flex items-center space-x-2">
+                            <span class="px-3 py-1 rounded-full text-sm font-medium
+                                {% if question.difficulty == 'easy' %}bg-green-500/20 text-green-400
+                                {% elif question.difficulty == 'medium' %}bg-yellow-500/20 text-yellow-400
+                                {% else %}bg-red-500/20 text-red-400{% endif %}">
+                                {{ question.get_difficulty_display }}
+                            </span>
+                                <span class="px-3 py-1 rounded-full text-sm font-medium
+                                {% if question.question_type == 'single' %}bg-blue-500/20 text-blue-400
+                                {% else %}bg-purple-500/20 text-purple-400{% endif %}">
+                                {{ question.get_question_type_display }}
+                            </span>
+                                {% if question.is_active %}
+                                    <span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm font-medium">
+                                    <i class="fas fa-check-circle mr-1"></i>Active
+                                </span>
+                                {% else %}
+                                    <span class="px-3 py-1 bg-gray-500/20 text-gray-400 rounded-full text-sm font-medium">
+                                    <i class="fas fa-eye-slash mr-1"></i>Inactive
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-2">Created on {{ question.created_at|date:"M d, Y" }} by {{ question.created_by.username }}</p>
+                        <div class="flex flex-wrap gap-2">
+                            {% for category in question.categories.all %}
+                                <span class="px-3 py-1 bg-primary-500/20 text-primary-400 rounded-full text-sm">
+                                {{ category.name }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <a href="{% url 'edit_question' question.id %}"
+                           class="btn-primary px-6 py-3 rounded-lg font-medium inline-flex items-center">
+                            <i class="fas fa-edit mr-2"></i>Edit Question
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Total Attempts</p>
+                            <p class="text-2xl font-bold text-white">{{ total_attempts }}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-primary-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-users text-primary-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Correct Attempts</p>
+                            <p class="text-2xl font-bold text-white">{{ correct_attempts }}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check text-green-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Accuracy Rate</p>
+                            <p class="text-2xl font-bold text-white">{{ accuracy|floatformat:1 }}%</p>
+                        </div>
+                        <div class="w-12 h-12 bg-accent-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chart-line text-accent-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-xl p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Points</p>
+                            <p class="text-2xl font-bold text-white">{{ question.points }}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-yellow-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-star text-yellow-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Content -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Question Text -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-white mb-4">Question</h3>
+                    <div class="space-y-4">
+                        {% if question.image %}
+                            <div class="mb-4">
+                                <img src="{{ question.image.url }}" alt="Question image"
+                                     class="w-full max-w-md rounded-lg border border-gray-600">
+                            </div>
+                        {% endif %}
+                        <div class="text-white text-lg leading-relaxed">{{ question.question_text }}</div>
+                        {% if question.explanation %}
+                            <div class="mt-6 p-4 bg-dark-800/50 rounded-lg">
+                                <h4 class="text-white font-semibold mb-2">Explanation:</h4>
+                                <p class="text-gray-300">{{ question.explanation }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Answer Options -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-white mb-4">Answer Options</h3>
+                    <div class="space-y-3">
+                        {% for option in options %}
+                            <div class="flex items-center justify-between p-3 rounded-lg border transition-colors
+                            {% if option.is_correct %}border-green-500 bg-green-500/10{% else %}border-gray-600 bg-dark-800/30{% endif %}">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center
+                                    {% if option.is_correct %}bg-green-500 text-white{% else %}bg-gray-600 text-gray-300{% endif %}">
+                                        {{ forloop.counter }}
+                                    </div>
+                                    <span class="text-white">{{ option.option_text }}</span>
+                                </div>
+                                {% if option.is_correct %}
+                                    <i class="fas fa-check text-green-400"></i>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option Statistics -->
+            {% if option_stats %}
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-white mb-6">Answer Distribution</h3>
+                    <div class="space-y-4">
+                        {% for stat in option_stats %}
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 rounded-full flex items-center justify-center
+                            {% if stat.option.is_correct %}bg-green-500 text-white{% else %}bg-gray-600 text-gray-300{% endif %}">
+                                    {{ forloop.counter }}
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-white font-medium">{{ stat.option.option_text|truncatewords:8 }}</span>
+                                        <span class="text-gray-400">{{ stat.count }} ({{ stat.percentage|floatformat:1 }}%)</span>
+                                    </div>
+                                    <div class="w-full bg-dark-800 rounded-full h-2">
+                                        <div class="h-2 rounded-full transition-all duration-300
+                                    {% if stat.option.is_correct %}bg-green-500{% else %}bg-gray-500{% endif %}"
+                                             style="width: {{ stat.percentage }}%"></div>
+                                    </div>
+                                </div>
+                                {% if stat.option.is_correct %}
+                                    <i class="fas fa-check text-green-400"></i>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

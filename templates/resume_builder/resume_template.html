@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Resume Template - JPapp{% endblock %}
+
+{% block description %}Professional resume template with modern design and customizable sections for your career profile.{% endblock %}
+
+{% block keywords %}resume template, professional resume, career profile, job application, CV template{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-dark-900 py-8">
+        <!-- Breadcrumb Navigation -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-2 text-sm">
+                <li><a href="{% url 'home' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Home</a></li>
+                <li class="text-gray-500">/</li>
+                <li><a href="{% url 'resume_dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">Resume Builder</a></li>
+                <li class="text-gray-500">/</li>
+                <li class="text-primary-400 font-medium">Template</li>
+            </ol>
+        </nav>
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-gradient mb-4">Resume Template</h1>
+                <p class="text-gray-400 max-w-2xl mx-auto">Professional resume template with modern design</p>
+            </div>
+
+            <!-- Resume Content -->
+            <div class="glass-effect rounded-xl p-8 mb-8">
+                <!-- Template CSS -->
+                <style>
+                    {{ template_css|safe }}
+                </style>
+
+                <!-- Template HTML -->
+                <div class="resume-content">
+                    {{ template_html|safe }}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="window.print()"
+                        class="btn-primary px-6 py-3 rounded-lg text-white font-medium inline-flex items-center justify-center">
+                    <i class="fas fa-print mr-2" aria-hidden="true"></i>
+                    Print Resume
+                </button>
+
+                <a href="{% url 'resume_dashboard' %}"
+                   class="glass-light border border-gray-600 hover:border-primary-500 px-6 py-3 rounded-lg text-white font-medium inline-flex items-center justify-center transition-colors">
+                    <i class="fas fa-arrow-left mr-2" aria-hidden="true"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .resume-content, .resume-content * {
+                visibility: visible;
+            }
+            .resume-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            nav, .action-buttons, header, footer {
+                display: none !important;
+            }
+        }
+    </style>
+{% endblock %}

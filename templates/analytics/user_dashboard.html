@@ -1,0 +1,735 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Analytics Dashboard - JP MCQ Platform{% endblock %}
+
+{% block meta_description %}View your learning analytics, performance insights, progress tracking, and detailed statistics on JP MCQ Platform's comprehensive dashboard.{% endblock %}
+
+{% block meta_keywords %}analytics dashboard, learning analytics, performance insights, progress tracking, statistics, mcq performance, study analytics{% endblock %}
+
+{% block canonical_path %}{% url 'analytics_dashboard' %}{% endblock %}
+
+{% block og_title %}Analytics Dashboard - JP MCQ Platform{% endblock %}
+
+{% block og_description %}Track your learning progress and performance insights with comprehensive analytics on JP MCQ Platform.{% endblock %}
+
+{% block og_url_path %}{% url 'analytics_dashboard' %}{% endblock %}
+
+{% block og_image %}{% static 'img/analytics-og.jpg' %}{% endblock %}
+
+{% block twitter_title %}Analytics Dashboard - JP MCQ Platform{% endblock %}
+
+{% block twitter_description %}View your learning analytics and performance insights on JP MCQ Platform.{% endblock %}
+
+{% block twitter_image %}{% static 'img/analytics-twitter.jpg' %}{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .analytics-gradient {
+            background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+        }
+
+        .dark .analytics-gradient {
+            background: linear-gradient(135deg, #115e59 0%, #0f766e 100%);
+        }
+
+        .accuracy-gradient {
+            background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+        }
+
+        .dark .accuracy-gradient {
+            background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+        }
+
+        .performance-gradient {
+            background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+        }
+
+        .dark .performance-gradient {
+            background: linear-gradient(135deg, #fde047 0%, #eab308 100%);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .stat-card-hover:hover {
+            transform: translateY(-4px);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .weak-area-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+
+        .dark .weak-area-badge {
+            border-color: #1f2937;
+        }
+
+        .improvement-suggestion {
+            background: linear-gradient(90deg, rgba(20, 184, 166, 0.1) 0%, rgba(20, 184, 166, 0) 100%);
+            border-left: 4px solid #14b8a6;
+        }
+
+        .dark .improvement-suggestion {
+            background: linear-gradient(90deg, rgba(20, 184, 166, 0.2) 0%, rgba(20, 184, 166, 0) 100%);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pt-4 pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb Navigation -->
+            <nav class="mb-6" aria-label="Breadcrumb">
+                <ol class="flex items-center space-x-2 text-sm">
+                    <li>
+                        <a href="{% url 'dashboard' %}" class="text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                            <i class="fas fa-home mr-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="text-gray-400 dark:text-gray-500">
+                        <i class="fas fa-chevron-right"></i>
+                    </li>
+                    <li class="text-primary-600 dark:text-primary-400 font-medium">
+                        Analytics
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Page Header -->
+            <div class="mb-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Analytics Dashboard</h1>
+                        <p class="text-gray-600 dark:text-gray-400">Track your learning progress and performance insights</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="window.print()"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300 transition-colors">
+                            <i class="fas fa-download"></i>
+                            Export Report
+                        </button>
+                        <button id="refreshAnalytics"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-sm font-medium shadow-lg shadow-primary-600/30 transition-colors">
+                            <i class="fas fa-sync-alt"></i>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Overall Accuracy -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-primary-200 dark:border-primary-800/30 stat-card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 accuracy-gradient rounded-xl flex items-center justify-center">
+                            <i class="fas fa-chart-line text-white text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400">
+                        {{ user.get_accuracy|default:"0" }}%
+                    </span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">Overall Accuracy</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Across all attempts</p>
+                    <div class="mt-4">
+                        <div class="flex items-center justify-between text-sm mb-1">
+                            <span class="text-gray-600 dark:text-gray-400">Progress</span>
+                            <span class="font-medium text-gray-900 dark:text-white">{{ user.get_accuracy|default:"0" }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                            <div class="accuracy-gradient h-2 rounded-full transition-all duration-500"
+                                 style="width: {{ user.get_accuracy|default:'0' }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questions Attempted -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-accent-200 dark:border-accent-800/30 stat-card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 performance-gradient rounded-xl flex items-center justify-center">
+                            <i class="fas fa-question-circle text-white text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-accent-100 dark:bg-accent-900/30 text-accent-600 dark:text-accent-400">
+                        {{ user.total_questions_attempted|default:"0" }}
+                    </span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">Questions Attempted</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Total practice questions</p>
+                    <div class="mt-4">
+                        <div class="flex items-center gap-2 text-sm">
+                        <span class="text-green-600 dark:text-green-400 font-medium">
+                            <i class="fas fa-arrow-up mr-1"></i>
+                            {{ user.total_correct_answers|default:"0" }} correct
+                        </span>
+                            <span class="text-red-600 dark:text-red-400 font-medium">
+                            {{ user.total_incorrect_answers|default:"0" }} incorrect
+                        </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Correct Answers -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-green-200 dark:border-green-800/30 stat-card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-check-circle text-white text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400">
+                        {{ user.total_correct_answers|default:"0" }}
+                    </span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">Correct Answers</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Success rate indicator</p>
+                    <div class="mt-4">
+                        {% with correct=user.total_correct_answers|default:0 total=user.total_questions_attempted|default:1 %}
+                            <div class="flex items-center justify-between text-sm mb-1">
+                                <span class="text-gray-600 dark:text-gray-400">Success Rate</span>
+                                <span class="font-medium text-green-600 dark:text-green-400">
+                            {% if total > 0 %}{{ correct|floatformat:0 }}{% else %}0{% endif %}%
+                        </span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-green-500 to-emerald-600 h-2 rounded-full transition-all duration-500"
+                                     style="width: {% if total > 0 %}{{ correct|floatformat:0 }}{% else %}0{% endif %}%"></div>
+                            </div>
+                        {% endwith %}
+                    </div>
+                </div>
+
+                <!-- Contest Wins -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-purple-200 dark:border-purple-800/30 stat-card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-trophy text-white text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
+                        {{ user.total_contest_wins|default:"0" }}
+                    </span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">Contest Wins</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Competition achievements</p>
+                    <div class="mt-4">
+                        <div class="flex items-center gap-2">
+                            <div class="text-yellow-500">
+                                <i class="fas fa-medal"></i>
+                            </div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">
+                            {{ user.total_contests_joined|default:"0" }} contests joined
+                        </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Weekly Performance Chart -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Weekly Performance</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Accuracy trend over last 7 days</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button class="text-sm text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
+                                7D
+                            </button>
+                            <button class="text-sm text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
+                                30D
+                            </button>
+                            <button class="text-sm text-primary-600 dark:text-primary-400 font-medium">
+                                All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Click on data points for detailed view
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Category Performance -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Category Performance</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Accuracy by subject category</p>
+                        </div>
+                        <a href="{% url 'category_list' %}"
+                           class="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                    <div class="space-y-5">
+                        {% for performance in category_performance|slice:":5" %}
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-2">
+                                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                                    {{ performance.category.name|truncatechars:30 }}
+                                </span>
+                                        {% if performance.accuracy < 50 %}
+                                            <span class="weak-area-badge">Weak</span>
+                                        {% endif %}
+                                    </div>
+                                    <span class="text-sm font-bold {% if performance.accuracy >= 70 %}text-green-600 dark:text-green-400{% elif performance.accuracy >= 50 %}text-yellow-600 dark:text-yellow-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                                {{ performance.accuracy }}%
+                            </span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                                    <div class="h-2.5 rounded-full transition-all duration-700
+                                {% if performance.accuracy >= 70 %}bg-gradient-to-r from-green-500 to-emerald-600
+                                {% elif performance.accuracy >= 50 %}bg-gradient-to-r from-yellow-500 to-amber-600
+                                {% else %}bg-gradient-to-r from-red-500 to-pink-600{% endif %}"
+                                         style="width: {{ performance.accuracy }}%">
+                                    </div>
+                                </div>
+                                <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    <span>{{ performance.questions_attempted }} attempts</span>
+                                    <span>{{ performance.average_time_per_question|default:"0" }}s avg</span>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="text-center py-8">
+                                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                                    <i class="fas fa-chart-pie text-gray-400 text-2xl"></i>
+                                </div>
+                                <p class="text-gray-500 dark:text-gray-400">No category data available yet</p>
+                                <a href="{% url 'category_list' %}" class="text-primary-600 dark:text-primary-400 text-sm font-medium mt-2 inline-block">
+                                    Start Practicing <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weak Areas & Recent Contests -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Weak Areas -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-red-200 dark:border-red-800/30 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Areas for Improvement</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Focus on these weak areas</p>
+                        </div>
+                        {% if weak_areas %}
+                            <a href="{% url 'weak_areas_report' %}"
+                               class="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium">
+                                View Report <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    {% if weak_areas %}
+                        <div class="space-y-4">
+                            {% for area in weak_areas|slice:":3" %}
+                                <div class="group relative p-4 rounded-xl border border-red-100 dark:border-red-900/30 bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20 transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-gray-900 dark:text-white group-hover:text-red-700 dark:group-hover:text-red-300">
+                                                {{ area.category.name }}
+                                            </h4>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                                {{ area.questions_attempted }} questions attempted
+                                                • {{ area.average_time_per_question|default:"0" }}s average
+                                            </p>
+                                            <div class="flex items-center gap-2 mt-2">
+                                    <span class="text-xs px-2 py-1 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">
+                                        Accuracy: {{ area.accuracy }}%
+                                    </span>
+                                                {% if area.accuracy < 40 %}
+                                                    <span class="text-xs px-2 py-1 rounded-full bg-red-200 dark:bg-red-800 text-red-800 dark:text-red-200">
+                                        Needs Focus
+                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <a href="{% url 'category_detail' area.category.slug %}"
+                                           class="ml-4 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap">
+                                            Practice Now
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if weak_areas|length > 3 %}
+                            <div class="mt-6 text-center">
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    +{{ weak_areas|length|add:"-3" }} more weak areas identified
+                                </p>
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="text-center py-8">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-green-100 dark:bg-green-900/20 flex items-center justify-center">
+                                <i class="fas fa-trophy text-green-600 dark:text-green-400 text-2xl"></i>
+                            </div>
+                            <p class="text-gray-900 dark:text-white font-medium">Excellent Performance!</p>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">No weak areas identified. Keep up the great work!</p>
+                            <div class="mt-4 improvement-suggestion p-4 rounded-xl">
+                                <p class="text-sm text-gray-700 dark:text-gray-300">
+                                    <i class="fas fa-lightbulb text-primary-600 dark:text-primary-400 mr-2"></i>
+                                    Try challenging yourself with advanced categories to continue improving.
+                                </p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Recent Contest Performance -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-primary-200 dark:border-primary-800/30 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Recent Contest Performance</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Latest competition results</p>
+                        </div>
+                        <a href="{% url 'contest_list' %}"
+                           class="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium">
+                            Join Contest <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+
+                    {% if recent_contests %}
+                        <div class="space-y-4">
+                            {% for contest in recent_contests|slice:":3" %}
+                                <div class="group p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-700 hover:bg-primary-50/50 dark:hover:bg-primary-900/10 transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-3 mb-2">
+                                                <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-trophy text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <h4 class="font-semibold text-gray-900 dark:text-white group-hover:text-primary-700 dark:group-hover:text-primary-300">
+                                                        {{ contest.contest.title|truncatechars:40 }}
+                                                    </h4>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                                                        {{ contest.completion_time|date:"M d, Y • h:i A" }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-4 mt-3">
+                                                <div class="text-center">
+                                                    <p class="text-2xl font-bold text-primary-600 dark:text-primary-400">
+                                                        {{ contest.score }}
+                                                    </p>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400">Score</p>
+                                                </div>
+                                                {% if contest.rank %}
+                                                    <div class="text-center">
+                                                        <p class="text-2xl font-bold text-accent-600 dark:text-accent-400">
+                                                            #{{ contest.rank }}
+                                                        </p>
+                                                        <p class="text-xs text-gray-500 dark:text-gray-400">Rank</p>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="text-center">
+                                                    <p class="text-2xl font-bold {% if contest.accuracy >= 70 %}text-green-600 dark:text-green-400{% elif contest.accuracy >= 50 %}text-yellow-600 dark:text-yellow-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                                                        {{ contest.accuracy }}%
+                                                    </p>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400">Accuracy</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if recent_contests|length > 3 %}
+                            <div class="mt-6 text-center">
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    +{{ recent_contests|length|add:"-3" }} more contest records
+                                </p>
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="text-center py-8">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-primary-100 dark:bg-primary-900/20 flex items-center justify-center">
+                                <i class="fas fa-trophy text-primary-600 dark:text-primary-400 text-2xl"></i>
+                            </div>
+                            <p class="text-gray-900 dark:text-white font-medium">No Contest Participation Yet</p>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Join contests to see your performance here</p>
+                            <a href="{% url 'contest_list' %}"
+                               class="mt-4 inline-flex items-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-medium shadow-lg shadow-primary-600/30 transition-colors">
+                                <i class="fas fa-play"></i>
+                                Start Your First Contest
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8">
+                <div class="text-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Detailed Analytics</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Explore more detailed insights about your performance</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <a href="{% url 'performance_by_category' %}"
+                       class="group p-6 bg-gradient-to-br from-primary-500/10 to-primary-600/5 dark:from-primary-900/20 dark:to-primary-800/10 border border-primary-200 dark:border-primary-800/30 rounded-2xl hover:border-primary-300 dark:hover:border-primary-700 transition-all duration-300 hover:scale-[1.02]">
+                        <div class="w-12 h-12 bg-primary-600 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary-700 transition-colors">
+                            <i class="fas fa-chart-bar text-white text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Detailed Analysis</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                            In-depth category-wise performance breakdown with comparison charts
+                        </p>
+                        <span class="inline-flex items-center text-primary-600 dark:text-primary-400 font-medium text-sm">
+                        Explore Now <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                    </a>
+
+                    <a href="{% url 'time_analysis' %}"
+                       class="group p-6 bg-gradient-to-br from-accent-500/10 to-accent-600/5 dark:from-accent-900/20 dark:to-accent-800/10 border border-accent-200 dark:border-accent-800/30 rounded-2xl hover:border-accent-300 dark:hover:border-accent-700 transition-all duration-300 hover:scale-[1.02]">
+                        <div class="w-12 h-12 bg-accent-600 rounded-xl flex items-center justify-center mb-4 group-hover:bg-accent-700 transition-colors">
+                            <i class="fas fa-clock text-white text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Time Analysis</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                            Analyze your time management skills and question solving speed patterns
+                        </p>
+                        <span class="inline-flex items-center text-accent-600 dark:text-accent-400 font-medium text-sm">
+                        View Analysis <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                    </a>
+
+                    <a href="{% url 'progress_over_time' %}"
+                       class="group p-6 bg-gradient-to-br from-green-500/10 to-emerald-600/5 dark:from-green-900/20 dark:to-emerald-800/10 border border-green-200 dark:border-green-800/30 rounded-2xl hover:border-green-300 dark:hover:border-green-700 transition-all duration-300 hover:scale-[1.02]">
+                        <div class="w-12 h-12 bg-green-600 rounded-xl flex items-center justify-center mb-4 group-hover:bg-green-700 transition-colors">
+                            <i class="fas fa-trending-up text-white text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Progress Tracking</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                            Track your learning journey and improvement over weeks and months
+                        </p>
+                        <span class="inline-flex items-center text-green-600 dark:text-green-400 font-medium text-sm">
+                        Track Progress <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Structured Data for SEO -->
+            <script type="application/ld+json">
+                {
+                    "@context": "https://schema.org",
+                    "@type": "WebPage",
+                    "name": "Analytics Dashboard - JP MCQ Platform",
+                    "description": "Track learning analytics, performance insights, and progress tracking on JP MCQ Platform",
+                    "url": "https://chakribidda.com{% url 'analytics_dashboard' %}",
+            "breadcrumb": {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Dashboard",
+                        "item": "https://chakribidda.com{% url 'dashboard' %}"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "Analytics",
+                        "item": "https://chakribidda.com{% url 'analytics_dashboard' %}"
+                    }
+                ]
+            }
+        }
+            </script>
+        </div>
+    </div>
+
+    <!-- Analytics Refresh Handler -->
+    <script>
+        document.getElementById('refreshAnalytics').addEventListener('click', function() {
+            const btn = this;
+            const originalHtml = btn.innerHTML;
+
+            // Show loading state
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            btn.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                // Refresh the page
+                window.location.reload();
+            }, 1000);
+        });
+    </script>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Initialize Charts when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Weekly Performance Chart
+            const weeklyCtx = document.getElementById('weeklyChart');
+            if (weeklyCtx) {
+                // Sample data - Replace with actual data from Django context
+                const chartData = {
+                    labels: {{ chart_dates|safe|default:"['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']" }},
+                    datasets: [{
+                        label: 'Accuracy %',
+                        data: {{ chart_accuracy|safe|default:"[75, 82, 78, 85, 90, 88, 92]" }},
+                        borderColor: '#14b8a6',
+                        backgroundColor: 'rgba(20, 184, 166, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#14b8a6',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                };
+
+                const weeklyChart = new Chart(weeklyCtx, {
+                    type: 'line',
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: window.matchMedia('(prefers-color-scheme: dark)').matches ? '#d1d5db' : '#374151',
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: window.matchMedia('(prefers-color-scheme: dark)').matches ? '#1f2937' : '#ffffff',
+                                titleColor: window.matchMedia('(prefers-color-scheme: dark)').matches ? '#d1d5db' : '#374151',
+                                bodyColor: window.matchMedia('(prefers-color-scheme: dark)').matches ? '#d1d5db' : '#374151',
+                                borderColor: '#14b8a6',
+                                borderWidth: 1,
+                                cornerRadius: 8,
+                                padding: 12
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                grid: {
+                                    color: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: window.matchMedia('(prefers-color-scheme: dark)').matches ? '#9ca3af' : '#6b7280',
+                                    font: {
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: window.matchMedia('(prefers-color-scheme: dark)').matches ? '#9ca3af' : '#6b7280',
+                                    font: {
+                                        family: "'Inter', sans-serif"
+                                    }
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        animation: {
+                            duration: 1000,
+                            easing: 'easeOutQuart'
+                        }
+                    }
+                });
+
+                // Update chart colors on dark mode toggle
+                document.addEventListener('alpine:initialized', () => {
+                    Alpine.$watch('darkMode', (value) => {
+                        setTimeout(() => {
+                            weeklyChart.options.scales.x.grid.color = value ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+                            weeklyChart.options.scales.y.grid.color = value ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+                            weeklyChart.options.scales.x.ticks.color = value ? '#9ca3af' : '#6b7280';
+                            weeklyChart.options.scales.y.ticks.color = value ? '#9ca3af' : '#6b7280';
+                            weeklyChart.options.plugins.legend.labels.color = value ? '#d1d5db' : '#374151';
+                            weeklyChart.options.plugins.tooltip.backgroundColor = value ? '#1f2937' : '#ffffff';
+                            weeklyChart.options.plugins.tooltip.titleColor = value ? '#d1d5db' : '#374151';
+                            weeklyChart.options.plugins.tooltip.bodyColor = value ? '#d1d5db' : '#374151';
+                            weeklyChart.update();
+                        }, 100);
+                    });
+                });
+            }
+
+            // Handle print functionality
+            const originalPrint = window.print;
+            window.print = function() {
+                // Add print-specific styling
+                const style = document.createElement('style');
+                style.innerHTML = `
+                @media print {
+                    .mobile-nav, .mobile-features-bar, .pwa-install,
+                    button, [onclick], [x-show] { display: none !important; }
+                    body { background: white !important; color: black !important; }
+                    .dark { color-scheme: light !important; }
+                    .bg-gray-50, .bg-gray-900, .bg-white, .bg-gray-800 { background: white !important; }
+                    .text-gray-900, .text-gray-100, .text-white, .text-gray-400 { color: black !important; }
+                    .border-gray-200, .border-gray-700 { border-color: #ddd !important; }
+                    .shadow-lg { box-shadow: none !important; }
+                    .rounded-2xl, .rounded-xl { border-radius: 4px !important; }
+                    a { color: #0066cc !important; text-decoration: underline !important; }
+                    .chart-container { height: 200px !important; }
+                }
+            `;
+                document.head.appendChild(style);
+
+                // Trigger print
+                originalPrint.call(window);
+
+                // Remove style after printing
+                setTimeout(() => {
+                    document.head.removeChild(style);
+                }, 100);
+            };
+        });
+    </script>
+{% endblock %}

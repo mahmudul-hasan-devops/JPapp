@@ -1,0 +1,381 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FAQ - JP MCQ Platform | Frequently Asked Questions{% endblock %}
+{% block meta_description %}Find answers to frequently asked questions about JP MCQ Platform, subscriptions, features, and more. Get help with your learning journey.{% endblock %}
+{% block meta_keywords %}FAQ, help center, questions answers, support, how to use, subscription help, MCQ platform guide, BCS preparation help{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <!-- Breadcrumb Navigation -->
+        <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+            <div class="container mx-auto px-4 py-3">
+                <nav class="flex items-center space-x-2 text-sm">
+                    <a href="{% url 'home' %}" class="text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors">
+                        <i class="fas fa-home mr-1"></i> Home
+                    </a>
+                    <span class="text-gray-400 dark:text-gray-500">/</span>
+                    <span class="text-gray-700 dark:text-gray-300 font-medium">FAQ</span>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Header Section -->
+        <section class="py-12 bg-gradient-to-br from-primary-50 to-primary-100 dark:from-gray-800 dark:to-gray-900">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                        Frequently Asked Questions
+                    </h1>
+                    <p class="text-xl text-gray-700 dark:text-gray-300 mb-8">
+                        Find quick answers to common questions about JP MCQ Platform
+                    </p>
+
+                    <!-- Search Box -->
+                    <div class="max-w-2xl mx-auto">
+                        <div class="relative">
+                            <input type="text"
+                                   id="faq-search"
+                                   placeholder="Search questions..."
+                                   class="w-full px-6 py-4 bg-white dark:bg-gray-800 border-2 border-primary-300 dark:border-primary-700 rounded-2xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:border-primary-500 dark:focus:border-primary-500 focus:ring-4 focus:ring-primary-500/20 transition-all duration-300 pl-14 shadow-lg">
+                            <i class="fas fa-search absolute left-5 top-1/2 transform -translate-y-1/2 text-primary-500 dark:text-primary-400 text-lg"></i>
+                            <button id="clear-search" class="absolute right-5 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hidden">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Categories Filter -->
+        <section class="py-8 bg-white dark:bg-gray-800">
+            <div class="container mx-auto px-4">
+                <div class="max-w-6xl mx-auto">
+                    <div class="flex flex-wrap justify-center gap-3 mb-12">
+                        <button onclick="filterFAQs('all')"
+                                class="faq-filter active px-6 py-3 rounded-xl bg-primary-600 text-white font-medium hover:bg-primary-700 transition-all duration-300 shadow-lg">
+                            <i class="fas fa-layer-group mr-2"></i> All Questions
+                        </button>
+                        <button onclick="filterFAQs('general')"
+                                class="faq-filter px-6 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-primary-500 hover:text-white dark:hover:bg-primary-600 font-medium transition-all duration-300">
+                            <i class="fas fa-info-circle mr-2"></i> General
+                        </button>
+                        <button onclick="filterFAQs('features')"
+                                class="faq-filter px-6 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-primary-500 hover:text-white dark:hover:bg-primary-600 font-medium transition-all duration-300">
+                            <i class="fas fa-star mr-2"></i> Features
+                        </button>
+                        <button onclick="filterFAQs('technical')"
+                                class="faq-filter px-6 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-primary-500 hover:text-white dark:hover:bg-primary-600 font-medium transition-all duration-300">
+                            <i class="fas fa-cog mr-2"></i> Technical
+                        </button>
+                        <button onclick="filterFAQs('account')"
+                                class="faq-filter px-6 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-primary-500 hover:text-white dark:hover:bg-primary-600 font-medium transition-all duration-300">
+                            <i class="fas fa-user mr-2"></i> Account
+                        </button>
+                    </div>
+
+                    <!-- FAQ Content -->
+                    <div class="space-y-8">
+                        {% for category, questions in faqs.items %}
+                            <div class="faq-category" data-category="{{ category }}">
+                                <div class="flex items-center mb-6">
+                                    <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                                        {% if category == 'general' %}
+                                            <i class="fas fa-info-circle text-white text-lg"></i>
+                                        {% elif category == 'features' %}
+                                            <i class="fas fa-star text-white text-lg"></i>
+                                        {% elif category == 'technical' %}
+                                            <i class="fas fa-cog text-white text-lg"></i>
+                                        {% elif category == 'account' %}
+                                            <i class="fas fa-user text-white text-lg"></i>
+                                        {% endif %}
+                                    </div>
+                                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+                                        {{ category|title }} Questions
+                                        <span class="text-sm text-primary-600 dark:text-primary-400 ml-2">
+                                    ({{ questions|length }})
+                                </span>
+                                    </h2>
+                                </div>
+
+                                <div class="space-y-4">
+                                    {% for faq in questions %}
+                                        <div class="faq-item bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-xl transition-all duration-300"
+                                             x-data="{ open: false }"
+                                             data-question="{{ faq.question|lower }}"
+                                             data-answer="{{ faq.answer|lower }}">
+                                            <button @click="open = !open"
+                                                    class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-300 group rounded-2xl">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="w-10 h-10 flex items-center justify-center bg-primary-100 dark:bg-primary-900/30 rounded-lg group-hover:bg-primary-200 dark:group-hover:bg-primary-800/30">
+                                                        <i class="fas fa-question text-primary-600 dark:text-primary-400"></i>
+                                                    </div>
+                                                    <span class="text-gray-900 dark:text-white font-medium text-lg pr-4">{{ faq.question }}</span>
+                                                </div>
+                                                <i class="fas fa-chevron-down text-primary-500 dark:text-primary-400 transform transition-transform duration-300 flex-shrink-0 ml-2"
+                                                   :class="{ 'rotate-180': open }"></i>
+                                            </button>
+                                            <div x-show="open"
+                                                 x-transition:enter="transition ease-out duration-300"
+                                                 x-transition:enter-start="opacity-0 -translate-y-2"
+                                                 x-transition:enter-end="opacity-100 translate-y-0"
+                                                 x-transition:leave="transition ease-in duration-200"
+                                                 x-transition:leave-start="opacity-100 translate-y-0"
+                                                 x-transition:leave-end="opacity-0 -translate-y-2"
+                                                 class="overflow-hidden">
+                                                <div class="px-6 pb-5 pt-2 border-t border-gray-200 dark:border-gray-700">
+                                                    <div class="flex items-start space-x-3">
+                                                        <div class="w-10 h-10 flex items-center justify-center bg-green-100 dark:bg-green-900/30 rounded-lg mt-1 flex-shrink-0">
+                                                            <i class="fas fa-check text-green-600 dark:text-green-400"></i>
+                                                        </div>
+                                                        <p class="text-gray-700 dark:text-gray-300 leading-relaxed pt-2">{{ faq.answer }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- No Results Message -->
+                    <div id="no-results" class="hidden text-center py-16">
+                        <div class="max-w-md mx-auto">
+                            <div class="w-24 h-24 mx-auto mb-6 flex items-center justify-center bg-gray-100 dark:bg-gray-700 rounded-full">
+                                <i class="fas fa-search text-gray-400 dark:text-gray-500 text-3xl"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">No Results Found</h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-6">Try different keywords or browse the categories above.</p>
+                            <button onclick="filterFAQs('all')" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-medium transition-colors">
+                                Show All Questions
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Help Section -->
+        <section class="py-16 bg-gradient-to-r from-primary-500/10 to-accent-500/10 dark:from-gray-800 dark:to-gray-900">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto text-center">
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-8 md:p-12">
+                        <div class="w-20 h-20 mx-auto mb-6 flex items-center justify-center bg-gradient-to-r from-primary-500 to-accent-400 rounded-full">
+                            <i class="fas fa-headset text-white text-2xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Still Need Help?</h2>
+                        <p class="text-xl text-gray-700 dark:text-gray-300 mb-8">
+                            Our support team is ready to assist you with any questions.
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <a href="{% url 'contact_us' %}"
+                               class="inline-flex items-center justify-center px-8 py-4 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold transition-all duration-300 hover:scale-105 shadow-lg shadow-primary-600/30">
+                                <i class="fas fa-envelope mr-3"></i> Contact Support
+                            </a>
+
+                            {% if not user.is_authenticated %}
+                                <a href="{% url 'account_signup' %}"
+                                   class="inline-flex items-center justify-center px-8 py-4 bg-white dark:bg-gray-700 border-2 border-primary-500 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-xl font-semibold transition-all duration-300">
+                                    <i class="fas fa-user-plus mr-3"></i> Join Now
+                                </a>
+                            {% else %}
+                                <a href="{% url 'dashboard' %}"
+                                   class="inline-flex items-center justify-center px-8 py-4 bg-white dark:bg-gray-700 border-2 border-accent-500 text-accent-600 dark:text-accent-400 hover:bg-accent-50 dark:hover:bg-accent-900/20 rounded-xl font-semibold transition-all duration-300">
+                                    <i class="fas fa-tachometer-alt mr-3"></i> Go to Dashboard
+                                </a>
+                            {% endif %}
+                        </div>
+
+                        <!-- Quick Contact Info -->
+                        <div class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
+                            <div class="grid md:grid-cols-3 gap-6">
+                                <div class="flex flex-col items-center p-4">
+                                    <div class="w-12 h-12 mb-3 flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                                        <i class="fas fa-phone text-blue-600 dark:text-blue-400"></i>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white mb-1">Call Us</h4>
+                                    <p class="text-gray-600 dark:text-gray-400">+880 1234-567890</p>
+                                </div>
+                                <div class="flex flex-col items-center p-4">
+                                    <div class="w-12 h-12 mb-3 flex items-center justify-center bg-green-100 dark:bg-green-900/30 rounded-lg">
+                                        <i class="fas fa-envelope text-green-600 dark:text-green-400"></i>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white mb-1">Email Us</h4>
+                                    <p class="text-gray-600 dark:text-gray-400">support@jpmcq.com</p>
+                                </div>
+                                <div class="flex flex-col items-center p-4">
+                                    <div class="w-12 h-12 mb-3 flex items-center justify-center bg-purple-100 dark:bg-purple-900/30 rounded-lg">
+                                        <i class="fas fa-clock text-purple-600 dark:text-purple-400"></i>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white mb-1">Hours</h4>
+                                    <p class="text-gray-600 dark:text-gray-400">24/7 Support</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const searchInput = document.getElementById('faq-search');
+            const clearSearchBtn = document.getElementById('clear-search');
+            const faqItems = document.querySelectorAll('.faq-item');
+            const faqCategories = document.querySelectorAll('.faq-category');
+            const noResults = document.getElementById('no-results');
+            let currentFilter = 'all';
+
+            // Show/hide clear button based on input
+            searchInput.addEventListener('input', function() {
+                clearSearchBtn.classList.toggle('hidden', !this.value.trim());
+                filterAndSearch(currentFilter, this.value.toLowerCase());
+            });
+
+            // Clear search functionality
+            clearSearchBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                this.classList.add('hidden');
+                filterAndSearch(currentFilter, '');
+                searchInput.focus();
+            });
+
+            // Filter FAQ categories
+            window.filterFAQs = function(category) {
+                currentFilter = category;
+                const searchTerm = searchInput.value.toLowerCase();
+
+                // Update filter buttons
+                document.querySelectorAll('.faq-filter').forEach(btn => {
+                    btn.classList.remove('active', 'bg-primary-600', 'text-white');
+                    btn.classList.add('bg-gray-100', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                });
+
+                event.currentTarget.classList.remove('bg-gray-100', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                event.currentTarget.classList.add('active', 'bg-primary-600', 'text-white');
+
+                filterAndSearch(category, searchTerm);
+            };
+
+            function filterAndSearch(category, searchTerm) {
+                let visibleCount = 0;
+
+                faqCategories.forEach(categoryEl => {
+                    const categoryName = categoryEl.dataset.category;
+                    let categoryHasVisible = false;
+
+                    // Check if category should be shown
+                    if (category === 'all' || category === categoryName) {
+                        categoryEl.style.display = 'block';
+
+                        // Filter items within category
+                        const items = categoryEl.querySelectorAll('.faq-item');
+                        items.forEach(item => {
+                            const question = item.dataset.question;
+                            const answer = item.dataset.answer;
+                            const shouldShow = !searchTerm ||
+                                question.includes(searchTerm) ||
+                                answer.includes(searchTerm);
+
+                            if (shouldShow) {
+                                item.style.display = 'block';
+                                categoryHasVisible = true;
+                                visibleCount++;
+
+                                // Highlight search terms if present
+                                if (searchTerm) {
+                                    highlightSearchTerms(item, searchTerm);
+                                } else {
+                                    removeHighlights(item);
+                                }
+                            } else {
+                                item.style.display = 'none';
+                            }
+                        });
+
+                        // Hide category if no visible items
+                        categoryEl.style.display = categoryHasVisible ? 'block' : 'none';
+                    } else {
+                        categoryEl.style.display = 'none';
+                    }
+                });
+
+                // Show/hide no results message
+                noResults.classList.toggle('hidden', visibleCount > 0);
+
+                // Smooth scroll to first result if searching
+                if (searchTerm && visibleCount > 0) {
+                    const firstVisible = document.querySelector('.faq-item[style*="block"]');
+                    if (firstVisible) {
+                        firstVisible.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                    }
+                }
+            }
+
+            function highlightSearchTerms(item, searchTerm) {
+                const questionSpan = item.querySelector('span.font-medium');
+                const answerPara = item.querySelector('p.text-gray-700');
+
+                if (!questionSpan || !answerPara) return;
+
+                // Save original text if not already saved
+                if (!questionSpan.dataset.original) {
+                    questionSpan.dataset.original = questionSpan.textContent;
+                }
+                if (!answerPara.dataset.original) {
+                    answerPara.dataset.original = answerPara.textContent;
+                }
+
+                const highlight = (text, term) => {
+                    const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+                    return text.replace(regex, '<mark class="bg-accent-400 text-white px-1 rounded">$1</mark>');
+                };
+
+                questionSpan.innerHTML = highlight(questionSpan.dataset.original, searchTerm);
+                answerPara.innerHTML = highlight(answerPara.dataset.original, searchTerm);
+            }
+
+            function removeHighlights(item) {
+                const questionSpan = item.querySelector('span.font-medium');
+                const answerPara = item.querySelector('p.text-gray-700');
+
+                if (questionSpan && questionSpan.dataset.original) {
+                    questionSpan.textContent = questionSpan.dataset.original;
+                }
+                if (answerPara && answerPara.dataset.original) {
+                    answerPara.textContent = answerPara.dataset.original;
+                }
+            }
+
+            // Handle URL hash for direct FAQ linking
+            if (window.location.hash) {
+                const targetId = window.location.hash.substring(1);
+                const targetItem = document.querySelector(`[data-question*="${targetId.toLowerCase()}"]`);
+
+                if (targetItem) {
+                    setTimeout(() => {
+                        targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        // Open the FAQ item
+                        const alpineData = targetItem.__x;
+                        if (alpineData && !alpineData.$data.open) {
+                            targetItem.querySelector('button').click();
+                        }
+                    }, 500);
+                }
+            }
+
+            // Initialize filter state
+            filterAndSearch('all', '');
+        });
+    </script>
+{% endblock %}

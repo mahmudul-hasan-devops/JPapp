@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Quick Practice Setup - JPapp{% endblock %}
+
+{% block description %}Set up a quick practice session with customized questions on JPapp's MCQ learning platform.{% endblock %}
+
+{% block keywords %}quick practice, MCQ setup, custom practice, learning configuration, study session{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black py-8">
+        <!-- Breadcrumbs -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-4 text-sm">
+                <li>
+                    <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home mr-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="text-gray-500">/</li>
+                <li class="text-primary-400 font-medium">Quick Practice</li>
+            </ol>
+        </nav>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-primary-500 to-accent-400 rounded-full mb-4">
+                    <i class="fas fa-bolt text-white text-2xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-2">Quick Practice Setup</h1>
+                <p class="text-gray-400">Customize your practice session for optimal learning</p>
+            </div>
+
+            <form method="post" action="{% url 'start_practice' %}" class="space-y-8">
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Left Column -->
+                    <div class="space-y-6">
+                        <!-- Quick Start Options -->
+                        <div class="glass-effect rounded-xl p-6 border border-gray-700">
+                            <h2 class="text-xl font-semibold text-white mb-4">
+                                <i class="fas fa-rocket text-primary-400 mr-2"></i>
+                                Quick Start
+                            </h2>
+
+                            <div class="space-y-4">
+                                <!-- Your Frequent Categories -->
+                                {% if frequent_categories %}
+                                    <div>
+                                        <h3 class="text-sm font-medium text-gray-300 mb-3">Your Frequent Categories</h3>
+                                        <div class="grid grid-cols-1 gap-2">
+                                            {% for category in frequent_categories %}
+                                                <label class="flex items-center p-3 bg-gray-800/50 rounded-lg border border-gray-700 hover:border-primary-500/50 cursor-pointer transition-colors">
+                                                    <input type="checkbox" name="categories" value="{{ category.id }}" class="sr-only">
+                                                    <div class="w-4 h-4 border-2 border-gray-600 rounded mr-3 flex items-center justify-center checkbox">
+                                                        <i class="fas fa-check text-primary-400 text-xs hidden"></i>
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <div class="text-white text-sm font-medium">{{ category.name }}</div>
+                                                        <div class="text-gray-400 text-xs">Most practiced by you</div>
+                                                    </div>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                <!-- Weak Areas -->
+                                {% if weak_areas %}
+                                    <div>
+                                        <h3 class="text-sm font-medium text-gray-300 mb-3">
+                                            <i class="fas fa-target text-red-400 mr-1"></i>
+                                            Recommended (Weak Areas)
+                                        </h3>
+                                        <div class="grid grid-cols-1 gap-2">
+                                            {% for weak_area in weak_areas %}
+                                                <label class="flex items-center p-3 bg-red-500/10 rounded-lg border border-red-500/20 hover:border-red-500/40 cursor-pointer transition-colors">
+                                                    <input type="checkbox" name="categories" value="{{ weak_area.category.id }}" class="sr-only">
+                                                    <div class="w-4 h-4 border-2 border-red-500 rounded mr-3 flex items-center justify-center checkbox">
+                                                        <i class="fas fa-check text-red-400 text-xs hidden"></i>
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <div class="text-white text-sm font-medium">{{ weak_area.category.name }}</div>
+                                                        <div class="text-red-400 text-xs">{{ weak_area.accuracy|floatformat:1 }}% accuracy - Needs improvement</div>
+                                                    </div>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+
+                                        <label class="flex items-center mt-3 p-2 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
+                                            <input type="checkbox" name="focus_weak" value="yes" class="sr-only">
+                                            <div class="w-4 h-4 border-2 border-yellow-500 rounded mr-3 flex items-center justify-center checkbox">
+                                                <i class="fas fa-check text-yellow-400 text-xs hidden"></i>
+                                            </div>
+                                            <span class="text-yellow-400 text-sm">Focus only on questions you got wrong before</span>
+                                        </label>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Practice Settings -->
+                        {% if is_subscriber %}
+                            <div class="glass-effect rounded-xl p-6 border border-gray-700">
+                                <h2 class="text-xl font-semibold text-white mb-4">
+                                    <i class="fas fa-cog text-accent-400 mr-2"></i>
+                                    Practice Settings
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gradient-to-r from-accent-500 to-accent-400 text-black ml-2">
+                                <i class="fas fa-crown mr-1"></i>Premium
+                            </span>
+                                </h2>
+
+                                <div class="space-y-4">
+                                    <!-- Number of Questions -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Number of Questions</label>
+                                        <select name="question_count" class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                                            <option value="5">5 Questions (Quick)</option>
+                                            <option value="10" selected>10 Questions (Standard)</option>
+                                            <option value="15">15 Questions (Extended)</option>
+                                            <option value="20">20 Questions (Comprehensive)</option>
+                                            <option value="25">25 Questions (Advanced)</option>
+                                            <option value="30">30 Questions (Expert)</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Time Limit -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Time Limit</label>
+                                        <select name="time_limit" class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                                            <option value="10">10 Minutes</option>
+                                            <option value="15" selected>15 Minutes</option>
+                                            <option value="20">20 Minutes</option>
+                                            <option value="30">30 Minutes</option>
+                                            <option value="45">45 Minutes</option>
+                                            <option value="60">60 Minutes</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Difficulty Level -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Difficulty Level</label>
+                                        <select name="difficulty" class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                                            <option value="all" selected>All Levels</option>
+                                            <option value="easy">Easy</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="hard">Hard</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="space-y-6">
+                        <!-- All Categories -->
+                        <div class="glass-effect rounded-xl p-6 border border-gray-700">
+                            <h2 class="text-xl font-semibold text-white mb-4">
+                                <i class="fas fa-list text-primary-400 mr-2"></i>
+                                All Categories
+                            </h2>
+
+                            <div class="max-h-96 overflow-y-auto custom-scrollbar">
+                                <div class="space-y-2">
+                                    {% for category in all_categories %}
+                                        <label class="flex items-center p-3 bg-gray-800/30 rounded-lg border border-gray-700 hover:border-primary-500/50 cursor-pointer transition-colors">
+                                            <input type="checkbox" name="categories" value="{{ category.id }}" class="sr-only">
+                                            <div class="w-4 h-4 border-2 border-gray-600 rounded mr-3 flex items-center justify-center checkbox">
+                                                <i class="fas fa-check text-primary-400 text-xs hidden"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <div class="text-white text-sm font-medium">{{ category.name }}</div>
+                                                {% if category.description %}
+                                                    <div class="text-gray-400 text-xs">{{ category.description|truncatechars:50 }}</div>
+                                                {% endif %}
+                                            </div>
+                                            {% if category.requires_subscription and not is_subscriber %}
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-accent-500/20 text-accent-400 border border-accent-500/30">
+                                        <i class="fas fa-crown mr-1"></i>Premium
+                                    </span>
+                                            {% endif %}
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="glass-effect rounded-xl p-6 border border-gray-700">
+                            <h2 class="text-xl font-semibold text-white mb-4">
+                                <i class="fas fa-zap text-accent-400 mr-2"></i>
+                                Quick Actions
+                            </h2>
+
+                            <div class="space-y-3">
+                                <button type="button" onclick="selectAllFrequent()" class="w-full p-3 bg-primary-500/20 border border-primary-500/30 rounded-lg text-primary-400 hover:bg-primary-500/30 transition-colors">
+                                    <i class="fas fa-check-double mr-2"></i>
+                                    Select All Frequent Categories
+                                </button>
+
+                                <button type="button" onclick="selectAllWeak()" class="w-full p-3 bg-red-500/20 border border-red-500/30 rounded-lg text-red-400 hover:bg-red-500/30 transition-colors">
+                                    <i class="fas fa-target mr-2"></i>
+                                    Select All Weak Areas
+                                </button>
+
+                                <button type="button" onclick="clearAll()" class="w-full p-3 bg-gray-600/20 border border-gray-600/30 rounded-lg text-gray-400 hover:bg-gray-600/30 transition-colors">
+                                    <i class="fas fa-times mr-2"></i>
+                                    Clear All Selections
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Free User Limit Notice -->
+                        {% if not is_subscriber %}
+                            <div class="glass-effect rounded-xl p-6 border border-yellow-500/20 bg-yellow-500/5">
+                                <div class="flex items-start space-x-3">
+                                    <i class="fas fa-info-circle text-yellow-400 text-lg mt-1"></i>
+                                    <div>
+                                        <h3 class="text-yellow-400 font-medium mb-2">Free User Limits</h3>
+                                        <ul class="text-gray-300 text-sm space-y-1">
+                                            <li>• 10 questions per session</li>
+                                            <li>• 15 minutes time limit</li>
+                                            <li>• All difficulty levels</li>
+                                            <li>• 20 practice questions per day</li>
+                                        </ul>
+                                        <a href="{% url 'subscription_plans' %}" class="inline-flex items-center mt-3 text-accent-400 hover:text-accent-300 text-sm font-medium">
+                                            <i class="fas fa-crown mr-1"></i>
+                                            Upgrade for unlimited access
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Start Button -->
+                <div class="text-center pt-6">
+                    <button type="submit" class="btn-primary text-white px-12 py-4 rounded-xl font-medium text-lg inline-flex items-center justify-center hover:scale-105 transition-all duration-300 shadow-xl">
+                        <i class="fas fa-play mr-3"></i>
+                        Start Practice Session
+                    </button>
+                    <p class="text-gray-400 text-sm mt-3">Select at least one category to continue</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Checkbox functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+
+            checkboxes.forEach(checkbox => {
+                const checkboxDiv = checkbox.nextElementSibling;
+                const checkIcon = checkboxDiv.querySelector('i');
+
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        checkboxDiv.classList.add('bg-primary-500', 'border-primary-500');
+                        checkIcon.classList.remove('hidden');
+                    } else {
+                        checkboxDiv.classList.remove('bg-primary-500', 'border-primary-500');
+                        checkIcon.classList.add('hidden');
+                    }
+                });
+
+                // Initialize state
+                if (checkbox.checked) {
+                    checkboxDiv.classList.add('bg-primary-500', 'border-primary-500');
+                    checkIcon.classList.remove('hidden');
+                }
+            });
+        });
+
+        function selectAllFrequent() {
+            const frequentCategories = document.querySelectorAll('input[name="categories"]');
+            const frequentSection = document.querySelector('h3:contains("Your Frequent Categories")');
+
+            {% if frequent_categories %}
+                const frequentIds = [{% for cat in frequent_categories %}{{ cat.id }}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+                frequentCategories.forEach(checkbox => {
+                    if (frequentIds.includes(parseInt(checkbox.value))) {
+                        checkbox.checked = true;
+                        checkbox.dispatchEvent(new Event('change'));
+                    }
+                });
+            {% endif %}
+        }
+
+        function selectAllWeak() {
+            const categories = document.querySelectorAll('input[name="categories"]');
+
+            {% if weak_areas %}
+                const weakIds = [{% for weak in weak_areas %}{{ weak.category.id }}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+                categories.forEach(checkbox => {
+                    if (weakIds.includes(parseInt(checkbox.value))) {
+                        checkbox.checked = true;
+                        checkbox.dispatchEvent(new Event('change'));
+                    }
+                });
+
+                // Also check focus weak option
+                const focusWeak = document.querySelector('input[name="focus_weak"]');
+                if (focusWeak) {
+                    focusWeak.checked = true;
+                    focusWeak.dispatchEvent(new Event('change'));
+                }
+            {% endif %}
+        }
+
+        function clearAll() {
+            const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+            allCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+                checkbox.dispatchEvent(new Event('change'));
+            });
+        }
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const selectedCategories = document.querySelectorAll('input[name="categories"]:checked');
+
+            if (selectedCategories.length === 0) {
+                e.preventDefault();
+                alert('Please select at least one category to continue.');
+                return false;
+            }
+        });
+    </script>
+
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #374151;
+            border-radius: 2px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #14b8a6;
+            border-radius: 2px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #0f766e;
+        }
+    </style>
+{% endblock %}

@@ -1,0 +1,585 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Practice Results - {{ category_name|default:"Your Performance" }} | JP MCQ Platform{% endblock %}
+
+{% block meta_description %}View your practice session results for {{ category_name|default:"MCQ practice" }}. Get detailed performance analytics, accuracy scores, and improvement suggestions.{% endblock %}
+
+{% block meta_keywords %}practice results, MCQ results, learning analytics, performance tracking, study analytics, test results, accuracy score{% endblock %}
+
+{% block og_title %}Practice Results - {{ category_name|default:"Your Performance" }} | JP MCQ Platform{% endblock %}
+
+{% block og_description %}Check your practice session performance for {{ category_name|default:"MCQ practice" }}. See your score, accuracy, and get personalized improvement tips.{% endblock %}
+
+{% block twitter_title %}My Practice Results - {{ accuracy|floatformat:0 }}% Accuracy{% endblock %}
+
+{% block twitter_description %}Just completed a practice session with {{ accuracy|floatformat:0 }}% accuracy! Check out my results on JP MCQ Platform.{% endblock %}
+
+{% block canonical_path %}{% url 'practice_results' %}{% endblock %}
+
+{% block extra_css %}
+    <style>
+        /* Custom styles for Results Page */
+        .results-gradient {
+            background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #0891b2 100%);
+        }
+
+        .dark .results-gradient {
+            background: linear-gradient(135deg, #115e59 0%, #0f766e 50%, #0e7490 100%);
+        }
+
+        .result-card {
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .result-card:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .accuracy-badge {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .accuracy-badge::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                    to right,
+                    transparent 20%,
+                    rgba(255, 255, 255, 0.1) 50%,
+                    transparent 80%
+            );
+            transform: rotate(30deg);
+            animation: shine 3s infinite linear;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) rotate(30deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(30deg);
+            }
+        }
+
+        .progress-animate {
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .score-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Glass effect for cards */
+        .results-glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(209, 213, 219, 0.3);
+        }
+
+        .dark .results-glass {
+            background: rgba(17, 24, 39, 0.95);
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <!-- Breadcrumb Navigation -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+            <nav class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors flex items-center gap-1">
+                    <i class="fas fa-home text-xs"></i>
+                    <span>Dashboard</span>
+                </a>
+                <span class="text-gray-400">/</span>
+                <a href="{% url 'practice_home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    Practice
+                </a>
+                <span class="text-gray-400">/</span>
+                <span class="text-primary-600 dark:text-primary-400 font-medium flex items-center gap-1">
+                <i class="fas fa-chart-line text-xs"></i>
+                Results
+            </span>
+            </nav>
+        </div>
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-20 h-20 results-gradient rounded-full mb-4 shadow-lg">
+                    <i class="fas fa-medal text-white text-2xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                    Practice Session Results
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">
+                    {% if category_name %}
+                        Performance summary for <span class="font-semibold text-primary-600 dark:text-primary-400">{{ category_name }}</span>
+                    {% else %}
+                        Your practice session performance summary
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Main Results Card -->
+            <div class="results-glass rounded-2xl p-6 mb-8 shadow-lg result-card">
+                <!-- Score Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Score -->
+                    <div class="text-center p-4 bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 rounded-xl border border-primary-100 dark:border-primary-800/30">
+                        <div class="text-4xl font-bold text-primary-600 dark:text-primary-400 mb-2 score-pulse">{{ score }}</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Total Score</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Points earned</div>
+                    </div>
+
+                    <!-- Correct Answers -->
+                    <div class="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-xl border border-green-100 dark:border-green-800/30">
+                        <div class="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">
+                            {{ correct_answers }}/{{ total_questions }}
+                        </div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Correct Answers</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ total_questions }} questions total</div>
+                    </div>
+
+                    <!-- Accuracy -->
+                    <div class="text-center p-4 bg-gradient-to-br
+                    {% if accuracy >= 80 %}from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-100 dark:border-green-800/30
+                    {% elif accuracy >= 60 %}from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 border-yellow-100 dark:border-yellow-800/30
+                    {% else %}from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-red-100 dark:border-red-800/30{% endif %}
+                    rounded-xl accuracy-badge">
+                        <div class="text-4xl font-bold
+                        {% if accuracy >= 80 %}text-green-600 dark:text-green-400
+                        {% elif accuracy >= 60 %}text-yellow-600 dark:text-yellow-400
+                        {% else %}text-red-600 dark:text-red-400{% endif %} mb-2">
+                            {{ accuracy|floatformat:1 }}%
+                        </div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Accuracy</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            {% if accuracy >= 80 %}Excellent
+                            {% elif accuracy >= 60 %}Good
+                            {% else %}Needs Practice{% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Time Taken -->
+                    <div class="text-center p-4 bg-gradient-to-br from-accent-50 to-accent-100 dark:from-accent-900/20 dark:to-accent-800/20 rounded-xl border border-accent-100 dark:border-accent-800/30">
+                        <div class="text-4xl font-bold text-accent-600 dark:text-accent-400 mb-2">
+                            {{ minutes }}:{{ seconds|stringformat:"02d" }}
+                        </div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Time Taken</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Minutes:Seconds</div>
+                    </div>
+                </div>
+
+                <!-- Progress Section -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                                <i class="fas fa-chart-line text-primary-500 dark:text-primary-400 mr-2"></i>
+                                Performance Overview
+                            </h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Overall Progress</span>
+                            <span class="text-sm font-bold text-primary-600 dark:text-primary-400">{{ accuracy|floatformat:1 }}%</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                        <div class="h-3 rounded-full progress-animate
+                        {% if accuracy >= 80 %}bg-gradient-to-r from-green-500 to-green-400
+                        {% elif accuracy >= 60 %}bg-gradient-to-r from-yellow-500 to-yellow-400
+                        {% else %}bg-gradient-to-r from-red-500 to-red-400{% endif %}"
+                             style="width: 0%"
+                             id="accuracyProgress"></div>
+                    </div>
+
+                    <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-2">
+                        <span>Needs Practice</span>
+                        <span>Good</span>
+                        <span>Excellent</span>
+                    </div>
+                </div>
+
+                <!-- Performance Message -->
+                <div class="p-5 rounded-xl border
+                {% if accuracy >= 80 %}bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800
+                {% elif accuracy >= 60 %}bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800
+                {% else %}bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800{% endif %}">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center
+                        {% if accuracy >= 80 %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400
+                        {% elif accuracy >= 60 %}bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400
+                        {% else %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400{% endif %}">
+                            <i class="fas
+                            {% if accuracy >= 80 %}fa-trophy
+                            {% elif accuracy >= 60 %}fa-thumbs-up
+                            {% else %}fa-book-open{% endif %} text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-gray-900 dark:text-white mb-1">
+                                {% if accuracy >= 80 %}Excellent Performance! 🎉
+                                {% elif accuracy >= 60 %}Good Job! 👍
+                                {% else %}Keep Practicing! 📚{% endif %}
+                            </h4>
+                            <p class="text-gray-700 dark:text-gray-300">
+                                {% if accuracy >= 80 %}
+                                    You've demonstrated excellent understanding of this topic. Your {{ accuracy|floatformat:1 }}% accuracy shows strong mastery!
+                                {% elif accuracy >= 60 %}
+                                    You're making good progress! Your {{ accuracy|floatformat:1 }}% accuracy indicates solid understanding with room for improvement.
+                                {% else %}
+                                    Don't worry! Practice makes perfect. Your {{ accuracy|floatformat:1 }}% accuracy shows areas to focus on for improvement.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practice History Section -->
+            {% if recent_practices %}
+                <div class="results-glass rounded-2xl p-6 mb-8 shadow-lg">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                            <i class="fas fa-history text-primary-500 dark:text-primary-400"></i>
+                            Recent Practice History
+                        </h2>
+                        <span class="text-sm text-primary-600 dark:text-primary-400 font-medium">
+                    {{ recent_practices|length }} sessions
+                </span>
+                    </div>
+
+                    <div class="space-y-4">
+                        {% for practice in recent_practices %}
+                            <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-xl flex items-center justify-center shadow-md">
+                                        <i class="fas fa-calendar-alt text-white"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-900 dark:text-white">
+                                            {% if practice.created_at__date %}
+                                                {{ practice.created_at__date|date:"F d, Y" }}
+                                            {% else %}
+                                                {{ practice.created_at|date:"F d, Y" }}
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                                            {{ practice.count }} questions attempted
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-primary-600 dark:text-primary-400">
+                                        {{ practice.correct }}/{{ practice.count }}
+                                    </div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                                        {% if practice.count > 0 %}
+                                            {% widthratio practice.correct practice.count 100 %}% accuracy
+                                        {% else %}
+                                            0% accuracy
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+                <a href="{% url 'practice_home' %}"
+                   class="group inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white rounded-xl font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg shadow-primary-600/20">
+                    <i class="fas fa-redo group-hover:rotate-180 transition-transform duration-500"></i>
+                    Practice Again
+                    <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
+                </a>
+
+                <a href="{% url 'weak_areas_practice' %}"
+                   class="group inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-accent-600 to-accent-700 hover:from-accent-700 hover:to-accent-800 text-white rounded-xl font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg shadow-accent-600/20">
+                    <i class="fas fa-bullseye group-hover:scale-110 transition-transform"></i>
+                    Focus on Weak Areas
+                    <i class="fas fa-chart-line ml-1 group-hover:scale-110 transition-transform"></i>
+                </a>
+
+                <a href="{% url 'dashboard' %}"
+                   class="group inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-xl font-semibold border border-gray-300 dark:border-gray-700 transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                    <i class="fas fa-home group-hover:text-primary-500 dark:group-hover:text-primary-400"></i>
+                    Back to Dashboard
+                    <i class="fas fa-signal ml-1 group-hover:text-primary-500 dark:group-hover:text-primary-400"></i>
+                </a>
+            </div>
+
+            <!-- Share Results Section -->
+            <div class="text-center p-6 bg-gradient-to-r from-primary-50 to-accent-50 dark:from-primary-900/20 dark:to-accent-900/20 rounded-2xl border border-primary-100 dark:border-primary-800/30">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+                    <i class="fas fa-share-alt text-primary-500 dark:text-primary-400 mr-2"></i>
+                    Share Your Achievement
+                </h3>
+                <p class="text-gray-600 dark:text-gray-400 mb-4">
+                    Proud of your {{ accuracy|floatformat:0 }}% accuracy? Share it with friends!
+                </p>
+                <div class="flex justify-center gap-3">
+                    <button onclick="shareResults('twitter')"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
+                        <i class="fab fa-twitter"></i>
+                        Twitter
+                    </button>
+                    <button onclick="shareResults('facebook')"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg transition-colors">
+                        <i class="fab fa-facebook-f"></i>
+                        Facebook
+                    </button>
+                    <button onclick="shareResults('whatsapp')"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors">
+                        <i class="fab fa-whatsapp"></i>
+                        WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Quiz",
+            "name": "Practice Results - {{ category_name|default:'MCQ Practice' }}",
+    "description": "Practice session results with {{ accuracy|floatformat:0 }}% accuracy on JP MCQ Platform",
+    "educationalLevel": "All Levels",
+    "assesses": "Knowledge assessment results",
+    "educationalUse": "Self-assessment",
+    "learningResourceType": "Assessment Results",
+    "url": "{% url 'practice_results' %}",
+    "result": {
+        "@type": "QuantitativeValue",
+        "name": "Accuracy",
+        "value": "{{ accuracy }}",
+        "unitText": "percent"
+    },
+    "numberOfItems": {{ total_questions }},
+    "dateCreated": "{% now 'Y-m-d' %}",
+    "publisher": {
+        "@type": "Organization",
+        "name": "JP MCQ Platform",
+        "url": "https://chakribidda.com"
+    }
+}
+    </script>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize once
+            if (window.resultsPageInitialized) return;
+            window.resultsPageInitialized = true;
+
+            // Animate progress bars
+            function animateProgressBars() {
+                const accuracyProgress = document.getElementById('accuracyProgress');
+                if (accuracyProgress) {
+                    setTimeout(() => {
+                        accuracyProgress.style.width = '{{ accuracy }}%';
+                    }, 300);
+                }
+            }
+
+            // Animate number counters with smooth counting
+            function animateNumberCounters() {
+                const counters = document.querySelectorAll('.text-4xl.font-bold');
+
+                counters.forEach(counter => {
+                    // Handle different counter types
+                    let targetValue;
+                    const text = counter.textContent.trim();
+
+                    if (text.includes('/')) {
+                        // Handle fraction counters (like "15/20")
+                        const [current, total] = text.split('/').map(num => parseInt(num.trim()));
+                        targetValue = { type: 'fraction', current, total };
+                    } else if (text.includes('%')) {
+                        // Handle percentage counters
+                        targetValue = { type: 'percentage', value: parseFloat(text) };
+                    } else if (text.includes(':')) {
+                        // Handle time counters (already formatted)
+                        return; // Skip animation for time
+                    } else {
+                        // Handle regular number counters
+                        targetValue = { type: 'number', value: parseInt(text) || parseFloat(text) };
+                    }
+
+                    // Store original content
+                    const originalContent = counter.textContent;
+
+                    // Reset counter for animation
+                    if (targetValue.type === 'fraction') {
+                        counter.textContent = `0/${targetValue.total}`;
+                    } else if (targetValue.type === 'percentage') {
+                        counter.textContent = '0.0%';
+                    } else {
+                        counter.textContent = '0';
+                    }
+
+                    // Animate counting
+                    animateCounter(counter, targetValue, originalContent);
+                });
+            }
+
+            function animateCounter(element, target, originalContent) {
+                let current = 0;
+                const duration = 1500; // 1.5 seconds
+                const steps = 60;
+                const increment = (target.type === 'fraction' ? target.current :
+                    target.type === 'percentage' ? target.value :
+                        target.value) / steps;
+                const stepTime = duration / steps;
+
+                const timer = setInterval(() => {
+                    current += increment;
+
+                    if (target.type === 'fraction') {
+                        if (current >= target.current) {
+                            current = target.current;
+                            clearInterval(timer);
+                            element.textContent = `${Math.round(current)}/${target.total}`;
+                        } else {
+                            element.textContent = `${Math.round(current)}/${target.total}`;
+                        }
+                    } else if (target.type === 'percentage') {
+                        if (current >= target.value) {
+                            current = target.value;
+                            clearInterval(timer);
+                            element.textContent = `${current.toFixed(1)}%`;
+                        } else {
+                            element.textContent = `${current.toFixed(1)}%`;
+                        }
+                    } else {
+                        if (current >= target.value) {
+                            current = target.value;
+                            clearInterval(timer);
+                            element.textContent = Math.round(current).toLocaleString();
+                        } else {
+                            element.textContent = Math.round(current).toLocaleString();
+                        }
+                    }
+                }, stepTime);
+            }
+
+            // Share results functionality
+            window.shareResults = function(platform) {
+                const score = {{ score }};
+                const accuracy = {{ accuracy|floatformat:0 }};
+                const correct = {{ correct_answers }};
+                const total = {{ total_questions }};
+
+                const shareText = `I just scored ${score} points with ${accuracy}% accuracy (${correct}/${total} correct) on JP MCQ Platform! 🎯`;
+                const shareUrl = window.location.href;
+
+                let shareLink = '';
+
+                switch(platform) {
+                    case 'twitter':
+                        shareLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+                        break;
+                    case 'facebook':
+                        shareLink = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`;
+                        break;
+                    case 'whatsapp':
+                        shareLink = `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
+                        break;
+                }
+
+                if (shareLink) {
+                    window.open(shareLink, '_blank', 'width=600,height=400');
+                }
+            };
+
+            // Performance level indicators
+            function updatePerformanceIndicators() {
+                const accuracy = {{ accuracy }};
+                const performanceCards = document.querySelectorAll('.accuracy-badge');
+
+                performanceCards.forEach(card => {
+                    if (accuracy >= 80) {
+                        card.classList.add('border-green-400', 'dark:border-green-500');
+                    } else if (accuracy >= 60) {
+                        card.classList.add('border-yellow-400', 'dark:border-yellow-500');
+                    } else {
+                        card.classList.add('border-red-400', 'dark:border-red-500');
+                    }
+                });
+            }
+
+            // Initialize animations
+            setTimeout(() => {
+                animateProgressBars();
+                animateNumberCounters();
+                updatePerformanceIndicators();
+            }, 500);
+
+            // Add confetti effect for excellent performance
+            const accuracy = {{ accuracy }};
+            if (accuracy >= 80) {
+                setTimeout(() => {
+                    createConfetti();
+                }, 1000);
+            }
+
+            function createConfetti() {
+                const confettiCount = 50;
+                const colors = ['#10b981', '#059669', '#047857', '#0d9488', '#14b8a6'];
+
+                for (let i = 0; i < confettiCount; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'fixed w-2 h-2 rounded-full z-50 pointer-events-none';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    document.body.appendChild(confetti);
+
+                    // Animate confetti
+                    const animation = confetti.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(${window.innerHeight}px) rotate(${360 + Math.random() * 360}deg)`, opacity: 0 }
+                    ], {
+                        duration: 2000 + Math.random() * 2000,
+                        easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+                    });
+
+                    animation.onfinish = () => confetti.remove();
+                }
+            }
+
+            // Print results functionality
+            window.printResults = function() {
+                window.print();
+            };
+        });
+    </script>
+{% endblock %}

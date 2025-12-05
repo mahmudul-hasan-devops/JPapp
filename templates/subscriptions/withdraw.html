@@ -1,0 +1,682 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Withdraw Funds - JP MCQ Platform{% endblock %}
+
+{% block meta_description %}Request withdrawal of your contest winnings and earnings from your JP MCQ Platform wallet. Secure and reliable fund withdrawal process.{% endblock %}
+
+{% block meta_keywords %}withdraw funds, withdrawal request, contest winnings, earnings, bKash, Nagad, Rocket, bank transfer, Bangladesh, MCQ platform{% endblock %}
+
+{% block og_title %}Withdraw Funds - JP MCQ Platform{% endblock %}
+
+{% block og_description %}Securely withdraw your contest winnings and earnings from your JP MCQ Platform wallet. Multiple payment methods available.{% endblock %}
+
+{% block canonical_path %}{% url 'withdraw_funds' %}{% endblock %}
+
+{% block twitter_title %}Withdraw Your Earnings - JP MCQ Platform{% endblock %}
+
+{% block twitter_description %}Request withdrawal of your contest winnings and earnings from JP MCQ Platform. Fast and secure processing.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .withdraw-gradient {
+            background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #0891b2 100%);
+        }
+
+        .dark .withdraw-gradient {
+            background: linear-gradient(135deg, #115e59 0%, #0f766e 50%, #0e7490 100%);
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .dark .balance-card {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+        }
+
+        .processing-step {
+            position: relative;
+            padding-left: 2.5rem;
+        }
+
+        .processing-step::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.25rem;
+            width: 2rem;
+            height: 2rem;
+            background: #14b8a6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+
+        .processing-step:nth-child(1)::before { content: '1'; }
+        .processing-step:nth-child(2)::before { content: '2'; }
+        .processing-step:nth-child(3)::before { content: '3'; }
+
+        .dark .processing-step::before {
+            background: #0d9488;
+        }
+
+        .payment-method-option {
+            transition: all 0.3s ease;
+        }
+
+        .payment-method-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .payment-method-option:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .payment-icon {
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.75rem;
+            font-size: 1.5rem;
+        }
+
+        .bkash-icon {
+            background: linear-gradient(135deg, #e2136e 0%, #c10b5c 100%);
+            color: white;
+        }
+
+        .nagad-icon {
+            background: linear-gradient(135deg, #f8b619 0%, #f5a623 100%);
+            color: #111827;
+        }
+
+        .rocket-icon {
+            background: linear-gradient(135deg, #5a67d8 0%, #4c51bf 100%);
+            color: white;
+        }
+
+        .bank-icon {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+        }
+
+        .dark .nagad-icon {
+            color: #f9fafb;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <!-- Breadcrumb Navigation -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+            <nav class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400" aria-label="Breadcrumb">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <i class="fas fa-home mr-1" aria-hidden="true"></i> Home
+                </a>
+                <span class="mx-2">/</span>
+                <a href="{% url 'wallet' %}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    Wallet
+                </a>
+                <span class="mx-2">/</span>
+                <span class="text-primary-600 dark:text-primary-400 font-medium">
+                <i class="fas fa-money-bill-wave mr-1" aria-hidden="true"></i> Withdraw Funds
+            </span>
+            </nav>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Header -->
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-20 h-20 withdraw-gradient rounded-2xl mb-6 shadow-lg">
+                    <i class="fas fa-wallet text-white text-3xl"></i>
+                </div>
+
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                    Withdraw <span class="text-primary-600 dark:text-primary-400">Funds</span>
+                </h1>
+
+                <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                    Request withdrawal of your contest winnings and earnings. Minimum withdrawal amount is ৳50.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Withdrawal Section -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-8 border border-gray-200 dark:border-gray-700 shadow-lg">
+                        <!-- Available Balance -->
+                        <div class="balance-card rounded-xl p-6 mb-8 text-white shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white/80 text-sm mb-1">Available Balance</p>
+                                    <p class="text-3xl font-bold">৳{{ bdt_balance|floatformat:2 }}</p>
+                                </div>
+                                <i class="fas fa-coins text-4xl opacity-80"></i>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-white/20">
+                                <p class="text-sm opacity-90">
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                    Minimum withdrawal: ৳50
+                                </p>
+                            </div>
+                        </div>
+
+                        {% if bdt_balance >= 50 %}
+                            <div id="withdrawalForm">
+                                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                                    <i class="fas fa-arrow-up-from-bracket text-primary-600 dark:text-primary-400 mr-3"></i>
+                                    Withdrawal Request
+                                </h2>
+
+                                <form method="post" id="withdrawForm">
+                                    {% csrf_token %}
+
+                                    <!-- Amount Input -->
+                                    <div class="mb-6">
+                                        <label for="amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            Withdrawal Amount (BDT) *
+                                        </label>
+                                        <div class="relative">
+                                            <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 font-bold">৳</span>
+                                            <input type="number"
+                                                   name="amount"
+                                                   id="amount"
+                                                   required
+                                                   min="50"
+                                                   max="{{ bdt_balance }}"
+                                                   step="0.01"
+                                                   value="50"
+                                                   placeholder="Enter amount"
+                                                   class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                                                   oninput="updateAmountSlider(this.value)">
+                                        </div>
+                                        <div class="flex items-center justify-between mt-2">
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                                Min: ৳50 • Max: ৳{{ bdt_balance|floatformat:2 }}
+                                            </p>
+                                            <p class="text-xs font-medium text-primary-600 dark:text-primary-400" id="amountHelper">
+                                                Enter amount between 50 and {{ bdt_balance }}
+                                            </p>
+                                        </div>
+
+                                        <!-- Amount Slider -->
+                                        <div class="mt-4">
+                                            <input type="range"
+                                                   id="amountSlider"
+                                                   min="50"
+                                                   max="{{ bdt_balance }}"
+                                                   step="1"
+                                                   value="50"
+                                                   class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary-600 dark:[&::-webkit-slider-thumb]:bg-primary-500"
+                                                   oninput="updateAmountInput(this.value)">
+                                        </div>
+                                    </div>
+
+                                    <!-- Payment Method Selection -->
+                                    <div class="mb-8">
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
+                                            Select Payment Method *
+                                        </label>
+
+                                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                                            <label class="payment-method-option relative">
+                                                <input type="radio" name="payment_method" value="bkash" required class="sr-only peer">
+                                                <div class="p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 peer-checked:border-primary-500 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20 cursor-pointer text-center">
+                                                    <div class="bkash-icon mx-auto mb-3">
+                                                        <i class="fas fa-mobile-alt"></i>
+                                                    </div>
+                                                    <span class="font-medium text-gray-900 dark:text-white">bKash</span>
+                                                </div>
+                                            </label>
+
+                                            <label class="payment-method-option relative">
+                                                <input type="radio" name="payment_method" value="nagad" required class="sr-only peer">
+                                                <div class="p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 peer-checked:border-primary-500 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20 cursor-pointer text-center">
+                                                    <div class="nagad-icon mx-auto mb-3">
+                                                        <i class="fas fa-wallet"></i>
+                                                    </div>
+                                                    <span class="font-medium text-gray-900 dark:text-white">Nagad</span>
+                                                </div>
+                                            </label>
+
+                                            <label class="payment-method-option relative">
+                                                <input type="radio" name="payment_method" value="rocket" required class="sr-only peer">
+                                                <div class="p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 peer-checked:border-primary-500 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20 cursor-pointer text-center">
+                                                    <div class="rocket-icon mx-auto mb-3">
+                                                        <i class="fas fa-bolt"></i>
+                                                    </div>
+                                                    <span class="font-medium text-gray-900 dark:text-white">Rocket</span>
+                                                </div>
+                                            </label>
+
+                                            <label class="payment-method-option relative">
+                                                <input type="radio" name="payment_method" value="bank_transfer" required class="sr-only peer">
+                                                <div class="p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 peer-checked:border-primary-500 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20 cursor-pointer text-center">
+                                                    <div class="bank-icon mx-auto mb-3">
+                                                        <i class="fas fa-university"></i>
+                                                    </div>
+                                                    <span class="font-medium text-gray-900 dark:text-white">Bank</span>
+                                                </div>
+                                            </label>
+                                        </div>
+
+                                        <div id="accountNumberField" class="hidden">
+                                            <label for="account_number" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Account Number *
+                                            </label>
+                                            <div class="relative">
+                                                <i class="fas fa-hashtag absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                                <input type="text"
+                                                       name="account_number"
+                                                       id="account_number"
+                                                       placeholder="Enter your account number"
+                                                       class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                                            </div>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                                                <i class="fas fa-info-circle mr-1"></i>
+                                                <span id="accountNumberHint">Mobile number for selected payment method</span>
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Summary -->
+                                    <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-6 mb-8 border border-gray-200 dark:border-gray-700">
+                                        <h3 class="font-medium text-gray-900 dark:text-white mb-4">Withdrawal Summary</h3>
+                                        <div class="space-y-3">
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600 dark:text-gray-400">Withdrawal Amount:</span>
+                                                <span class="font-medium text-gray-900 dark:text-white">৳<span id="summaryAmount">50.00</span></span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600 dark:text-gray-400">Processing Fee:</span>
+                                                <span class="font-medium text-green-600 dark:text-green-400">৳0.00</span>
+                                            </div>
+                                            <div class="pt-3 border-t border-gray-200 dark:border-gray-700">
+                                                <div class="flex justify-between">
+                                                    <span class="text-gray-900 dark:text-white font-semibold">You will receive:</span>
+                                                    <span class="text-xl font-bold text-primary-600 dark:text-primary-400">৳<span id="summaryNet">50.00</span></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Submit Button -->
+                                    <button type="submit"
+                                            id="submitBtn"
+                                            class="w-full bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3">
+                                        <i class="fas fa-paper-plane"></i>
+                                        Submit Withdrawal Request
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Success State (Hidden by default) -->
+                            <div id="successState" class="hidden text-center py-8">
+                                <div class="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-check text-green-600 dark:text-green-400 text-3xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Request Submitted Successfully!</h3>
+                                <p class="text-gray-600 dark:text-gray-400 mb-8 max-w-md mx-auto">
+                                    Your withdrawal request has been submitted for review. You'll be notified once it's processed.
+                                </p>
+                                <div class="flex gap-4 justify-center">
+                                    <a href="{% url 'wallet' %}" class="bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white px-6 py-3 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                                        Back to Wallet
+                                    </a>
+                                    <a href="{% url 'dashboard' %}" class="bg-primary-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-primary-700 transition-colors">
+                                        Go to Dashboard
+                                    </a>
+                                </div>
+                            </div>
+                        {% else %}
+                            <!-- Insufficient Balance -->
+                            <div class="text-center py-12">
+                                <div class="w-20 h-20 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400 text-3xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Insufficient Balance</h3>
+                                <p class="text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto">
+                                    You need at least ৳50 in your wallet to request a withdrawal.
+                                </p>
+                                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                                    <a href="{% url 'wallet' %}" class="bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white px-6 py-3 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                                        <i class="fas fa-arrow-left mr-2"></i>
+                                        Back to Wallet
+                                    </a>
+                                    <a href="{% url 'contest_list' %}" class="bg-primary-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-primary-700 transition-colors">
+                                        <i class="fas fa-trophy mr-2"></i>
+                                        Join Contests
+                                    </a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Sidebar Info -->
+                <div class="space-y-6">
+                    <!-- Processing Steps -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 shadow-lg">
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                            <i class="fas fa-history text-primary-600 dark:text-primary-400 mr-3"></i>
+                            Processing Timeline
+                        </h3>
+
+                        <div class="space-y-6">
+                            <div class="processing-step">
+                                <h4 class="font-semibold text-gray-900 dark:text-white mb-1">Request Submitted</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Your withdrawal request is submitted for review.</p>
+                            </div>
+
+                            <div class="processing-step">
+                                <h4 class="font-semibold text-gray-900 dark:text-white mb-1">Admin Review</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Our team reviews and approves your request (1-3 business days).</p>
+                            </div>
+
+                            <div class="processing-step">
+                                <h4 class="font-semibold text-gray-900 dark:text-white mb-1">Payment Processed</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Funds are transferred to your selected payment method.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms & Conditions -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 shadow-lg">
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                            <i class="fas fa-file-contract text-primary-600 dark:text-primary-400 mr-3"></i>
+                            Terms & Conditions
+                        </h3>
+
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-3 mt-1 flex-shrink-0"></i>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Minimum withdrawal amount: ৳50</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-3 mt-1 flex-shrink-0"></i>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Processing time: 1-3 business days</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-3 mt-1 flex-shrink-0"></i>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">No withdrawal fees applied</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-3 mt-1 flex-shrink-0"></i>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">One pending request at a time</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-3 mt-1 flex-shrink-0"></i>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Account verification may be required</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Support Card -->
+                    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-6 border border-blue-200 dark:border-blue-800">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                            <i class="fas fa-headset text-blue-600 dark:text-blue-400 mr-2"></i>
+                            Need Assistance?
+                        </h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                            Our support team is available to help with any questions about withdrawals.
+                        </p>
+                        <a href="{% url 'contact_us' %}"
+                           class="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm">
+                            Contact Support
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": "Withdraw Funds - JP MCQ Platform",
+            "description": "Request withdrawal of contest winnings and earnings from JP MCQ Platform wallet",
+            "url": "{% url 'withdraw_funds' %}",
+    "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "{% url 'home' %}"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Wallet",
+                "item": "{% url 'wallet' %}"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Withdraw Funds"
+            }
+        ]
+    }
+}
+    </script>
+{% endblock %}
+
+{% block extra_js %}
+    {% if bdt_balance >= 50 %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const form = document.getElementById('withdrawForm');
+                const amountInput = document.getElementById('amount');
+                const amountSlider = document.getElementById('amountSlider');
+                const accountNumberField = document.getElementById('accountNumberField');
+                const accountNumberInput = document.getElementById('account_number');
+                const accountNumberHint = document.getElementById('accountNumberHint');
+                const paymentMethodRadios = document.querySelectorAll('input[name="payment_method"]');
+                const summaryAmount = document.getElementById('summaryAmount');
+                const summaryNet = document.getElementById('summaryNet');
+                const submitBtn = document.getElementById('submitBtn');
+                const withdrawalForm = document.getElementById('withdrawalForm');
+                const successState = document.getElementById('successState');
+
+                // Initialize max values
+                const maxAmount = parseFloat("{{ bdt_balance }}");
+                amountInput.max = maxAmount;
+                amountSlider.max = maxAmount;
+
+                // Update amount helper text
+                function updateAmountHelper() {
+                    const amount = parseFloat(amountInput.value) || 50;
+                    if (amount < 50) {
+                        document.getElementById('amountHelper').textContent = 'Minimum amount is ৳50';
+                        document.getElementById('amountHelper').classList.add('text-red-600', 'dark:text-red-400');
+                        document.getElementById('amountHelper').classList.remove('text-primary-600', 'dark:text-primary-400');
+                    } else if (amount > maxAmount) {
+                        document.getElementById('amountHelper').textContent = 'Cannot exceed your balance';
+                        document.getElementById('amountHelper').classList.add('text-red-600', 'dark:text-red-400');
+                        document.getElementById('amountHelper').classList.remove('text-primary-600', 'dark:text-primary-400');
+                    } else {
+                        document.getElementById('amountHelper').textContent = 'Amount within limits';
+                        document.getElementById('amountHelper').classList.remove('text-red-600', 'dark:text-red-400');
+                        document.getElementById('amountHelper').classList.add('text-primary-600', 'dark:text-primary-400');
+                    }
+                }
+
+                // Update amount slider from input
+                function updateAmountSlider(value) {
+                    let amount = parseFloat(value) || 50;
+                    if (amount < 50) amount = 50;
+                    if (amount > maxAmount) amount = maxAmount;
+                    amountSlider.value = amount;
+                    updateSummary();
+                    updateAmountHelper();
+                }
+
+                // Update amount input from slider
+                function updateAmountInput(value) {
+                    amountInput.value = parseFloat(value).toFixed(2);
+                    updateSummary();
+                    updateAmountHelper();
+                }
+
+                // Update withdrawal summary
+                function updateSummary() {
+                    const amount = parseFloat(amountInput.value) || 50;
+                    summaryAmount.textContent = amount.toFixed(2);
+                    summaryNet.textContent = amount.toFixed(2); // No fees
+                }
+
+                // Handle payment method selection
+                function handlePaymentMethodChange() {
+                    const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+                    if (selectedMethod) {
+                        accountNumberField.classList.remove('hidden');
+
+                        // Update placeholder and hint based on payment method
+                        switch(selectedMethod.value) {
+                            case 'bkash':
+                                accountNumberInput.placeholder = 'Enter bKash mobile number';
+                                accountNumberHint.textContent = 'Enter your registered bKash mobile number (e.g., 01XXXXXXXXX)';
+                                break;
+                            case 'nagad':
+                                accountNumberInput.placeholder = 'Enter Nagad mobile number';
+                                accountNumberHint.textContent = 'Enter your registered Nagad mobile number (e.g., 01XXXXXXXXX)';
+                                break;
+                            case 'rocket':
+                                accountNumberInput.placeholder = 'Enter Rocket mobile number';
+                                accountNumberHint.textContent = 'Enter your registered Rocket mobile number (e.g., 01XXXXXXXXX)';
+                                break;
+                            case 'bank_transfer':
+                                accountNumberInput.placeholder = 'Enter bank account number';
+                                accountNumberHint.textContent = 'Enter your bank account number and branch details in notes';
+                                break;
+                        }
+                    } else {
+                        accountNumberField.classList.add('hidden');
+                    }
+                }
+
+                // Form submission handler
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    // Validate amount
+                    const amount = parseFloat(amountInput.value);
+                    if (amount < 50 || amount > maxAmount) {
+                        showNotification('Please enter a valid amount between ৳50 and ৳' + maxAmount.toFixed(2), 'error');
+                        return;
+                    }
+
+                    // Validate payment method
+                    const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+                    if (!selectedMethod) {
+                        showNotification('Please select a payment method', 'error');
+                        return;
+                    }
+
+                    // Validate account number
+                    if (!accountNumberInput.value.trim()) {
+                        showNotification('Please enter your account number', 'error');
+                        return;
+                    }
+
+                    // Show loading state
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+                    submitBtn.disabled = true;
+
+                    // Simulate form submission (replace with actual AJAX)
+                    setTimeout(() => {
+                        // Show success state
+                        withdrawalForm.classList.add('hidden');
+                        successState.classList.remove('hidden');
+
+                        // Update page title and URL for better UX
+                        document.title = 'Withdrawal Request Submitted - JP MCQ Platform';
+                        history.replaceState({}, '', '{% url "withdraw_funds" %}?success=true');
+
+                        // Show success notification
+                        showNotification('Withdrawal request submitted successfully!', 'success');
+                    }, 1500);
+                });
+
+                // Event listeners
+                amountInput.addEventListener('input', function() {
+                    updateAmountSlider(this.value);
+                });
+
+                amountSlider.addEventListener('input', function() {
+                    updateAmountInput(this.value);
+                });
+
+                paymentMethodRadios.forEach(radio => {
+                    radio.addEventListener('change', handlePaymentMethodChange);
+                });
+
+                // Initialize
+                updateSummary();
+                updateAmountHelper();
+
+                // Auto-select bKash as default
+                const bKashRadio = document.querySelector('input[name="payment_method"][value="bkash"]');
+                if (bKashRadio) {
+                    bKashRadio.checked = true;
+                    handlePaymentMethodChange();
+                }
+
+                // Show notification function
+                function showNotification(message, type) {
+                    const notification = document.createElement('div');
+                    notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-xl shadow-lg border transform -translate-y-full opacity-0 transition-all duration-300 ${
+                        type === 'error' ? 'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200' :
+                            type === 'success' ? 'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200' :
+                                'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+                    }`;
+
+                    notification.innerHTML = `
+            <div class="flex items-center gap-3">
+                <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i>
+                <span class="font-medium">${message}</span>
+            </div>
+        `;
+
+                    document.body.appendChild(notification);
+
+                    // Animate in
+                    setTimeout(() => {
+                        notification.classList.remove('-translate-y-full', 'opacity-0');
+                        notification.classList.add('translate-y-0', 'opacity-100');
+                    }, 10);
+
+                    // Auto-remove after 5 seconds
+                    setTimeout(() => {
+                        notification.classList.add('-translate-y-full', 'opacity-0');
+                        setTimeout(() => {
+                            if (notification.parentNode) {
+                                notification.remove();
+                            }
+                        }, 300);
+                    }, 5000);
+                }
+
+                // Handle page load with success parameter
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.has('success')) {
+                    withdrawalForm.classList.add('hidden');
+                    successState.classList.remove('hidden');
+                }
+            });
+        </script>
+    {% endif %}
+{% endblock %}

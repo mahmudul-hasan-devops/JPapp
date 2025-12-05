@@ -1,0 +1,184 @@
+<!-- templates/resume_builder/templates/professional_modern.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ data.full_name }} - Resume</title>
+    <style>
+        {{ template_css|safe }}
+    </style>
+</head>
+<body>
+<div class="resume-container">
+    <!-- Header Section -->
+    <header class="header">
+        <div class="personal-info">
+            <h1 class="name">{{ data.full_name }}</h1>
+            <div class="contact-details">
+                <div class="contact-item">
+                    <i class="icon-email"></i>
+                    <span>{{ data.email }}</span>
+                </div>
+                <div class="contact-item">
+                    <i class="icon-phone"></i>
+                    <span>{{ data.phone_number }}</span>
+                </div>
+                {% if data.website %}
+                    <div class="contact-item">
+                        <i class="icon-web"></i>
+                        <span>{{ data.website }}</span>
+                    </div>
+                {% endif %}
+                {% if data.address %}
+                    <div class="contact-item">
+                        <i class="icon-location"></i>
+                        <span>{{ data.address }}</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Objective Section -->
+    {% if data.objective %}
+        <section class="section">
+            <h2 class="section-title">Professional Summary</h2>
+            <div class="section-content">
+                <p class="objective">{{ data.objective }}</p>
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Experience Section -->
+    {% if data.experience %}
+        <section class="section">
+            <h2 class="section-title">Professional Experience</h2>
+            <div class="section-content">
+                {% for exp in data.experience %}
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <h3 class="job-title">{{ exp.title }}</h3>
+                            <span class="job-duration">{{ exp.start_date }} - {{ exp.end_date|default:"Present" }}</span>
+                        </div>
+                        <h4 class="company-name">{{ exp.company }}</h4>
+                        {% if exp.description %}
+                            <p class="job-description">{{ exp.description }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Education Section -->
+    {% if data.education %}
+        <section class="section">
+            <h2 class="section-title">Education</h2>
+            <div class="section-content">
+                {% for edu in data.education %}
+                    <div class="education-item">
+                        <div class="education-header">
+                            <h3 class="degree">{{ edu.degree }}</h3>
+                            <span class="education-year">{{ edu.year }}</span>
+                        </div>
+                        <h4 class="institution">{{ edu.institution }}</h4>
+                        {% if edu.description %}
+                            <p class="education-description">{{ edu.description }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Skills Section -->
+    {% if data.skills %}
+        <section class="section">
+            <h2 class="section-title">Skills</h2>
+            <div class="section-content">
+                <div class="skills-grid">
+                    {% for skill in data.skills %}
+                        <div class="skill-item">{{ skill }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Projects Section -->
+    {% if data.projects %}
+        <section class="section">
+            <h2 class="section-title">Projects</h2>
+            <div class="section-content">
+                {% for project in data.projects %}
+                    <div class="project-item">
+                        <h3 class="project-name">{{ project.name }}</h3>
+                        {% if project.url %}
+                            <a href="{{ project.url }}" class="project-url">{{ project.url }}</a>
+                        {% endif %}
+                        {% if project.description %}
+                            <p class="project-description">{{ project.description }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Certifications Section -->
+    {% if data.certifications %}
+        <section class="section">
+            <h2 class="section-title">Certifications</h2>
+            <div class="section-content">
+                {% for cert in data.certifications %}
+                    <div class="certification-item">
+                        <h3 class="cert-name">{{ cert.name }}</h3>
+                        <div class="cert-details">
+                            <span class="cert-issuer">{{ cert.issuer }}</span>
+                            <span class="cert-date">{{ cert.date }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Languages Section -->
+    {% if data.languages %}
+        <section class="section">
+            <h2 class="section-title">Languages</h2>
+            <div class="section-content">
+                <div class="languages-grid">
+                    {% for lang in data.languages %}
+                        <div class="language-item">
+                            <span class="language">{{ lang.language }}</span>
+                            <span class="proficiency">{{ lang.proficiency }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Additional Sections -->
+    {% for section_name, section_data in data.additional_sections.items %}
+        <section class="section">
+            <h2 class="section-title">{{ section_name }}</h2>
+            <div class="section-content">
+                {% for item in section_data.items %}
+                    <div class="additional-item">
+                        {% if item.title %}
+                            <h3 class="item-title">{{ item.title }}</h3>
+                        {% endif %}
+                        {% if item.description %}
+                            <p class="item-description">{{ item.description }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+</div>
+</body>
+</html>

@@ -1,0 +1,490 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bulk Upload Questions (JSON) - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .upload-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .json-format-example {
+            background: rgba(20, 184, 166, 0.1);
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(20, 184, 166, 0.5);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .upload-area.dragover {
+            border-color: #14b8a6;
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        .file-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .validation-errors {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .validation-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            display: none;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="glass-effect rounded-xl p-6 mb-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gradient">Bulk Upload Questions (JSON)</h1>
+                        <p class="text-gray-400 mt-2">Upload multiple questions at once using JSON format</p>
+                    </div>
+                    <a href="{% url 'admin_dashboard' %}" class="btn-primary text-white px-4 py-2 rounded-lg">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <div class="upload-container">
+                <!-- Instructions -->
+                <div class="glass-effect rounded-xl p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4 text-primary-400">
+                        <i class="fas fa-info-circle mr-2"></i>Instructions
+                    </h2>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Upload a JSON file containing an array of question objects</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Each question must have: question_text and at least 2 options</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>At least one option must be marked as correct</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Category IDs must exist in the system</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Maximum file size: 10MB</li>
+                    </ul>
+                </div>
+
+                <!-- JSON Format Example -->
+                <div class="glass-effect rounded-xl p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4 text-primary-400">
+                        <i class="fas fa-code mr-2"></i>JSON Format Example
+                    </h2>
+                    <pre class="json-format-example"><code>[
+    {
+        "question_text": "What is the capital of Bangladesh?",
+        "question_type": "single",
+        "difficulty": "easy",
+        "points": 1,
+        "explanation": "Dhaka is the capital and largest city of Bangladesh.",
+        "options": [
+            {"option_text": "Dhaka", "is_correct": true},
+            {"option_text": "Chittagong", "is_correct": false},
+            {"option_text": "Sylhet", "is_correct": false},
+            {"option_text": "Khulna", "is_correct": false}
+        ],
+        "category_ids": [1, 3]
+    },
+    {
+        "question_text": "Which of the following are programming languages?",
+        "question_type": "multiple",
+        "difficulty": "medium",
+        "points": 2,
+        "explanation": "Python, Java, and JavaScript are all programming languages.",
+        "options": [
+            {"option_text": "Python", "is_correct": true},
+            {"option_text": "HTML", "is_correct": false},
+            {"option_text": "Java", "is_correct": true},
+            {"option_text": "CSS", "is_correct": false},
+            {"option_text": "JavaScript", "is_correct": true}
+        ],
+        "category_ids": [5]
+    }
+]</code></pre>
+                    <div class="mt-4">
+                        <a href="{% static 'templates/questions_template.json' %}"
+                           class="text-primary-400 hover:text-primary-300 transition-colors"
+                           download>
+                            <i class="fas fa-download mr-2"></i>Download Template
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Upload Form -->
+                <form method="POST" enctype="multipart/form-data" id="uploadForm" class="glass-effect rounded-xl p-6">
+                    {% csrf_token %}
+
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt text-6xl text-primary-400 mb-4"></i>
+                        <h3 class="text-xl font-semibold mb-2">Drop your JSON file here</h3>
+                        <p class="text-gray-400 mb-4">or click to browse</p>
+                        <input type="file"
+                               name="question_file"
+                               id="questionFile"
+                               accept=".json,application/json"
+                               required
+                               class="hidden">
+                        <button type="button"
+                                onclick="document.getElementById('questionFile').click()"
+                                class="btn-primary text-white px-6 py-2 rounded-lg">
+                            <i class="fas fa-folder-open mr-2"></i>Choose File
+                        </button>
+                    </div>
+
+                    <!-- File Info -->
+                    <div id="fileInfo" class="file-info">
+                        <h4 class="font-semibold mb-2">Selected File:</h4>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-400">Name:</span>
+                                <span id="fileName" class="ml-2"></span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400">Size:</span>
+                                <span id="fileSize" class="ml-2"></span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400">Questions:</span>
+                                <span id="questionCount" class="ml-2">-</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400">Status:</span>
+                                <span id="validationStatus" class="ml-2">Validating...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Validation Messages -->
+                    <div id="validationErrors" class="validation-errors">
+                        <h4 class="font-semibold text-red-400 mb-2">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Validation Errors:
+                        </h4>
+                        <ul id="errorList" class="list-disc list-inside space-y-1 text-sm"></ul>
+                    </div>
+
+                    <div id="validationSuccess" class="validation-success">
+                        <h4 class="font-semibold text-green-400">
+                            <i class="fas fa-check-circle mr-2"></i>Validation Successful!
+                        </h4>
+                        <p class="text-sm mt-1">Your JSON file is valid and ready to upload.</p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="mt-6 flex justify-end space-x-4">
+                        <button type="button"
+                                onclick="resetForm()"
+                                class="px-6 py-2 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-800 transition-colors">
+                            <i class="fas fa-times mr-2"></i>Cancel
+                        </button>
+                        <button type="submit"
+                                id="submitBtn"
+                                disabled
+                                class="btn-primary text-white px-6 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-upload mr-2"></i>Upload Questions
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Recent Uploads -->
+                {% if recent_uploads %}
+                    <div class="glass-effect rounded-xl p-6 mt-8">
+                        <h2 class="text-xl font-semibold mb-4 text-primary-400">
+                            <i class="fas fa-history mr-2"></i>Recent Uploads
+                        </h2>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full">
+                                <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="text-left py-2">Date</th>
+                                    <th class="text-left py-2">File</th>
+                                    <th class="text-center py-2">Total</th>
+                                    <th class="text-center py-2">Success</th>
+                                    <th class="text-center py-2">Failed</th>
+                                    <th class="text-center py-2">Status</th>
+                                    <th class="text-center py-2">Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for upload in recent_uploads %}
+                                    <tr class="border-b border-gray-800">
+                                        <td class="py-2 text-sm">{{ upload.upload_date|date:"Y-m-d H:i" }}</td>
+                                        <td class="py-2 text-sm">{{ upload.file.name|truncatechars:30 }}</td>
+                                        <td class="py-2 text-center">{{ upload.total_questions }}</td>
+                                        <td class="py-2 text-center text-green-400">{{ upload.successful_uploads }}</td>
+                                        <td class="py-2 text-center text-red-400">{{ upload.failed_uploads }}</td>
+                                        <td class="py-2 text-center">
+                                    <span class="px-2 py-1 text-xs rounded-full
+                                        {% if upload.status == 'Complete' %}bg-green-500/20 text-green-400
+                                        {% elif upload.status == 'Processing' %}bg-yellow-500/20 text-yellow-400
+                                        {% else %}bg-red-500/20 text-red-400{% endif %}">
+                                        {{ upload.status }}
+                                    </span>
+                                        </td>
+                                        <td class="py-2 text-center">
+                                            <a href="{% url 'bulk_upload_status' upload.id %}"
+                                               class="text-primary-400 hover:text-primary-300">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('questionFile');
+        const fileInfo = document.getElementById('fileInfo');
+        const submitBtn = document.getElementById('submitBtn');
+        const validationErrors = document.getElementById('validationErrors');
+        const validationSuccess = document.getElementById('validationSuccess');
+        const errorList = document.getElementById('errorList');
+
+        // Drag and drop functionality
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            uploadArea.classList.add('dragover');
+        }
+
+        function unhighlight(e) {
+            uploadArea.classList.remove('dragover');
+        }
+
+        uploadArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        fileInput.addEventListener('change', function(e) {
+            handleFiles(this.files);
+        });
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+
+                // Check file type
+                if (!file.name.endsWith('.json') && file.type !== 'application/json') {
+                    showError(['Please upload a JSON file']);
+                    return;
+                }
+
+                // Check file size (10MB limit)
+                if (file.size > 10 * 1024 * 1024) {
+                    showError(['File size exceeds 10MB limit']);
+                    return;
+                }
+
+                // Display file info
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('fileSize').textContent = formatFileSize(file.size);
+                fileInfo.style.display = 'block';
+
+                // Validate JSON
+                validateJSON(file);
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function validateJSON(file) {
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    const data = JSON.parse(content);
+
+                    // Validate structure
+                    const errors = validateQuestions(data);
+
+                    if (errors.length === 0) {
+                        showSuccess(data.length);
+                    } else {
+                        showError(errors);
+                    }
+
+                } catch (error) {
+                    showError(['Invalid JSON format: ' + error.message]);
+                }
+            };
+
+            reader.readAsText(file);
+        }
+
+        function validateQuestions(data) {
+            const errors = [];
+
+            if (!Array.isArray(data)) {
+                errors.push('JSON must be an array of questions');
+                return errors;
+            }
+
+            if (data.length === 0) {
+                errors.push('JSON array is empty');
+                return errors;
+            }
+
+            data.forEach((question, index) => {
+                const questionErrors = validateQuestion(question, index + 1);
+                errors.push(...questionErrors);
+            });
+
+            return errors;
+        }
+
+        function validateQuestion(question, index) {
+            const errors = [];
+            const prefix = `Question ${index}: `;
+
+            // Required fields
+            if (!question.question_text || question.question_text.trim() === '') {
+                errors.push(prefix + 'Missing question_text');
+            }
+
+            // Options validation
+            if (!question.options || !Array.isArray(question.options)) {
+                errors.push(prefix + 'Missing or invalid options array');
+            } else {
+                if (question.options.length < 2) {
+                    errors.push(prefix + 'Must have at least 2 options');
+                }
+
+                let hasCorrect = false;
+                question.options.forEach((option, optIndex) => {
+                    if (!option.option_text || option.option_text.trim() === '') {
+                        errors.push(prefix + `Option ${optIndex + 1} missing option_text`);
+                    }
+                    if (option.is_correct === true) {
+                        hasCorrect = true;
+                    }
+                });
+
+                if (!hasCorrect) {
+                    errors.push(prefix + 'Must have at least one correct option');
+                }
+            }
+
+            // Question type validation
+            if (question.question_type && !['single', 'multiple'].includes(question.question_type)) {
+                errors.push(prefix + 'Invalid question_type (must be "single" or "multiple")');
+            }
+
+            // Difficulty validation
+            if (question.difficulty && !['easy', 'medium', 'hard'].includes(question.difficulty)) {
+                errors.push(prefix + 'Invalid difficulty (must be "easy", "medium", or "hard")');
+            }
+
+            // Points validation
+            if (question.points !== undefined && (isNaN(question.points) || question.points < 1)) {
+                errors.push(prefix + 'Invalid points (must be a positive number)');
+            }
+
+            // Category IDs validation
+            if (question.category_ids && !Array.isArray(question.category_ids)) {
+                errors.push(prefix + 'category_ids must be an array');
+            }
+
+            return errors;
+        }
+
+        function showError(errors) {
+            errorList.innerHTML = '';
+            errors.forEach(error => {
+                const li = document.createElement('li');
+                li.textContent = error;
+                errorList.appendChild(li);
+            });
+
+            validationErrors.style.display = 'block';
+            validationSuccess.style.display = 'none';
+            document.getElementById('validationStatus').textContent = 'Invalid';
+            document.getElementById('validationStatus').className = 'ml-2 text-red-400';
+            submitBtn.disabled = true;
+        }
+
+        function showSuccess(count) {
+            document.getElementById('questionCount').textContent = count;
+            document.getElementById('validationStatus').textContent = 'Valid';
+            document.getElementById('validationStatus').className = 'ml-2 text-green-400';
+
+            validationErrors.style.display = 'none';
+            validationSuccess.style.display = 'block';
+            submitBtn.disabled = false;
+        }
+
+        function resetForm() {
+            document.getElementById('uploadForm').reset();
+            fileInfo.style.display = 'none';
+            validationErrors.style.display = 'none';
+            validationSuccess.style.display = 'none';
+            submitBtn.disabled = true;
+        }
+
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Uploading...';
+        });
+    </script>
+{% endblock %}

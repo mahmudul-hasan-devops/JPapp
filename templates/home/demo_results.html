@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Demo Test Results - Your Performance | JPapp{% endblock %}
+{% block description %}View your demo test results and discover the full potential of JPapp learning platform. Sign up for unlimited access.{% endblock %}
+{% block keywords %}demo results, test performance, MCQ scores, learning analytics{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .result-card {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(20, 184, 166, 0.2);
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #14b8a6 0deg {{ results.accuracy|floatformat:0 }}deg, rgba(30, 41, 59, 0.5) {{ results.accuracy|floatformat:0 }}deg 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .score-inner {
+            width: 90px;
+            height: 90px;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .feature-preview {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(251, 191, 36, 0.1));
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .feature-preview:hover {
+            transform: translateY(-4px);
+            border-color: rgba(20, 184, 166, 0.5);
+            box-shadow: 0 10px 30px rgba(20, 184, 166, 0.2);
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #14b8a6, #0f766e);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="min-h-screen py-8">
+        <div class="max-w-4xl mx-auto px-4">
+            <!-- Breadcrumbs -->
+            <nav class="flex items-center space-x-2 text-sm mb-8" aria-label="Breadcrumb">
+                <a href="{% url 'home' %}" class="text-primary-400 hover:text-primary-300 transition-colors">Home</a>
+                <i class="fas fa-chevron-right text-gray-500"></i>
+                <a href="{% url 'demo_test' %}" class="text-primary-400 hover:text-primary-300 transition-colors">Demo Test</a>
+                <i class="fas fa-chevron-right text-gray-500"></i>
+                <span class="text-gray-300">Results</span>
+            </nav>
+
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gradient mb-4">Demo Test Results</h1>
+                <p class="text-lg text-gray-300 max-w-2xl mx-auto">
+                    Congratulations on completing the demo! Here's how you performed.
+                </p>
+            </div>
+
+            <!-- Results Overview -->
+            <div class="result-card rounded-xl p-8 mb-8 text-center">
+                <div class="flex flex-col md:flex-row items-center justify-center space-y-8 md:space-y-0 md:space-x-12">
+                    <!-- Score Circle -->
+                    <div class="score-circle">
+                        <div class="score-inner">
+                            <div class="text-2xl font-bold text-white">{{ results.accuracy|floatformat:1 }}%</div>
+                            <div class="text-xs text-gray-400">Accuracy</div>
+                        </div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="stats-grid flex-1">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-primary-400">{{ results.correct_answers }}</div>
+                            <div class="text-sm text-gray-400">Correct</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-red-400">{{ results.total|add:results.correct_answers|add:"-"|add:results.correct_answers }}</div>
+                            <div class="text-sm text-gray-400">Incorrect</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-white">{{ results.total }}</div>
+                            <div class="text-sm text-gray-400">Total</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-accent-400">{{ results.score }}</div>
+                            <div class="text-sm text-gray-400">Points</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Message -->
+                <div class="mt-6 p-4 glass-light rounded-lg">
+                    {% if results.accuracy >= 80 %}
+                        <div class="text-green-400">
+                            <i class="fas fa-trophy mr-2"></i>
+                            Excellent performance! You have strong knowledge in these areas.
+                        </div>
+                    {% elif results.accuracy >= 60 %}
+                        <div class="text-yellow-400">
+                            <i class="fas fa-medal mr-2"></i>
+                            Good job! With more practice, you can achieve even higher scores.
+                        </div>
+                    {% else %}
+                        <div class="text-blue-400">
+                            <i class="fas fa-graduation-cap mr-2"></i>
+                            Great start! Regular practice will help you improve significantly.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="text-center mb-12">
+                <h2 class="text-2xl font-bold text-white mb-4">Ready to Unlock Your Full Potential?</h2>
+                <p class="text-gray-300 mb-6 max-w-2xl mx-auto">
+                    This was just a taste of what JPapp offers. Sign up now to access thousands of questions,
+                    detailed analytics, contests with real prizes, and much more!
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <a href="{% url 'account_signup' %}"
+                       class="cta-button px-8 py-4 rounded-xl text-lg font-medium text-white transition-all duration-300 hover:scale-105 inline-flex items-center">
+                        <i class="fas fa-rocket mr-2"></i>
+                        Start Your Journey
+                    </a>
+                    <a href="{% url 'pricing' %}"
+                       class="glass-light px-8 py-4 rounded-xl text-lg font-medium text-white border border-primary-500 hover:bg-primary-500 hover:bg-opacity-20 transition-all duration-300 inline-flex items-center">
+                        <i class="fas fa-crown mr-2"></i>
+                        View Plans
+                    </a>
+                </div>
+            </div>
+
+            <!-- What You'll Get -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold text-white text-center mb-8">What You'll Get With Full Access</h3>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="feature-preview rounded-xl p-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-infinity text-white"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-white mb-2">Unlimited Practice</h4>
+                        <p class="text-gray-400 text-sm">Access thousands of questions across all categories with unlimited attempts.</p>
+                    </div>
+
+                    <div class="feature-preview rounded-xl p-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-white mb-2">Advanced Analytics</h4>
+                        <p class="text-gray-400 text-sm">Detailed performance tracking, weak area identification, and progress monitoring.</p>
+                    </div>
+
+                    <div class="feature-preview rounded-xl p-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-trophy text-white"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-white mb-2">Cash Prizes</h4>
+                        <p class="text-gray-400 text-sm">Participate in contests and competitions to win real money prizes.</p>
+                    </div>
+
+                    <div class="feature-preview rounded-xl p-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-users text-white"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-white mb-2">1v1 Battles</h4>
+                        <p class="text-gray-400 text-sm">Challenge other users in real-time quiz battles and climb the leaderboards.</p>
+                    </div>
+
+                    <div class="feature-preview rounded-xl p-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-file-alt text-white"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-white mb-2">Resume Builder</h4>
+                        <p class="text-gray-400 text-sm">Create professional resumes with our advanced builder and premium templates.</p>
+                    </div>
+
+                    <div class="feature-preview rounded-xl p-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-clipboard-list text-white"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-white mb-2">Model Tests</h4>
+                        <p class="text-gray-400 text-sm">Take comprehensive tests designed by experts to simulate real exam conditions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Categories -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold text-white text-center mb-8">Explore Our Categories</h3>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    {% for category in featured_categories %}
+                        <a href="{% url 'category_detail' category.slug %}"
+                           class="glass-effect rounded-xl p-6 hover:border-primary-500 transition-all duration-300 hover:scale-105 block">
+                            {% if category.image %}
+                                <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-12 h-12 rounded-lg mb-4 object-cover">
+                            {% else %}
+                                <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-accent-400 rounded-lg flex items-center justify-center mb-4">
+                                    <i class="fas fa-book text-white"></i>
+                                </div>
+                            {% endif %}
+                            <h4 class="text-lg font-semibold text-white mb-2">{{ category.name }}</h4>
+                            <p class="text-gray-400 text-sm">{{ category.description|truncatewords:15 }}</p>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Final CTA -->
+            <div class="result-card rounded-xl p-8 text-center">
+                <h3 class="text-2xl font-bold text-white mb-4">Don't Wait - Start Learning Today!</h3>
+                <p class="text-gray-300 mb-6">
+                    Join thousands of successful learners who are already improving their skills with JPapp.
+                </p>
+                <a href="{% url 'account_signup' %}"
+                   class="cta-button px-8 py-4 rounded-xl text-lg font-medium text-white transition-all duration-300 hover:scale-105 inline-flex items-center">
+                    <i class="fas fa-arrow-right mr-2"></i>
+                    Sign Up Free Now
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Clear demo progress from localStorage
+        localStorage.removeItem('demoTestProgress');
+
+        // Animate score circle on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const accuracy = {{ results.accuracy|default:0 }};
+            const circle = document.querySelector('.score-circle');
+
+            if (circle) {
+                // Start with 0 and animate to actual percentage
+                let currentAccuracy = 0;
+                const targetAccuracy = accuracy;
+                const duration = 2000; // 2 seconds
+                const steps = 60;
+                const stepSize = targetAccuracy / steps;
+                const stepDuration = duration / steps;
+
+                const timer = setInterval(() => {
+                    currentAccuracy += stepSize;
+                    if (currentAccuracy >= targetAccuracy) {
+                        currentAccuracy = targetAccuracy;
+                        clearInterval(timer);
+                    }
+
+                    const degrees = (currentAccuracy / 100) * 360;
+                    circle.style.background = `conic-gradient(from 0deg, #14b8a6 0deg ${degrees}deg, rgba(30, 41, 59, 0.5) ${degrees}deg 360deg)`;
+                }, stepDuration);
+            }
+        });
+
+        // Track engagement
+        function trackEngagement(action, data = {}) {
+            // In a real application, you would send this to your analytics service
+            console.log('Demo engagement:', action, data);
+        }
+
+        // Track CTA clicks
+        document.querySelectorAll('a[href*="signup"], a[href*="pricing"]').forEach(link => {
+            link.addEventListener('click', function() {
+                trackEngagement('cta_click', {
+                    target: this.href,
+                    text: this.textContent.trim()
+                });
+            });
+        });
+
+        // Track time spent on results page
+        let timeSpent = 0;
+        const startTime = Date.now();
+
+        window.addEventListener('beforeunload', function() {
+            timeSpent = Date.now() - startTime;
+            trackEngagement('page_time', {
+                duration: timeSpent,
+                accuracy: {{ results.accuracy|default:0 }}
+            });
+        });
+    </script>
+{% endblock %}
