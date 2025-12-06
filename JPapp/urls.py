@@ -1,9 +1,13 @@
 # JPapp/urls.py
 from django.contrib import admin
+from django.contrib.sitemaps import views as sitemaps_views
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.decorators.cache import cache_page
 
+from seoContent import views
+from seoContent.sitemaps import sitemaps
 from users import homePageViews
 
 urlpatterns = [
@@ -18,6 +22,21 @@ urlpatterns = [
     path('subscriptions/', include('subscriptions.urls')),
     path('analytics/', include('analytics.urls')),
     path('resume/', include('resume_builder.urls')),
+
+    # Main sitemap index - CORRECT
+    path('sitemap.xml', cache_page(86400)(sitemaps_views.index),
+         {'sitemaps': sitemaps, 'sitemap_url_name': 'sitemaps'}),
+    path('sitemap-<section>.xml', cache_page(86400)(sitemaps_views.sitemap),
+         {'sitemaps': sitemaps}, name='sitemaps'),
+    # Individual sitemap sections - CORRECT
+    # SEO Files
+    path('robots.txt', views.robots_txt, name='robots_txt'),
+    path('ads.txt', views.ads_txt, name='ads_txt'),
+    path('security.txt', views.security_txt, name='security_txt'),
+    path('.well-known/security.txt', views.security_txt, name='security_txt_wellknown'),
+    path('humans.txt', views.humans_txt, name='humans_txt'),
+    path('browserconfig.xml', views.browserconfig_xml, name='browserconfig_xml'),
+    path('manifest.json', views.manifest_json, name='manifest_json'),
 ]
 
 if settings.DEBUG:

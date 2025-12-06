@@ -1,0 +1,107 @@
+# MCQ Learning Platform - Robots.txt
+# Updated: 2025-12-06
+
+# ========================================
+# Default Rules for All Bots
+# ========================================
+User-agent: *
+
+# ALLOW: Public Content
+Allow: /
+Allow: /categories/
+Allow: /questions/
+Allow: /contests/
+Allow: /users/about-us/
+Allow: /users/contact-us/
+Allow: /users/faq/
+Allow: /users/pricing/
+Allow: /users/demo-test/
+Allow: /users/category-overview/
+Allow: /subscriptions/plans/
+Allow: /subscriptions/coins/
+Allow: /static/
+Allow: /media/
+
+# DISALLOW: Private User Areas
+Disallow: /users/dashboard/
+Disallow: /users/profile/
+Disallow: /users/sessions/
+Disallow: /users/activity-history/
+Disallow: /users/quick-practice/
+Disallow: /users/recommendations/
+Disallow: /users/performance-report/
+
+# DISALLOW: Authentication Pages
+Disallow: /accounts/login/
+Disallow: /accounts/logout/
+Disallow: /accounts/signup/
+Disallow: /accounts/password/
+
+# DISALLOW: Admin Areas
+Disallow: /admin/
+Disallow: /django-admin/
+
+# DISALLOW: Financial/Payment Pages
+Disallow: /subscriptions/subscribe/
+Disallow: /subscriptions/wallet/
+Disallow: /subscriptions/deposit/
+Disallow: /subscriptions/withdraw/
+Disallow: /subscriptions/deposit-history/
+Disallow: /subscriptions/purchase-history/
+
+# DISALLOW: Test Submission Endpoints
+Disallow: /categories/*/submit/
+Disallow: /contests/*/submit/
+Disallow: /questions/track-answer-time/
+Disallow: /questions/practice/submit/
+Disallow: /questions/one-vs-one/answer/
+Disallow: /questions/model-test/submit/
+
+# DISALLOW: API Endpoints
+Disallow: /api/
+
+# DISALLOW: Search Results (to prevent duplicate content)
+Disallow: /questions/search/?*
+
+# DISALLOW: Analytics & Reports
+Disallow: /analytics/
+
+# DISALLOW: Resume Builder (Private)
+Disallow: /resume/
+
+# ========================================
+# Googlebot Specific Rules
+# ========================================
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /users/dashboard/
+Crawl-delay: 1
+
+# ========================================
+# Bingbot Specific Rules
+# ========================================
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Crawl-delay: 2
+
+# ========================================
+# Block Bad Bots
+# ========================================
+User-agent: MJ12bot
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: DotBot
+Disallow: /
+
+# ========================================
+# Sitemap Reference
+# ========================================
+Sitemap: https://chakribidda.com/sitemap.xml
+
+# ========================================
+# General Crawl Delay
+# ========================================
+Crawl-delay: 1

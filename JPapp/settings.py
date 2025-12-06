@@ -46,6 +46,9 @@ INSTALLED_APPS = [
     'subscriptions',
     'analytics',
     'resume_builder',
+    'django.contrib.sitemaps',
+    'seoContent',
+
 ]
 
 MIDDLEWARE = [
@@ -85,6 +88,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'JPapp.wsgi.application'  # Replace with your project name
 
+
+# Database
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
 # Database
 DATABASES = {
     'default': {
@@ -96,6 +107,8 @@ DATABASES = {
         'PORT': '5432',
     }
 }
+
+SITE_ID = 1
 
 # Authentication settings
 AUTH_USER_MODEL = 'users.CustomUser'
@@ -136,9 +149,6 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-# Django AllAuth Configuration
-SITE_ID = 1
 
 # Correct settings:
 ACCOUNT_USERNAME_REQUIRED = False  # For django-allauth
@@ -191,16 +201,18 @@ CRISPY_TEMPLATE_PACK = "bootstrap4"
 RATE_LIMIT_LOGIN_ATTEMPTS = 5  # Max login attempts
 RATE_LIMIT_LOGIN_WINDOW = 300  # Time window in seconds (5 minutes)
 
-SECURE_SSL_REDIRECT = True  # Enable when you have SSL
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-SECURE_BROWSER_XSS_FILTER = True
-SECURE_CONTENT_TYPE_NOSNIFF = True
-X_FRAME_OPTIONS = 'DENY'
+# SECURE_SSL_REDIRECT = True  # Enable when you have SSL
+# SESSION_COOKIE_SECURE = True
+# CSRF_COOKIE_SECURE = True
+# SECURE_BROWSER_XSS_FILTER = True
+# SECURE_CONTENT_TYPE_NOSNIFF = True
+# X_FRAME_OPTIONS = 'DENY'
 
 # Free user limits
 FREE_USER_JUDGE_ME_ATTEMPTS = 3   # Daily limit for free users
 FREE_USER_ONE_VS_ONE_ATTEMPTS = 1  # Daily limit for free users
+
+SITE_URL = 'https://chakribidda.com'
 
 # Subscription plans (in BDT)
 SUBSCRIPTION_PLANS = {
